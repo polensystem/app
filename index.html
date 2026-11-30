@@ -5403,7 +5403,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 575;
+const APP_VERSION = 576;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -44342,6 +44342,40 @@ window.diagnosePolen = function(){
     };
     cargar();
   };
+})();
+</script>
+<script>
+/* ═══ v576 · Protección del equipo de cada marca (domo) ═══
+   Cada vez que alguien asigna o quita a una persona desde la app, la marca sube su contador
+   domoRev. La base (trigger polen_brands_proteger_domo) solo acepta un cambio de equipo si el
+   contador es más nuevo que el guardado: así una pestaña vieja ya no puede desasignar a nadie. */
+(function(){
+  const FUNCIONES = ['saveBrandDomo','saveBrand','dropToRole','unassignFromRole','deleteDomo','dropToDomo','deleteMemberCurrent','saveBrandDomoModal'];
+  const foto = ()=> new Map((appData.brands||[]).filter(b=>b&&b.id).map(b=>[b.id, JSON.stringify(b.domo||null)]));
+  FUNCIONES.forEach(fn=>{
+    const orig = window[fn];
+    if(typeof orig !== 'function' || orig._domoWrap) return;
+    const envuelta = async function(...args){
+      const antes = foto();
+      const marcados = new Set();
+      const revisar = ()=>{
+        (appData.brands||[]).forEach(b=>{
+          if(!b || !b.id) return;
+          const a = antes.get(b.id), d = JSON.stringify(b.domo||null);
+          if(a === undefined || a === d) return;
+          if(!marcados.has(b.id)){ b.domoRev = (Number(b.domoRev)||0) + 1; marcados.add(b.id); }
+          antes.set(b.id, d);
+        });
+      };
+      try{ return await orig.apply(this, args); }
+      finally{
+        revisar();
+        if(marcados.size){ marcados.forEach(id=>{ try{ markBrandChange(id); }catch(e){} }); try{ upsert(); }catch(e){} }
+      }
+    };
+    envuelta._domoWrap = true;
+    window[fn] = envuelta;
+  });
 })();
 </script>
 </body>
