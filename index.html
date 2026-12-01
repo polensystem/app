@@ -1200,6 +1200,9 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
 }
 /* Medida estándar: 6:1 (diseñar a 2400×400 px). En celular 3:1 (recorta los lados). */
 #dash-banner-slides{aspect-ratio:6/1;min-height:0;width:100%}
+@supports not (aspect-ratio:1/1){ #dash-banner-slides{height:0;padding-top:16.667%} }
+@media (max-width:768px){ @supports not (aspect-ratio:1/1){ #dash-banner-slides{padding-top:33.333%!important} } }
+.dash-banner-slide{-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
 .dash-banner-slide.active{opacity:1;pointer-events:all;}
 .dash-banner-glass{
   position:absolute;inset:0;
@@ -5507,7 +5510,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 583;
+const APP_VERSION = 584;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11154,8 +11157,15 @@ function _bannerEncSet(e){ _bannerEnc=_bannerEncNorm(e); _bannerEncAplicar(); }
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
 })();
 
+function _bannerFondos(){
+  try{
+    const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
+    (appData.banners||[]).forEach((b,i)=>{ const el = slides[i]; if(el && b && b.image) el.style.backgroundImage = 'url("'+String(b.image).replace(/"/g,'%22')+'")'; });
+  }catch(e){}
+}
 function renderBanners(){
   ensureBanners();
+  setTimeout(_bannerFondos, 0);
   const banners = appData.banners;
   const wrap = document.getElementById('dash-banner-wrap');
   const slidesEl = document.getElementById('dash-banner-slides');
@@ -11167,9 +11177,9 @@ function renderBanners(){
   slidesEl.style.position = 'relative';
   slidesEl.innerHTML = banners.map((b,i) => {
     const isImg = b.image;
-    const bgStyle = isImg ? 'background:#000' : `background:${b.bg}`;
+    const bgStyle = isImg ? 'background:#1C1F23 center/cover no-repeat' : `background:${b.bg}`; // v584: el fondo es la misma imagen (nunca negro)
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
-      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
+      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
       ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-glass" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(90deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15) 45%,transparent 70%)"></div>` : ''}
       <div class="dash-banner-content">
