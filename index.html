@@ -5529,7 +5529,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 585;
+const APP_VERSION = 586;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11710,6 +11710,7 @@ function ensureFinData(){
 }
 
 function goToFinanzas(){
+  if(!_accesoCobranzasFinanzas()){ _sinAccesoAviso('Finanzas'); return; }
   _navHistory.push({ page: currentPage, brandId: currentBrandId||null });
   if(_navHistory.length > 30) _navHistory.shift();
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -12267,7 +12268,12 @@ function renderCobCartera(){
 let _cobUnlocked = false;
 const COB_PIN_DEFAULT = '7771';
 
+// v586: Cobranzas y Finanzas solo para quien tiene el rol (misma regla que el menú lateral).
+// Antes el permiso solo escondía el botón del menú; ahora la sección tampoco abre por otro camino.
+function _accesoCobranzasFinanzas(){ try{ return _tieneRol('admin') || _tieneRol('asistente') || _tieneRol('comercial'); }catch(e){ return false; } }
+function _sinAccesoAviso(seccion){ try{ (window._polenAviso||showStatus)('No tienes acceso a '+seccion); }catch(e){} }
 function goToCobranzas(){
+  if(!_accesoCobranzasFinanzas()){ _sinAccesoAviso('Cobranzas'); return; }
   _navHistory.push({ page: currentPage, brandId: currentBrandId||null });
   if(_navHistory.length > 30) _navHistory.shift();
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -45033,7 +45039,7 @@ window.diagnosePolen = function(){
       items.push({txt:'Abrir marca', icono:I.open, run:()=>irMarca(bid)},
         {txt:'Ver cronograma', icono:I.cal, run:()=>irMarca(bid,'crono')},
         {txt:'Editar el equipo (domo)', icono:I.team, run:()=>{ window._domoModalBrandId=bid; openBrandDomoModal(bid); }},
-        {txt:'Ir a cobranzas', icono:I.money, off:typeof goToCobranzas!=='function', run:()=>goToCobranzas()}, '—',
+        (typeof _accesoCobranzasFinanzas==='function' && _accesoCobranzasFinanzas()) ? {txt:'Ir a cobranzas', icono:I.money, run:()=>goToCobranzas()} : null, '—',
         {txt:'Abrir portal del cliente', icono:I.open, off:!lp, run:()=>window.open(lp,'_blank','noopener')},
         {txt:'Copiar link del portal', icono:I.link, off:!lp, run:()=>copiar(lp,'Link del portal copiado')}, '—'); }
 
