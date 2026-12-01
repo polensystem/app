@@ -2950,6 +2950,25 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 .pv2-ay-it i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:18px;color:#8a929c}
 .pv2-ay-pie{margin:12px 2px 0;font-size:13px;color:#8a929c}
 </style>
+<style>
+/* ═══ v585 · Clic derecho propio + aviso de deshacer ═══ */
+.pz-cx{position:fixed;z-index:20000;min-width:236px;max-width:320px;padding:6px;border-radius:16px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 2px 6px rgba(28,31,35,.08),0 22px 50px rgba(28,31,35,.22),0 0 0 1px rgba(28,31,35,.07);animation:pzCxIn .14s cubic-bezier(.2,.8,.2,1);font-family:inherit}
+@keyframes pzCxIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.pz-cx .pz-cx-h{font-size:11px;color:#8A8F96;padding:6px 10px 4px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-cx button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:13.5px;color:#1C1F23;cursor:pointer;text-align:left;line-height:1.25}
+.pz-cx button:hover,.pz-cx button:focus-visible{background:#F1F2F4;outline:none}
+.pz-cx button[disabled]{opacity:.38;cursor:default;background:transparent}
+.pz-cx button svg,.pz-cx .pz-cx-sin{flex:0 0 15px;width:15px;color:#4B5058}
+.pz-cx button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-cx kbd{font:inherit;font-size:11.5px;color:#8A8F96;margin-left:8px}
+.pz-cx button.peligro{color:#C53B2E}.pz-cx button.peligro svg{color:#C53B2E}.pz-cx button.peligro:hover{background:#FCECEA}
+.pz-cx .pz-cx-sep{display:block;height:1px;background:rgba(28,31,35,.08);margin:5px 6px}
+#pz-deshacer-aviso{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#1C1F23;color:#fff;border-radius:999px;padding:10px 10px 10px 18px;font-size:14px;display:flex;align-items:center;gap:14px;box-shadow:0 16px 36px -14px rgba(0,0,0,.5);transition:all .3s cubic-bezier(.2,.8,.2,1);z-index:20001;max-width:min(92vw,640px)}
+#pz-deshacer-aviso span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pz-deshacer-aviso.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#pz-deshacer-aviso button{border:0;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#pz-deshacer-aviso button:hover{background:rgba(255,255,255,.26)}
+</style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><span class="amb a1"></span><span class="amb a2"></span><span class="amb a3"></span></div>
@@ -5510,7 +5529,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 584;
+const APP_VERSION = 585;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -44736,6 +44755,306 @@ window.diagnosePolen = function(){
     window[fn] = envuelta;
   });
 })();
+</script>
+<script>
+// ═══ v585 · DESHACER (Ctrl+Z / ⌘Z), REHACER y CLIC DERECHO PROPIO ═══
+// Cómo funciona el deshacer: cuando alguien del equipo hace clic o escribe, se toma una "foto" de los datos
+// (cronogramas, Branding Points, cobranzas, domos y datos de cada marca). 1,5 s después de su último
+// clic/tecla se toma otra foto y se comparan: lo que cambió es "un paso" que se puede deshacer.
+// Deshacer vuelve SOLO esas filas a como estaban, guardándolas por el mismo camino de siempre
+// (así llega en vivo a los demás). No se activa en el portal del cliente.
+(function(){
+  if(window._polenDeshacer) return;
+  const esPortal = () => document.body && document.body.classList.contains('portal-mode');
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform||'');
+  const K = MAC ? '⌘' : 'Ctrl+';
+  const IGN = new Set(['open','expanded','notesOpen','editing','updated_at','created_at','category_open','collapsed']);
+  const limpio = o => JSON.stringify(o, (k,v) => (k && (IGN.has(k) || k[0]==='_')) ? undefined : v);
+  const clon = o => o==null ? o : JSON.parse(JSON.stringify(o));
+  const marcas = () => (window.appData && Array.isArray(appData.brands)) ? appData.brands : [];
+  const marca = id => marcas().find(b=>b.id===id);
+  const nombreMarca = id => (marca(id)||{}).name || 'la marca';
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const NO_MARCA = new Set(['cronograma','brandingPoints','portalApprovals','domo','domoRev','updatedAt','createdAt']);
+
+  // ── Adaptadores: cómo leer, comparar, guardar y aplicar cada tipo de dato
+  const AD = {
+    crono: {
+      foto(){ const m = new Map();
+        marcas().forEach(b=>{ const c=b.cronograma||{}; Object.keys(c).forEach(st=>{ if(!Array.isArray(c[st])) return;
+          c[st].forEach((a,i)=>{ if(!a||!a.id) return; const r=CronoDB.actToRow(b.id, st, a, i); m.set(String(r.id), {b:b.id, r, s:limpio(r)}); }); }); });
+        return m; },
+      async guardar(filas, borrar){ if(filas.length) await CronoDB.saveActsBatch(filas); for(const x of borrar) await CronoDB.deleteAct(x.r.id); },
+      aplicar(cambios, lado){ // reubica las actividades tocadas en memoria
+        const porMarca = {};
+        cambios.forEach(c=>{ (porMarca[c.b]=porMarca[c.b]||[]).push(c); });
+        Object.entries(porMarca).forEach(([bid, cs])=>{ const b=marca(bid); if(!b) return; b.cronograma=b.cronograma||{};
+          const orden = {}; // id → orden deseado
+          cs.forEach(c=>{ Object.keys(b.cronograma).forEach(st=>{ if(Array.isArray(b.cronograma[st])) b.cronograma[st]=b.cronograma[st].filter(a=>!a||String(a.id)!==c.k); }); });
+          cs.forEach(c=>{ const d=c[lado]; if(!d) return; const st=d.r.stage; if(!Array.isArray(b.cronograma[st])) b.cronograma[st]=[]; b.cronograma[st].push(CronoDB.rowToAct(d.r)); orden[c.k]=Number(d.r.orden)||0; });
+          Object.keys(b.cronograma).forEach(st=>{ const arr=b.cronograma[st]; if(!Array.isArray(arr)) return;
+            const conPos = arr.map((a,i)=>({a, o: (a && orden[String(a.id)]!==undefined) ? orden[String(a.id)]-0.5 : i}));
+            conPos.sort((x,y)=>x.o-y.o); b.cronograma[st]=conPos.map(x=>x.a); });
+          try{ if(typeof markBrandChange==='function') markBrandChange(bid); }catch(e){}
+        }); },
+      etiqueta(cs){ const main = cs.filter(c=>!(c.antes&&c.despues) || limpio({...c.antes.r,orden:0})!==limpio({...c.despues.r,orden:0}));
+        const L = main.length ? main : cs; const c=L[0]; const n = (c.despues||c.antes).r.name || 'actividad';
+        if(L.length>1) return `${L.length} actividades del cronograma de ${nombreMarca(c.b)}`;
+        if(!c.antes) return `«${n}» agregada`; if(!c.despues) return `«${n}» eliminada`;
+        const a=c.antes.r, d=c.despues.r;
+        if(a.status!==d.status) return `estado de «${n}»`;
+        if(a.start_date!==d.start_date||a.end_date!==d.end_date||a.days!==d.days) return `fecha de «${n}»`;
+        if(a.name!==d.name) return `nombre de «${a.name}»`;
+        if(!!a.is_hito!==!!d.is_hito) return `hito en «${n}»`;
+        if(limpio(a.extra&&a.extra.isInterno)!==limpio(d.extra&&d.extra.isInterno)) return `revisión interna en «${n}»`;
+        return `«${n}» en el cronograma`; }
+    },
+    bp: {
+      foto(){ const m=new Map();
+        marcas().forEach(b=>{ const cats=(b.brandingPoints&&Array.isArray(b.brandingPoints.categories))?b.brandingPoints.categories:[];
+          cats.forEach((cat,ci)=>{ (cat.items||[]).forEach((it,ii)=>{ if(!it||it.id==null) return; const r=BrandBpDB.itemToRow(b.id,cat,it,ci,ii); m.set(b.id+'|'+cat.id+'|'+it.id, {b:b.id, r, s:limpio(r)}); }); }); });
+        return m; },
+      async guardar(filas, borrar){ if(filas.length) await BrandBpDB.saveItemsBatch(filas); for(const x of borrar) await BrandBpDB.deleteItem(x.r.brand_id, x.r.category_id, x.r.item_id); },
+      aplicar(cambios, lado){
+        const porMarca={}; cambios.forEach(c=>{ (porMarca[c.b]=porMarca[c.b]||[]).push(c); });
+        Object.entries(porMarca).forEach(([bid,cs])=>{ const b=marca(bid); if(!b) return; b.brandingPoints=b.brandingPoints||{total:0,categories:[]}; const cats=b.brandingPoints.categories=b.brandingPoints.categories||[];
+          const orden={};
+          cs.forEach(c=>{ const r=(c.antes||c.despues).r; cats.forEach(cat=>{ cat.items=(cat.items||[]).filter(it=>!(String(cat.id)===String(r.category_id) && String(it.id)===String(r.item_id))); }); });
+          cs.forEach(c=>{ const d=c[lado]; if(!d) return; const r=d.r; let cat=cats.find(x=>String(x.id)===String(r.category_id));
+            if(!cat){ cat={id:r.category_id, name:r.category_name||'', open:true, items:[]}; cats.splice(Math.min(Number(r.orden_cat)||0, cats.length),0,cat); }
+            cat.items.push(BrandBpDB.rowToItem(r)); orden[cat.id+'|'+r.item_id]=Number(r.orden_item)||0; });
+          cats.forEach(cat=>{ const p=(cat.items||[]).map((it,i)=>({it, o: orden[cat.id+'|'+it.id]!==undefined ? orden[cat.id+'|'+it.id]-0.5 : i})); p.sort((x,y)=>x.o-y.o); cat.items=p.map(x=>x.it); });
+          try{ if(typeof markBrandChange==='function') markBrandChange(bid); }catch(e){}
+        }); },
+      etiqueta(cs){ const c=cs[0], r=(c.despues||c.antes).r; if(cs.length>1) return `${cs.length} Branding Points de ${nombreMarca(c.b)}`;
+        if(!c.antes) return `«${r.item_name}» agregado`; if(!c.despues) return `«${r.item_name}» eliminado`;
+        if(c.antes.r.selected!==c.despues.r.selected) return `«${r.item_name}» ${c.despues.r.selected?'seleccionado':'quitado'}`;
+        return `«${r.item_name}» en Branding Points`; }
+    },
+    cobros: {
+      foto(){ const m=new Map(); const C=(window.appData&&appData.cobros)||{};
+        Object.keys(C).forEach(bid=>{ ((C[bid]&&C[bid].pagos)||[]).forEach(p=>{ if(!p||!p.id) return; const r=CobrosDB.pagoToRow(bid,p); m.set(String(p.id), {b:bid, r, s:limpio(r)}); }); });
+        return m; },
+      async guardar(filas, borrar){ if(filas.length) await CobrosDB.savePagosBatch(filas); for(const x of borrar) await CobrosDB.deletePago(x.r.id); },
+      aplicar(cambios, lado){ const C=appData.cobros=appData.cobros||{};
+        cambios.forEach(c=>{ const e=C[c.b]=C[c.b]||{expanded:false,useTotal:false,valorTotal:0,pagos:[]}; e.pagos=(e.pagos||[]).filter(p=>String(p.id)!==c.k); const d=c[lado]; if(d) e.pagos.push(CobrosDB.rowToPago(d.r)); });
+        new Set(cambios.map(c=>c.b)).forEach(bid=>{ const e=C[bid]; if(e&&e.pagos) e.pagos.sort((x,y)=>(x.orden||0)-(y.orden||0)); }); },
+      etiqueta(cs){ const c=cs[0], r=(c.despues||c.antes).r; if(cs.length>1) return `${cs.length} cobros de ${nombreMarca(c.b)}`;
+        if(!c.antes) return `cobro «${r.nombre}» agregado`; if(!c.despues) return `cobro «${r.nombre}» eliminado`;
+        if(c.antes.r.cobrado!==c.despues.r.cobrado) return `«${r.nombre}» ${c.despues.r.cobrado?'cobrado':'pendiente'}`;
+        return `cobro «${r.nombre}» de ${nombreMarca(c.b)}`; }
+    },
+    domo: {
+      foto(){ const m=new Map(); marcas().forEach(b=>{ const d=clon(b.domo||{}); m.set(b.id,{b:b.id, r:d, s:limpio(d)}); }); return m; },
+      async guardar(){ /* se guarda en aplicar() junto con la marca */ },
+      aplicar(cambios, lado){ cambios.forEach(c=>{ const b=marca(c.b); if(!b) return; b.domo=clon((c[lado]||{r:{}}).r); b.domoRev=(Number(b.domoRev)||0)+1; try{ markBrandChange(b.id); }catch(e){} }); window._deshacerSubirMarcas=true; },
+      etiqueta(cs){ return cs.length>1 ? `equipos de ${cs.length} marcas` : `equipo de ${nombreMarca(cs[0].b)}`; }
+    },
+    marca: {
+      foto(){ const m=new Map(); marcas().forEach(b=>{ const f={}; Object.keys(b).forEach(k=>{ if(!NO_MARCA.has(k) && k[0]!=='_') f[k]=b[k]; }); const r=clon(f); m.set(b.id,{b:b.id, r, s:limpio(r)}); }); return m; },
+      async guardar(){},
+      aplicar(cambios, lado){ cambios.forEach(c=>{ const b=marca(c.b); const d=c[lado]; if(!b||!d) return;
+          Object.keys(b).forEach(k=>{ if(!NO_MARCA.has(k) && k[0]!=='_' && !(k in d.r)) delete b[k]; }); Object.assign(b, clon(d.r)); try{ markBrandChange(b.id); }catch(e){} }); window._deshacerSubirMarcas=true; },
+      etiqueta(cs){ const c=cs[0]; if(cs.length>1) return `datos de ${cs.length} marcas`; const a=c.antes&&c.antes.r, d=c.despues&&c.despues.r;
+        if(a&&d&&a.stage!==d.stage) return `etapa de ${d.name||'la marca'}`; if(a&&d&&a.name!==d.name) return `nombre de «${a.name}»`;
+        if(a&&d&&!!a.paused!==!!d.paused) return `pausa de ${d.name}`; return `datos de ${(d||a||{}).name||'la marca'}`; }
+    }
+  };
+  const ORDEN_AD = ['crono','bp','cobros','domo','marca'];
+
+  function fotoTotal(){ const f={}; ORDEN_AD.forEach(k=>{ try{ f[k]=AD[k].foto(); }catch(e){ f[k]=null; } }); f._marcas=new Set(marcas().map(b=>b.id)); return f; }
+  function comparar(A, B){
+    const cambios=[];
+    ORDEN_AD.forEach(k=>{ const a=A[k], b=B[k]; if(!a||!b) return;
+      const claves=new Set([...a.keys(), ...b.keys()]);
+      claves.forEach(key=>{ const x=a.get(key), y=b.get(key); if(x&&y&&x.s===y.s) return;
+        const bid=(x||y).b; if(!A._marcas.has(bid) || !B._marcas.has(bid)) return; // marca creada o borrada: no es de aquí
+        cambios.push({ad:k, k:key, b:bid, antes:x?{r:clon(x.r),s:x.s}:null, despues:y?{r:clon(y.r),s:y.s}:null}); }); });
+    return cambios;
+  }
+  const sinOrden = r => limpio({...r, orden:0, orden_item:0, orden_cat:0});
+  const soloOrden = c => c.antes && c.despues && sinOrden(c.antes.r)===sinOrden(c.despues.r); // solo se corrió de lugar
+  function etiqueta(cs){ for(const k of ORDEN_AD){ const sub=cs.filter(c=>c.ad===k && !soloOrden(c)); if(sub.length) return AD[k].etiqueta(sub); } return AD[cs[0].ad].etiqueta(cs); }
+
+  // ── Historial
+  const H = { u:[], r:[], base:null, abierta:false, t:null, aplicando:false };
+  window._polenDeshacer = H;
+  function abrir(){ if(H.aplicando || esPortal() || !marcas().length) return;
+    if(!H.abierta){ H.base=fotoTotal(); H.abierta=true; }
+    clearTimeout(H.t); H.t=setTimeout(cerrar, 1500); }
+  function cerrar(){ clearTimeout(H.t); if(!H.abierta) return; H.abierta=false; if(H.aplicando) return;
+    try{ const ahora=fotoTotal(); const cs=comparar(H.base, ahora); H.base=ahora;
+      if(cs.length){ H.u.push({cs, t:etiqueta(cs), cuando:Date.now()}); if(H.u.length>50) H.u.shift(); H.r=[]; pintarBotones(); } }catch(e){ console.warn('[Polen] deshacer: no pude registrar el cambio', e); } }
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, e=>{ if(ev==='keydown' && (e.metaKey||e.ctrlKey) && /^[zy]$/i.test(e.key)) return; abrir(); }, true));
+  document.addEventListener('drop', abrir, true);
+
+  async function aplicar(entrada, lado){ // lado: 'antes' para deshacer, 'despues' para rehacer
+    H.aplicando=true; window._deshacerSubirMarcas=false;
+    try{
+      // ¿alguien más lo cambió después?
+      const ahora=fotoTotal(); const otro = lado==='antes' ? 'despues' : 'antes';
+      const choques = entrada.cs.filter(c=>{ const x=ahora[c.ad]&&ahora[c.ad].get(c.k); const esperado=c[otro]; return (x?x.s:null)!==(esperado?esperado.s:null); });
+      if(choques.length && !confirm(`Alguien más cambió esto después (${choques.length} cosa${choques.length>1?'s':''}).\n¿${lado==='antes'?'Deshacer':'Rehacer'} igual?`)){ H.aplicando=false; return false; }
+      for(const k of ORDEN_AD){ const cs=entrada.cs.filter(c=>c.ad===k); if(!cs.length) continue;
+        AD[k].aplicar(cs, lado);
+        const filas=cs.filter(c=>c[lado]).map(c=>c[lado].r); const borrar=cs.filter(c=>!c[lado]).map(c=>c[otro]);
+        try{ await AD[k].guardar(filas, borrar); }catch(e){ console.error('[Polen] deshacer: error guardando', k, e); }
+      }
+      if(window._deshacerSubirMarcas && typeof upsert==='function'){ try{ await upsert(); }catch(e){} }
+      try{ renderCurrentPage(); }catch(e){}
+      try{ if(window._domoModalBrandId && typeof openBrandDomoModal==='function' && document.querySelector('#brand-domo-modal.open,#domo-modal.open')) openBrandDomoModal(window._domoModalBrandId); }catch(e){}
+      H.base=fotoTotal();
+      return true;
+    } finally { H.aplicando=false; }
+  }
+  async function deshacer(){ cerrar(); const x=H.u.pop(); if(!x){ aviso('No hay nada que deshacer'); return; }
+    if(await aplicar(x,'antes')){ H.r.push(x); aviso('Deshecho: '+x.t, 'Rehacer', rehacer, x); } else H.u.push(x); pintarBotones(); }
+  async function rehacer(){ cerrar(); const x=H.r.pop(); if(!x){ aviso('No hay nada que rehacer'); return; }
+    if(await aplicar(x,'despues')){ H.u.push(x); aviso('Rehecho: '+x.t, 'Deshacer', deshacer, x); } else H.r.push(x); pintarBotones(); }
+  window.polenDeshacer = deshacer; window.polenRehacer = rehacer;
+
+  document.addEventListener('keydown', e=>{
+    if(esPortal()) return; const mod = MAC ? e.metaKey : e.ctrlKey; if(!mod || e.altKey) return;
+    const k=(e.key||'').toLowerCase(); if(k!=='z' && !(k==='y' && !MAC)) return;
+    const t=e.target; if(t && (t.closest && t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))) return; // dentro de un campo: deshacer del texto (normal)
+    e.preventDefault(); e.stopPropagation();
+    if(k==='y' || e.shiftKey) rehacer(); else deshacer();
+  }, true);
+
+  // ── Aviso abajo
+  let tt;
+  function aviso(msg, lbl, fn){
+    let el=document.getElementById('pz-deshacer-aviso');
+    if(!el){ el=document.createElement('div'); el.id='pz-deshacer-aviso'; el.innerHTML='<span></span><button></button>'; document.body.appendChild(el); }
+    el.querySelector('span').textContent=msg; const b=el.querySelector('button'); b.style.display=lbl?'':'none'; b.textContent=lbl||'';
+    b.onclick=()=>{ el.classList.remove('on'); fn&&fn(); };
+    el.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('on'), 5000);
+  }
+  window._polenAviso = aviso;
+  function pintarBotones(){ /* el menú de clic derecho muestra el estado; no hay botones fijos */ }
+
+  // ═══ CLIC DERECHO ═══
+  const SV=d=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const I={ undo:SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo:SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
+    copy:SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>'),
+    cut:SV('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M7.8 16.2L18 4M16.2 16.2L6 4"/>'), paste:SV('<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5"/>'),
+    all:SV('<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.4"/>'), open:SV('<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
+    link:SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), down:SV('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+    search:SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'), check:SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), star:SV('<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>'),
+    eye:SV('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'), cal:SV('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+    clock:SV('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'), del:SV('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'), user:SV('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/>'),
+    edit:SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), money:SV('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'), note:SV('<path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5"/>'),
+    pause:SV('<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>'), team:SV('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.6 5.5-4.6s4.7 1.6 5.5 4.6M15 15.2c2.3-.4 4.4.8 5.3 3.8"/>'),
+    block:SV('<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>') };
+  let menu=null; const cerrarMenu=()=>{ if(menu){ menu.remove(); menu=null; } };
+  function construir(items, head){
+    let h = head ? `<div class="pz-cx-h">${esc(head)}</div>` : ''; const lista=[];
+    (function dib(arr){ return arr; })(items);
+    items.filter(Boolean).forEach((it,i,arr)=>{
+      if(it==='—'){ if(i>0 && arr[i-1]!=='—' && i<arr.length-1) h+='<i class="pz-cx-sep"></i>'; return; }
+      lista.push(it); h+=`<button data-i="${lista.length-1}" class="${it.peligro?'peligro':''}" ${it.off?'disabled':''}>${it.icono||'<span class="pz-cx-sin"></span>'}<span>${esc(it.txt)}</span>${it.atajo?`<kbd>${esc(it.atajo)}</kbd>`:''}</button>`;
+    });
+    return {h, lista};
+  }
+  function mostrar(x, y, items, head){
+    cerrarMenu(); const {h, lista}=construir(items, head); if(!lista.length) return false;
+    menu=document.createElement('div'); menu.className='pz-cx'; menu.innerHTML=h; document.body.appendChild(menu);
+    menu.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click', ev=>{ ev.stopPropagation(); const it=lista[+b.dataset.i]; cerrarMenu(); if(it && it.run!==deshacer && it.run!==rehacer) abrir(); try{ it&&it.run&&it.run(); }catch(e){ console.warn(e); } }));
+    const r=menu.getBoundingClientRect();
+    menu.style.left=Math.max(8, Math.min(x, innerWidth-r.width-8))+'px';
+    menu.style.top=(y+r.height>innerHeight-8 ? Math.max(8, y-r.height) : y)+'px';
+    const primero=menu.querySelector('button:not([disabled])'); if(primero) primero.focus({preventScroll:true});
+    return true;
+  }
+  document.addEventListener('pointerdown', e=>{ if(menu && !menu.contains(e.target)) cerrarMenu(); }, true);
+  document.addEventListener('keydown', e=>{ if(!menu) return; if(e.key==='Escape'){ cerrarMenu(); return; }
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); const bs=[...menu.querySelectorAll('button:not([disabled])')]; const i=bs.indexOf(document.activeElement); const n=bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length]; n&&n.focus(); } }, true);
+  window.addEventListener('scroll', cerrarMenu, true); window.addEventListener('resize', cerrarMenu); window.addEventListener('blur', cerrarMenu);
+
+  // Lee los datos de un onclick="fn('a','b',3)" cercano
+  function args(txt, fn){ const i=txt.indexOf(fn+'('); if(i<0) return null; let s=txt.slice(i+fn.length+1), out=[], cur='', q=null, prof=0;
+    for(const ch of s){ if(q){ if(ch===q){ q=null; } else cur+=ch; continue; }
+      if(ch==="'"||ch==='"'){ q=ch; continue; } if(ch==='('){ prof++; cur+=ch; continue; }
+      if(ch===')'){ if(prof===0){ out.push(cur.trim()); break; } prof--; cur+=ch; continue; }
+      if(ch===','&&prof===0){ out.push(cur.trim()); cur=''; continue; } cur+=ch; }
+    return out; }
+  function hallar(t, fn){ let el=t, n=0;
+    while(el && el!==document.body && n<8){ const own=(el.getAttribute&&((el.getAttribute('onclick')||'')+' '+(el.getAttribute('onchange')||'')))||'';
+      if(own.includes(fn+'(')) return {el, a:args(own,fn), hit:el};
+      if(el.querySelectorAll){ const hs=el.querySelectorAll(`[onclick*="${fn}("],[onchange*="${fn}("]`); if(hs.length===1){ const h=hs[0]; return {el, a:args((h.getAttribute('onclick')||'')+' '+(h.getAttribute('onchange')||''),fn), hit:h}; } if(hs.length>1) return null; }
+      el=el.parentElement; n++; }
+    return null; }
+  const copiar = (t, m) => { try{ navigator.clipboard.writeText(String(t)); aviso(m||'Copiado'); }catch(e){ aviso('No pude copiar'); } };
+  const linkPortal = b => b && b.portalSlug ? location.origin+'/?portal='+encodeURIComponent(b.portalSlug) : '';
+  const irMarca = (id, tab) => { try{ openBrand(id); if(tab) setTimeout(()=>{ try{ switchTab(tab); }catch(e){} }, 120); }catch(e){} };
+
+  function itemsDeshacer(){ const u=H.u[H.u.length-1], r=H.r[H.r.length-1];
+    return [ {txt: u ? 'Deshacer: '+u.t : 'Deshacer', icono:I.undo, atajo:K+'Z', off:!u, run:deshacer},
+             {txt: r ? 'Rehacer: '+r.t : 'Rehacer', icono:I.redo, atajo: MAC?'⇧⌘Z':'Ctrl+⇧Z', off:!r, run:rehacer} ]; }
+
+  document.addEventListener('contextmenu', e=>{
+    if(e.shiftKey || esPortal()) return;                       // Shift + clic derecho = menú normal del navegador
+    const t=e.target; if(!t || !t.closest) return;
+    if(t.closest('#login-screen,#loading-screen,.pz-cx')) return;
+    cerrar(); // registra cualquier cambio pendiente antes de mostrar "Deshacer"
+    const items=[]; let head='';
+    const campo=t.closest('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]):not([type=color]):not([type=file]),textarea,[contenteditable=""],[contenteditable="true"]');
+    const sel=String(window.getSelection?window.getSelection():'').trim();
+    const a=t.closest('a[href]'); const img=t.closest('img');
+
+    // 1) Contexto de Polen System
+    let ctx;
+    if((ctx=hallar(t,'cycleStatus')) && ctx.a){ const [bid,st,aid]=ctx.a; const b=marca(bid); const act=b&&((b.cronograma||{})[st]||[]).find(x=>String(x.id)===aid);
+      if(act){ head=act.name||'Actividad'; const row=ctx.el;
+        items.push({txt: act.status==='completada'?'Volver a pendiente':(act.status==='en progreso'?'Marcar como completada':'Marcar en progreso'), icono:I.check, run:()=>cycleStatus(bid,st,aid)},
+          {txt: act.isHito?'Quitar hito':'Marcar como hito', icono:I.star, run:()=>toggleHito(bid,st,aid)},
+          {txt: act.isInterno?'Quitar revisión interna':'Necesita revisión interna', icono:I.eye, run:()=>toggleInterno(bid,st,aid)},
+          {txt:'Cambiar fecha', icono:I.cal, off:!row.querySelector('.act-date'), run:()=>{ const d=row.querySelector('.act-date'); d&&d.click(); }},
+          {txt:'Cambiar duración', icono:I.clock, off:!row.querySelector('.act-days-inline'), run:()=>{ const d=row.querySelector('.act-days-inline'); d&&d.click(); }},
+          {txt:'Copiar nombre', icono:I.copy, run:()=>copiar(act.name,'Nombre copiado')}, '—',
+          {txt:'Eliminar actividad', icono:I.del, peligro:true, run:()=>deleteCronoActivity(bid,st,aid)}, '—'); } }
+    else if((ctx=hallar(t,'toggleCobPagoTabla')) && ctx.a){ const [bid,pid]=ctx.a; const e2=((appData.cobros||{})[bid]||{}); const p=(e2.pagos||[]).find(x=>String(x.id)===pid);
+      if(p){ head=(p.nombre||'Cobro')+' · '+nombreMarca(bid);
+        items.push({txt: p.cobrado?'Marcar como pendiente':'Marcar como cobrado', icono:I.check, run:()=>toggleCobPagoTabla(bid,pid)},
+          {txt: p.incobrable?'Quitar «incobrable»':'Marcar como incobrable', icono:I.block, off:typeof toggleCobIncobrable!=='function', run:()=>toggleCobIncobrable(bid,pid)},
+          {txt:'Copiar monto', icono:I.copy, run:()=>copiar(p.monto,'Monto copiado')},
+          {txt:'Abrir la marca', icono:I.open, run:()=>irMarca(bid)}, '—'); } }
+    else if((ctx=hallar(t,'toggleBrandBpItem')) && ctx.a){ const [bid,ci,ii]=ctx.a; const b=marca(bid); const cat=b&&b.brandingPoints&&b.brandingPoints.categories&&b.brandingPoints.categories[+ci]; const it=cat&&cat.items&&cat.items[+ii];
+      if(it){ head=(it.name||'Entregable')+(it.pts!=null?' · '+it.pts+' pts':''); const chk=ctx.hit;
+        items.push({txt: it.selected?'Quitar de la selección':'Agregar a la selección', icono:I.star, run:()=>{ if(chk&&chk.type==='checkbox') chk.click(); else toggleBrandBpItem(bid,+ci,+ii,!it.selected); }},
+          {txt:'Cambiar puntos', icono:I.edit, run:()=>{ const v=prompt('Puntos de «'+it.name+'»', it.pts==null?'':it.pts); if(v!==null && v!=='' && !isNaN(+v)) setBpItemPts(bid,+ci,+ii,v); }},
+          {txt:'Cambiar nombre', icono:I.edit, run:()=>{ const v=prompt('Nombre del entregable', it.name||''); if(v && v!==it.name) renameBrandBpItem(bid,+ci,+ii,v); }},
+          {txt: it.notesOpen?'Ocultar notas':'Notas', icono:I.note, run:()=>toggleBpItemNotes(bid,+ci,+ii)}, '—'); } }
+    else if((ctx=hallar(t,'unassignFromRole')) && ctx.a){ const [bid,rol]=ctx.a; head='Equipo · '+nombreMarca(bid);
+      items.push({txt:'Quitar de este rol', icono:I.del, peligro:true, run:()=>unassignFromRole(bid,rol)},
+        {txt:'Editar el equipo de la marca', icono:I.team, run:()=>{ window._domoModalBrandId=bid; openBrandDomoModal(bid); }},
+        {txt:'Abrir la marca', icono:I.open, run:()=>irMarca(bid)}, '—'); }
+    else if((ctx=hallar(t,'openBrand')) && ctx.a && marca(ctx.a[0])){ const bid=ctx.a[0], b=marca(bid); head=b.name; const lp=linkPortal(b);
+      items.push({txt:'Abrir marca', icono:I.open, run:()=>irMarca(bid)},
+        {txt:'Ver cronograma', icono:I.cal, run:()=>irMarca(bid,'crono')},
+        {txt:'Editar el equipo (domo)', icono:I.team, run:()=>{ window._domoModalBrandId=bid; openBrandDomoModal(bid); }},
+        {txt:'Ir a cobranzas', icono:I.money, off:typeof goToCobranzas!=='function', run:()=>goToCobranzas()}, '—',
+        {txt:'Abrir portal del cliente', icono:I.open, off:!lp, run:()=>window.open(lp,'_blank','noopener')},
+        {txt:'Copiar link del portal', icono:I.link, off:!lp, run:()=>copiar(lp,'Link del portal copiado')}, '—'); }
+
+    // 2) Texto, links e imágenes (como el navegador)
+    if(campo){ const ro=campo.readOnly||campo.disabled; const tieneSel = (campo.selectionStart!==undefined && campo.selectionStart!==campo.selectionEnd) || !!sel;
+      items.push({txt:'Cortar', icono:I.cut, atajo:K+'X', off:ro||!tieneSel, run:()=>{ campo.focus(); document.execCommand('cut'); }},
+        {txt:'Copiar', icono:I.copy, atajo:K+'C', off:!tieneSel, run:()=>{ campo.focus(); document.execCommand('copy'); }},
+        {txt:'Pegar', icono:I.paste, atajo:K+'V', off:ro, run:async()=>{ try{ const tx=await navigator.clipboard.readText(); campo.focus(); document.execCommand('insertText', false, tx); }catch(err){ aviso('Usa '+K+'V para pegar aquí'); } }},
+        {txt:'Seleccionar todo', icono:I.all, atajo:K+'A', run:()=>{ campo.focus(); if(campo.select) campo.select(); else document.execCommand('selectAll'); }}, '—'); }
+    else if(sel){ items.push({txt:'Copiar', icono:I.copy, atajo:K+'C', run:()=>copiar(sel)}, {txt:'Buscar en Google', icono:I.search, run:()=>window.open('https://www.google.com/search?q='+encodeURIComponent(sel),'_blank','noopener')}, '—'); }
+    if(a && !/^javascript:/i.test(a.getAttribute('href')||'')){ items.push({txt:'Abrir link en pestaña nueva', icono:I.open, run:()=>window.open(a.href,'_blank','noopener')}, {txt:'Copiar link', icono:I.link, run:()=>copiar(a.href,'Link copiado')}, '—'); }
+    if(img && img.src){ items.push({txt:'Abrir imagen en pestaña nueva', icono:I.open, run:()=>{ const w=window.open(); if(w){ w.document.write('<img src="'+img.src+'" style="max-width:100%">'); } }},
+      {txt:'Descargar imagen', icono:I.down, run:()=>{ const l=document.createElement('a'); l.href=img.src; l.download='imagen'; document.body.appendChild(l); l.click(); l.remove(); }}, '—'); }
+
+    // 3) Deshacer / Rehacer siempre al final
+    items.push(...itemsDeshacer());
+    e.preventDefault();
+    mostrar(e.clientX, e.clientY, items, head);
+  });
+})();
+
 </script>
 </body>
 </html>
