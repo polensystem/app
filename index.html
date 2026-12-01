@@ -5403,7 +5403,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 576;
+const APP_VERSION = 577;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -7450,6 +7450,7 @@ window.BrandsDB = (function(){
   // se marca como no-disponible y deja de intentar (para no llenar la consola de errores).
   async function saveBrand(b){
     if(!b || !b.id || _disponible === false) return false;
+    if(document.body && document.body.classList.contains('portal-mode')) return true; // v577: el portal no escribe marcas
     if(b.isDemo === true) return false;
     try{
       const { error } = await sb.from(TABLE).upsert(brandToRow(b), { onConflict: 'id' });
@@ -7477,6 +7478,7 @@ window.BrandsDB = (function(){
   function marcarBase(brands){ (brands||[]).forEach(b=>{ if(b && b.id){ try{ _huellas.set(b.id, _huella(brandToRow(b))); }catch(e){} } }); }
   async function saveBrandsBatch(brands){
     if(!Array.isArray(brands) || !brands.length || _disponible === false) return false;
+    if(document.body && document.body.classList.contains('portal-mode')) return true; // v577: el portal no escribe marcas
     try{
       const pares = brands.filter(b=>b && b.id && b.isDemo!==true && !(window._demoViewIds && window._demoViewIds.has(b.id))).map(b=>{ const r = brandToRow(b); return { r, h:_huella(r) }; });
       const cambiadas = pares.filter(p=>_huellas.get(p.r.id)!==p.h);
@@ -9672,6 +9674,10 @@ window._upsertDebounceTimer = _upsertDebounceTimer;
 const _UPSERT_DEBOUNCE_MS = 600; // Group rapid changes into one save
 
 async function upsert(immediate=false){
+  // v577: el PORTAL DEL CLIENTE nunca guarda los datos del equipo. Todo lo que el cliente hace
+  // (firmas, Branding Points, notas, testimonio) se guarda en sus propias tablas. Antes, un portal
+  // abierto por días subía su copia vieja de TODAS las marcas (equipos, nombres) encima de la buena.
+  if(document.body && document.body.classList.contains('portal-mode')) return true;
   // Debounce: wait for more changes before actually sending to Supabase
   // IMPORTANTE: NO poner la bolita amarilla aquí. Solo se debe poner amarilla cuando
   // realmente estamos enviando al servidor (en _doUpsert). Si ponemos amarilla aquí,
