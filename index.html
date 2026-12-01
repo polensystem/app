@@ -5293,7 +5293,36 @@ window.sb = sb; // Para diagnóstico
 // 🔒 Helper de paginación: Supabase limita select a 1000 filas por defecto.
 // Trae TODAS las filas de una tabla en bloques. `applyOrder(query)` aplica los
 // .order() que necesite cada tabla. Devuelve {data, error}.
+// v581: trae todas las páginas de una tabla AL MISMO TIEMPO (antes una detrás de otra).
+// Pide la primera página con el total de filas y luego las demás en paralelo, en orden.
+async function _sbPaginasParalelo(hacerConsulta, PAGE){
+  PAGE = PAGE || 1000;
+  const r0 = await hacerConsulta(true).range(0, PAGE-1);
+  if(r0.error) return { data:null, error:r0.error };
+  let all = r0.data || [];
+  const total = (typeof r0.count === 'number') ? r0.count : null;
+  if(all.length < PAGE) return { data:all, error:null };
+  if(total === null){ // sin total: seguir como antes, una por una
+    let from = PAGE;
+    while(from <= 200000){ const r = await hacerConsulta(false).range(from, from+PAGE-1); if(r.error) return {data:null,error:r.error}; const b=r.data||[]; all=all.concat(b); if(b.length<PAGE) break; from+=PAGE; }
+    return { data:all, error:null };
+  }
+  const desde = []; for(let f=PAGE; f<total && f<=200000; f+=PAGE) desde.push(f);
+  const res = await Promise.all(desde.map(f=>hacerConsulta(false).range(f, f+PAGE-1)));
+  for(const r of res){ if(r.error) return { data:null, error:r.error }; all = all.concat(r.data||[]); }
+  // Si entre la primera y las demás se agregaron filas, traer la cola que falte
+  let from = PAGE*(desde.length+1);
+  while(res.length && (res[res.length-1].data||[]).length === PAGE && from <= 200000){
+    const r = await hacerConsulta(false).range(from, from+PAGE-1); if(r.error) return {data:null,error:r.error};
+    const b = r.data||[]; all = all.concat(b); if(b.length<PAGE) break; from += PAGE;
+  }
+  return { data:all, error:null };
+}
+window._sbPaginasParalelo = _sbPaginasParalelo;
 async function sbSelectAll(tableName, applyOrder){
+  try{
+    return await _sbPaginasParalelo((conTotal)=>{ let q = sb.from(tableName).select('*', conTotal?{count:'exact'}:undefined); if(typeof applyOrder==='function') q = applyOrder(q); return q; }, 1000);
+  }catch(e){ console.warn('[Polen] páginas en paralelo falló, uso la forma anterior', e); }
   const PAGE = 1000;
   let from = 0;
   let all = [];
@@ -5478,7 +5507,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 580;
+const APP_VERSION = 581;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -6813,21 +6842,9 @@ window.BrandBpDB = (function(){
       // marcas (50+ × ~27 items = 1400+ filas) las marcas después de la fila 1000
       // se PERDÍAN — el portal de esas marcas salía vacío aunque la tabla sí tenía
       // los datos. Traemos TODAS las filas en bloques de 1000.
-      const PAGE = 1000;
-      let from = 0;
-      let allRows = [];
-      while(true){
-        const { data, error } = await sb.from(TABLE)
-          .select('*')
-          .order('brand_id').order('orden_cat').order('orden_item')
-          .range(from, from + PAGE - 1);
-        if(error){ console.error('[BrandBpDB] loadAll error:', error); return null; }
-        const batch = data || [];
-        allRows = allRows.concat(batch);
-        if(batch.length < PAGE) break; // última página
-        from += PAGE;
-        if(from > 100000){ console.warn('[BrandBpDB] loadAll: corte de seguridad a 100k filas'); break; }
-      }
+      const r = await _sbPaginasParalelo((conTotal)=>sb.from(TABLE).select('*', conTotal?{count:'exact'}:undefined).order('brand_id').order('orden_cat').order('orden_item'), 1000);
+      if(r.error){ console.error('[BrandBpDB] loadAll error:', r.error); return null; }
+      const allRows = r.data || [];
       const byBrand = {};
       allRows.forEach(row=>{
         const bid = row.brand_id;
@@ -8558,6 +8575,31 @@ async function loadData(){
       if(!Array.isArray(appData.tareas)) appData.tareas=[];
       ensureFinData();
       if(!Array.isArray(appData.digitalTools)){appData.digitalTools=DEFAULT_TOOLS.map(t=>({...t}));}
+      // v581: pedir TODAS las tablas a la vez (antes se pedían una detrás de otra).
+      // Cada loadAll queda "precargado": cuando el código de abajo lo llama, recibe lo que ya está en camino.
+      // Solo para tablas ya migradas (si falta una migración, esa tabla se carga como antes, después de migrar).
+      try{
+        const _pre = (obj, listo)=>{
+          if(!obj || typeof obj.loadAll!=='function' || !listo) return;
+          const orig = obj.loadAll; const prom = orig.call(obj);
+          prom.catch(()=>{});
+          obj.loadAll = function(){ obj.loadAll = orig; return prom; };
+        };
+        _pre(window.CobrosDB, !!appData._cobrosMigratedToTable);
+        _pre(window.CrmTareasDB, !!appData._crmTareasMigratedToTable);
+        _pre(window.MetasDB, !!appData._metasMigratedToTable);
+        _pre(window.PendientesDB, true);
+        _pre(window.BrandBpDB, !!appData._brandBpMigratedToTable);
+        _pre(window.TemplateBpDB, !!appData._templateBpMigratedToTable);
+        _pre(window.PortalApprovalsDB, !!appData._portalApprovalsMigratedToTable);
+        _pre(window.CronoDB, !!appData._cronoMigratedToTable);
+        _pre(window.BrandsDB, !appData._brandsTableOff);
+        _pre(window.ClientNotesDB, !!appData._clientNotesMigratedToTable);
+        _pre(window.BannersDB, !!appData._bannersMigratedToTable);
+        _pre(window.PapeleraDB, !!appData._papeleraMigratedToTable);
+        _pre(window.MembersDB, !!appData._membersMigratedToTable);
+        if(typeof _cargarNombresOficiales==='function'){ const _nP = _cargarNombresOficiales(); window._precargaNombres = _nP; }
+      }catch(e){ console.warn('[Polen] precarga en paralelo no disponible:', e); }
 
       // ══════════════════════════════════════════════════════════════════════
       // 🔒 CARGAR COBROS DESDE TABLA NUEVA (polen_cobros)
@@ -8889,7 +8931,7 @@ async function loadData(){
 
       // 🔒 v556: nombres oficiales (renombres protegidos) + demos fuera de marcas
       try{
-        await _cargarNombresOficiales();
+        if(window._precargaNombres){ await window._precargaNombres; window._precargaNombres = null; } else await _cargarNombresOficiales();
         appData.brands = _purgarDemosDeBrands(appData.brands);
         _aplicarNombresOficiales(appData.brands);
       }catch(e){ console.warn('[Polen] nombres oficiales:', e); }
