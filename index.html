@@ -5478,7 +5478,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 579;
+const APP_VERSION = 580;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -36309,6 +36309,47 @@ function _polenAvisoCarga(mostrar){
   el.innerHTML = '<span style="width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;display:inline-block;animation:polenGiro 0.8s linear infinite"></span>Terminando de cargar la información… no hagas cambios todavía<style>@keyframes polenGiro{to{transform:rotate(360deg)}}</style>';
   document.body.appendChild(el);
 }
+// v580 · Carga rápida del portal: una sola consulta trae SOLO la marca del link
+// (ficha, cronograma, Branding Points, aprobaciones, nombre oficial y nombres del equipo).
+// Si algo falla o es un demo, devuelve null y el portal usa la carga completa de siempre.
+async function _portalCargaRapida(slug){
+  try{
+    if(/[?&]carga=completa/.test(location.search)) return null;
+    const r = await Promise.race([ sb.rpc('polen_portal_datos', { p_slug: slug }), new Promise(res=>setTimeout(()=>res(null), 9000)) ]);
+    const d = r && !r.error && r.data;
+    if(!d || d.ok !== true || !d.brand || !d.brand_id) return d && d.brand_id ? { soloRes: d } : null;
+    const id = d.brand_id;
+    const b = { ...d.brand, id };
+    // Cronograma (mismo armado que CronoDB.loadAll)
+    const cr = { aire:[], agua:[], tierra:[], fuego:[], _sinUbicar:[] };
+    (d.crono||[]).slice().sort((x,y)=>(x.orden||0)-(y.orden||0)).forEach(row=>{ if(!cr[row.stage]) cr[row.stage]=[]; cr[row.stage].push(CronoDB.rowToAct(row)); });
+    b.cronograma = cr;
+    // Branding Points (mismo armado que BrandBpDB.loadAll)
+    const cats = {};
+    (d.bp||[]).forEach(row=>{
+      const k=row.category_id;
+      if(!cats[k]) cats[k]={ id:row.category_id, name:row.category_name||'', open:row.category_open!==false, _o:row.orden_cat||0, items:[] };
+      cats[k].items.push({ ...BrandBpDB.rowToItem(row), _o:row.orden_item||0 });
+    });
+    const catArr = Object.values(cats).sort((x,y)=>x._o-y._o);
+    catArr.forEach(c=>{ delete c._o; c.items.sort((x,y)=>x._o-y._o); c.items.forEach(i=>delete i._o); });
+    const totalBp = (b.brandingPoints && b.brandingPoints.total) || 0;
+    b.brandingPoints = catArr.length ? { total: totalBp, categories: catArr } : { total: totalBp, categories: (b.brandingPoints && Array.isArray(b.brandingPoints.categories)) ? b.brandingPoints.categories : [] };
+    // Aprobaciones del cliente (mismo armado que PortalApprovalsDB.loadAll)
+    const pa = {};
+    (d.aprob||[]).forEach(row=>{ if(!pa[row.stage]) pa[row.stage]={}; pa[row.stage][row.field_key] = PortalApprovalsDB.rowToValue(row); });
+    b.portalApprovals = pa;
+    // Nombre oficial (renombres protegidos)
+    if(d.nombre && d.nombre.name){ b.name = d.nombre.name; }
+    const tpl = defaultTemplate();
+    if(d.tpl_aprob && typeof d.tpl_aprob === 'object') tpl.approvals = d.tpl_aprob;
+    appData = { brands:[b], demos:[], members: Array.isArray(d.equipo)?d.equipo:[], template: tpl, cobros:{}, banners:[], papelera:[], domos:[], domoNames:{}, tareas:[] };
+    try{ window._cronoHidratados.add(id); }catch(e){}
+    window._portalCargaRapidaOk = true;
+    console.log('%c[Polen] Portal: carga rápida ✓ ('+(d.crono||[]).length+' actividades)', 'color:#2dc3b3;font-weight:bold');
+    return { res: { brand_id:id, slug_actual:d.slug_actual } };
+  }catch(e){ console.warn('[Polen] carga rápida del portal falló, uso la completa', e); return null; }
+}
 async function boot(){
   // Check for portal mode first
   const urlParams = new URLSearchParams(window.location.search);
@@ -36326,8 +36367,12 @@ async function boot(){
     if(logoWrap) logoWrap.style.display = 'flex';
 
     // v570: el registro permanente de links (en la base) dice a qué marca pertenece el link, aunque sea viejo
-    const _resP = (async()=>{ try{ const r = await sb.rpc('polen_portal_resolver', { p_slug: portalParam }); return (r && r.data) || null; }catch(e){ return null; } })();
-    await Promise.race([loadData(), new Promise(res=>setTimeout(res,10000))]);
+    const _rapida = await _portalCargaRapida(portalParam);
+    const _resP = (_rapida && (_rapida.res || _rapida.soloRes)) ? Promise.resolve(_rapida.res || _rapida.soloRes)
+      : (async()=>{ try{ const r = await sb.rpc('polen_portal_resolver', { p_slug: portalParam }); return (r && r.data) || null; }catch(e){ return null; } })();
+    // Carga completa solo si la rápida no sirvió (demos, o sin conexión a la función). Espera hasta 30 s
+    // para no lanzar una segunda descarga encima de la primera con internet lento.
+    if(!(_rapida && _rapida.res)) await Promise.race([loadData(), new Promise(res=>setTimeout(res,30000))]);
 
     // Resolver slug → brandId real (incluye demos, que son portales de venta)
     // 🔒 v556: las marcas REALES van primero; un demo con el mismo nombre/slug nunca le gana a la marca real
@@ -36368,6 +36413,7 @@ async function boot(){
     if(_res && _res.brand_id) resolvedId = _res.brand_id;
     // Si con internet lento la información no alcanzó a cargar, esperar y reintentar (en vez de "marca no encontrada")
     const _armarLista = ()=>[...(appData.brands||[]).filter(b=>b && b.isDemo!==true), ...(appData.demos||[]), ...(appData.brands||[]).filter(b=>b && b.isDemo===true && !(appData.demos||[]).some(d=>d&&d.id===b.id))];
+    if(_rapida && _rapida.res) allBrands = _armarLista();
     for(let _i=0; _i<3 && !allBrands.some(b=>b.id===resolvedId); _i++){
       if(loadingSub) loadingSub.textContent = 'Cargando… un momento más';
       await Promise.race([loadData(), new Promise(res=>setTimeout(res,15000))]);
@@ -36400,7 +36446,25 @@ async function boot(){
 
     // Renderizar el portal PRIMERO (aún oculto), luego revelarlo con una transición
     renderPortal(resolvedId);
-    subscribeRealtime(()=>renderPortal(resolvedId));
+    if(window._portalCargaRapidaOk){
+      // Carga rápida: en vez de escuchar los datos de TODO el equipo, se vuelve a pedir solo esta marca
+      // cuando el cliente regresa a la pestaña o cada 2 minutos (sin interrumpir si está escribiendo).
+      let _ultimo = JSON.stringify(appData.brands[0]||{}), _pidiendo = false;
+      const _refrescar = async ()=>{
+        if(_pidiendo || document.hidden) return;
+        const a = document.activeElement; if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+        if(document.querySelector('.pv2-tour,.pv2-ay-ov')) return;
+        _pidiendo = true;
+        try{
+          const r = await _portalCargaRapida(portalParam);
+          if(r && r.res){ const ahora = JSON.stringify(appData.brands[0]||{}); if(ahora !== _ultimo){ _ultimo = ahora; const t = window._portalActiveTab||'inicio'; const sc = (document.getElementById('portal-root')||{}).scrollTop||0; renderPortal(resolvedId); try{ portalSwitchTab(t); const pr=document.getElementById('portal-root'); if(pr) pr.scrollTop=sc; }catch(e){} } }
+        }finally{ _pidiendo = false; }
+      };
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) _refrescar(); });
+      setInterval(_refrescar, 120000);
+    } else {
+      subscribeRealtime(()=>renderPortal(resolvedId));
+    }
 
     // Pequeña pausa para que el DOM del portal esté listo
     await new Promise(res=>setTimeout(res, 150));
@@ -37545,6 +37609,7 @@ function renderPortal(brandId){
     // por carreras de carga; la tabla tiene los datos reales (confirmado: Plaza Colón
     // tenía 56 filas en polen_brand_bp pero el JSON llegaba con categorias:0).
     (async function(){
+      if(window._portalCargaRapidaOk) return;   // v580: la carga rápida ya trajo todo de las tablas
       try{
         const [bpAll, cronoAll, paAll] = await Promise.all([
           window.BrandBpDB?.loadAll?.() || Promise.resolve(null),
@@ -37644,7 +37709,7 @@ function portalSwitchTab(tab){
       (async function(){
         try{
           const cats = brand.brandingPoints?.categories || [];
-          if(cats.length === 0 && window.BrandBpDB){
+          if(cats.length === 0 && window.BrandBpDB && !window._portalCargaRapidaOk){
             const fresh = await BrandBpDB.loadAll();
             const nuevo = fresh && fresh[brand.id];
             if(nuevo && Array.isArray(nuevo.categories) && nuevo.categories.length){
@@ -37730,7 +37795,7 @@ function portalSwitchTab(tab){
     (async function(){
       try{
         const cats = brand.brandingPoints?.categories || [];
-        if(cats.length === 0 && window.BrandBpDB){
+        if(cats.length === 0 && window.BrandBpDB && !window._portalCargaRapidaOk){
           console.log('[Polen] Portal BP vacío — recargando de tabla para', brand.id);
           const fresh = await BrandBpDB.loadAll();
           const nuevo = fresh && fresh[brand.id];
