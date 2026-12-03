@@ -5680,7 +5680,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 598;
+const APP_VERSION = 599;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46034,6 +46034,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
    ══════════════════════════════════════════════════════════════════════════════ */
 (function(){
   const RACHA_LABS = false;
+  const INICIO = '2026-12-03';   // la racha cuenta desde este día; antes no existe
   const MIN_DIA = 5;
   const HITOS = {
     racha:  [[5,'Un heladito'],[15,'Un snack'],[30,'Un desayuno']],
@@ -46132,7 +46133,7 @@ ${cara}${delante}</g></g></svg>`;
   window.politoSVG = politoSVG;
 
   /* ───────────── Cálculo de rachas ───────────── */
-  function diasHabiles(n){ const out=[]; const d=new Date(); d.setHours(0,0,0,0); for(let i=0;i<420 && out.length<n;i++){ if(!esDiaNoHabil(d)) out.push(fmtLocalDate(d)); d.setDate(d.getDate()-1); } return out; }
+  function diasHabiles(n){ const out=[]; const d=new Date(); d.setHours(0,0,0,0); for(let i=0;i<420 && out.length<n;i++){ const f=fmtLocalDate(d); if(f<INICIO) break; if(!esDiaNoHabil(d)) out.push(f); d.setDate(d.getDate()-1); } return out; }
   function moodPorDias(n){ return n>=80?'leyenda':n>=50?'supernova':n>=30?'cohete':n>=15?'relax':n>=10?'canta':n>=5?'fuerte':n>=1?'lista':'arranque'; }
   function calcular(){
     const hoy = hoyStr(), ahora = new Date();
@@ -46148,13 +46149,13 @@ ${cara}${delante}</g></g></svg>`;
     const me = D.yo, seq = racha(me), n = seq.length;
     // último día hábil antes de hoy
     const iPrev = dias.findIndex(f=>f<hoy), prev = dias[iPrev];
-    const perdioAyer = prev && !entro(me,prev) && !congelado(me,prev);
+    const perdioAyer = !!prev && prev>=INICIO && !entro(me,prev) && !congelado(me,prev);
     const antes = perdioAyer ? racha(me, iPrev+1).length : 0;
     // semana (lun–vie)
     const lun = new Date(); lun.setHours(0,0,0,0); lun.setDate(lun.getDate() - ((lun.getDay()+6)%7));
     const semana = []; const nombres=['Lun','Mar','Mié','Jue','Vie'];
     for(let i=0;i<5;i++){ const d=new Date(lun); d.setDate(lun.getDate()+i); const f=fmtLocalDate(d);
-      let e = f>hoy ? 'futuro' : esDiaNoHabil(d) ? 'feriado' : entro(me,f) ? 'ok' : congelado(me,f) ? 'pausa' : f===hoy ? 'hoy' : 'falta';
+      let e = f>hoy || f<INICIO ? 'futuro' : esDiaNoHabil(d) ? 'feriado' : entro(me,f) ? 'ok' : congelado(me,f) ? 'pausa' : f===hoy ? 'hoy' : 'falta';
       semana.push({ f, l: f===hoy ? 'Hoy' : nombres[i], e }); }
     const sig = HITOS.racha.find(h=>h[0]>n);
     // equipo (solo si Labs está conectado)
@@ -46194,7 +46195,7 @@ ${cara}${delante}</g></g></svg>`;
     else { D.yo = D._yoReal; D.juego = D._juegoReal; }
   }
   async function registrarHitos(){
-    const asc = ST.seq.slice().reverse(); const reciente = diasHabiles(12).pop();
+    const asc = ST.seq.slice().reverse(); const reciente = diasHabiles(12).pop() || hoyStr();
     for(const [h,premio] of HITOS.racha){ const f = asc[h-1]; if(f && f>=reciente){ try{ await S().rpc('polen_racha_registrar',{ p_tipo:'racha', p_hito:h, p_premio:premio, p_fecha:f }); }catch(e){} } }
   }
 
@@ -46390,7 +46391,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     // racha de cada persona
     const filas = (D && D.miembros||[]).map(x=>{ const yo=D.yo; D.yo=x.id; const s=calcular(); D.yo=yo; return { nombre:x.nombre, n:s.n, hoy:s.hoyOk }; }).sort((p,q)=>q.n-p.n);
     if(D) calcular();
-    const pend = A.premios.filter(p=>p.e==='pendiente');
+    const pend = A.premios.filter(p=>p.e==='pendiente' && p.f>=INICIO);
     const card = 'background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.2rem;box-shadow:var(--shadow)';
     host.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.8rem;margin-bottom:1rem">
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🌟 Premios por entregar · ${pend.length}</div>
