@@ -2969,6 +2969,151 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 #pz-deshacer-aviso button{border:0;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
 #pz-deshacer-aviso button:hover{background:rgba(255,255,255,.26)}
 </style>
+<style>
+/* ═══ v587 · AUSENCIAS (vacaciones, permisos médicos, sin remuneración, personales) ═══ */
+#page-ausencias,.au-ov,.au-tip{--au-ink:#1C1F23;--au-soft:#6B7078;--au-mute:#9AA0A6;--au-line:rgba(28,31,35,.08);--au-vac:#2DC3B3;--au-med:#E8622A;--au-nor:#D9A21B;--au-per:#3B9EDD;color:var(--au-ink)}
+#au-root{padding:24px 28px 80px;max-width:1360px;width:100%;margin:0 auto;box-sizing:border-box}
+#au-root *{box-sizing:border-box}
+.au-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.au-top h1{font-weight:250;font-size:40px;letter-spacing:-.035em;margin:0;color:var(--au-ink)}
+.au-chip{font-size:12.5px;background:rgba(255,255,255,.8);border:1px solid var(--au-line);border-radius:999px;padding:6px 12px;color:var(--au-soft)}
+.au-tabs{display:flex;gap:4px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border-radius:999px;padding:5px;margin-left:auto;box-shadow:0 6px 18px rgba(28,31,35,.05)}
+.au-tabs button{border:0;background:none;font:inherit;font-size:14px;padding:9px 16px;border-radius:999px;cursor:pointer;color:var(--au-soft);display:inline-flex;align-items:center}
+.au-tabs button.on{background:var(--au-ink);color:#fff}
+.au-tabs button:not(.on):hover{background:#fff;color:var(--au-ink)}
+.au-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#E5484D;color:#fff;font-size:11.5px;font-weight:650;display:inline-grid;place-items:center;margin-left:6px}
+.au-btn{border:0;background:var(--au-ink);color:#fff;font:inherit;font-size:14px;font-weight:650;padding:12px 18px;border-radius:999px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .2s,opacity .2s}
+.au-btn:hover{transform:translateY(-2px)}
+.au-btn[disabled]{opacity:.5;cursor:default;transform:none}
+.au-btn.ghost{background:rgba(255,255,255,.9);color:var(--au-ink);border:1px solid var(--au-line);font-weight:400}
+.au-btn.sug{background:#fff;color:var(--au-ink);border:1px solid #DDE1E5;font-weight:400}
+.au-btn.no{background:#fff;color:#B44312;border:1px solid rgba(232,98,42,.35);font-weight:400}
+.au-btn.sm{padding:8px 14px;font-size:13px}
+.au-sub{color:var(--au-soft);font-size:14.5px;margin:4px 0 22px}
+.au-card{background:rgba(255,255,255,.76);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:20px 22px;box-shadow:0 10px 30px -18px rgba(28,31,35,.22)}
+.au-card h2{font-size:17px;font-weight:650;margin:0;letter-spacing:-.01em;color:var(--au-ink)}
+.au-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.au-hd .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.au-muted{color:var(--au-soft);font-size:13px}
+.au-grid{display:grid;gap:16px}
+.au-k3{grid-template-columns:repeat(3,1fr);margin-bottom:16px}
+.au-kpi{min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.au-kpi .t{font-size:13.5px;color:var(--au-soft);display:flex;gap:8px}
+.au-kpi .v{font-size:40px;font-weight:250;letter-spacing:-.03em;line-height:1}
+.au-kpi .v small{font-size:15px;color:var(--au-soft);font-weight:400;margin-left:6px;letter-spacing:0}
+.au-kpi.dark{background:linear-gradient(140deg,#1C1F23 0%,#2a2f35 60%,#0f6f66 140%);color:#fff;border:0}
+.au-kpi.dark .t,.au-kpi.dark .v small{color:rgba(255,255,255,.7)}
+.au-who{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.au-ch{font-size:12.5px;background:#fff;border:1px solid var(--au-line);border-radius:999px;padding:4px 10px 4px 4px;display:inline-flex;gap:6px;align-items:center}
+.au-ch small{color:var(--au-soft)}
+.au-ch.dk{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}.au-ch.dk small{color:rgba(255,255,255,.6)}
+.au-av{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:650;flex:none;background-size:cover;background-position:center}
+.au-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.au-tipo{font-size:11.5px;border-radius:999px;padding:3px 9px;white-space:nowrap;font-weight:650;font-style:normal}
+.au-t-vac{background:rgba(45,195,179,.14);color:#127a70}.au-t-med{background:rgba(232,98,42,.13);color:#B44312}.au-t-nor{background:rgba(217,162,27,.16);color:#8a6400}.au-t-per{background:rgba(59,158,221,.14);color:#1d6fa3}
+/* mapa del año */
+.au-heat{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+.au-mes .mn{font-size:12px;color:var(--au-soft);margin-bottom:7px;display:flex;justify-content:space-between}
+.au-mes .mn b{font-weight:650;color:var(--au-ink)}
+.au-sem{display:flex;flex-direction:column;gap:5px}
+.au-wk{height:30px;border-radius:9px;background:#E4E7EA;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:650;transition:transform .15s,box-shadow .15s}
+.au-wk:hover{transform:scale(1.06);box-shadow:0 8px 18px -8px rgba(28,31,35,.45)}
+.au-wk.l1{background:#FBD3BF;color:#7a3a17}.au-wk.l2{background:#F59A6C;color:#fff}.au-wk.l3{background:#E8622A;color:#fff}.au-wk.l4{background:#A63F12;color:#fff}
+.au-wk.hoy,.au-wk.sel{outline:2px solid var(--au-ink);outline-offset:2px}
+.au-leg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--au-soft)}
+.au-leg i{width:18px;height:12px;border-radius:4px;display:inline-block}
+.au-panel{margin-top:16px;border-top:1px solid var(--au-line);padding-top:14px;display:flex;gap:18px;align-items:flex-start;min-height:52px}
+.au-panel .ttl{font-size:14px;font-weight:650;white-space:nowrap}
+.au-panel .ttl small{display:block;font-weight:400;color:var(--au-soft);font-size:12.5px;margin-top:3px}
+.au-pp{display:flex;flex-wrap:wrap;gap:8px}
+.au-pp>span{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--au-line);border-radius:999px;padding:5px 12px 5px 5px;font-size:13px}
+.au-sel{font:inherit;font-size:13px;border-radius:999px;border:1px solid var(--au-line);padding:7px 12px;background:#fff;color:var(--au-ink)}
+/* equipo */
+.au-seg{display:flex;background:#EEF0F2;border-radius:999px;padding:4px}
+.au-seg button{border:0;background:none;font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--au-soft)}
+.au-seg button.on{background:#fff;color:var(--au-ink);box-shadow:0 2px 8px rgba(28,31,35,.08)}
+.au-wall{overflow-x:auto}
+.au-cal{border-collapse:separate;border-spacing:0 4px;width:100%;min-width:1100px;table-layout:fixed}
+.au-cal th{font-size:11px;font-weight:400;color:var(--au-mute);text-align:left;padding:0 0 6px;white-space:nowrap;overflow:visible}
+.au-cal td.c{padding:0 1px}
+.au-cal td.c i{display:block;height:22px;border-radius:5px;background:#E9ECEE}
+.au-cal td.c i.hoy{box-shadow:inset 0 0 0 1.5px var(--au-ink)}
+.au-nm{white-space:nowrap;padding-right:12px;font-size:13.5px}
+.au-nm>div{display:flex;align-items:center;gap:10px}
+.au-nm small{color:var(--au-soft);font-size:12px;display:block}
+.au-pill{display:inline-flex;align-items:baseline;gap:3px;font-size:13px;border-radius:999px;padding:4px 10px;background:#EEF0F2;white-space:nowrap}
+.au-pill b{font-weight:650}
+.au-pill.ok{background:rgba(45,195,179,.14);color:#127a70}.au-pill.alto{background:#FFF1D6;color:#7a5800}.au-pill.cero{background:#F1F2F4;color:#8A8F96}.au-pill.neg{background:rgba(232,98,42,.13);color:#B44312}
+.au-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.au-tbl th{text-align:left;font-weight:400;color:var(--au-mute);font-size:12px;padding:0 10px 10px;white-space:nowrap}
+.au-tbl td{padding:11px 10px;border-top:1px solid var(--au-line);vertical-align:middle}
+.au-tbl tr.click{cursor:pointer}
+.au-tbl tr:hover td{background:rgba(255,255,255,.7)}
+.au-tbl .num{text-align:center}
+.au-tbl .nt{font-size:12px;color:var(--au-soft);max-width:260px;line-height:1.35}
+.au-bar{height:10px;border-radius:6px;background:#EEF0F2;display:flex;overflow:hidden;gap:2px;flex:1;min-width:70px}
+.au-bar i{display:block;height:100%}
+/* solicitudes */
+.au-cols2{grid-template-columns:1.6fr 1fr;align-items:start}
+.au-req{background:#fff;border:1px solid var(--au-line);border-radius:24px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:14px 20px;align-items:start}
+.au-req+.au-req{margin-top:12px}
+.au-req .who{display:flex;gap:11px;align-items:center}
+.au-req .who b{font-weight:650;font-size:15px;display:block}
+.au-req .who small{color:var(--au-soft);font-size:12.5px}
+.au-req .fechas{font-size:22px;font-weight:250;letter-spacing:-.02em;margin-top:12px}
+.au-req .fechas small{font-size:13px;color:var(--au-soft);letter-spacing:0;margin-left:8px}
+.au-det{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.au-det span{font-size:12.5px;border-radius:999px;padding:5px 11px;background:#F4F6F8;color:#4B5058}
+.au-det .ojo{background:#FFF1D6;color:#7a5800}.au-det .bien{background:rgba(45,195,179,.13);color:#127a70}.au-det .mal{background:rgba(232,98,42,.13);color:#B44312}
+.au-msg{grid-column:1/-1;font-size:13.5px;background:#F7F8FA;border-radius:14px;padding:10px 13px;color:#4B5058;line-height:1.45}
+.au-acts{display:flex;flex-direction:column;gap:8px;min-width:190px}
+.au-inline{grid-column:1/-1;border-top:1px solid var(--au-line);padding-top:14px}
+.au-est{font-size:12px;font-weight:650;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.au-e-pend{background:#FFF1D6;color:#7a5800}.au-e-apr{background:rgba(45,195,179,.14);color:#127a70}.au-e-rec{background:rgba(232,98,42,.13);color:#B44312}.au-e-sug{background:rgba(59,158,221,.14);color:#1d6fa3}.au-e-cancelada{background:#F1F2F4;color:#8A8F96}
+.au-lista .it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--au-line);font-size:14px}
+.au-lista .it:first-child{border-top:0}
+.au-lista .fx{flex:1;min-width:0}
+.au-lista .fx small{display:block;color:var(--au-soft);font-size:12.5px;margin-top:2px}
+.au-vacio{text-align:center;padding:36px 10px;color:var(--au-soft);font-size:14px}
+/* formularios */
+.au-f{margin-top:14px}
+.au-f label{display:block;font-size:12.5px;color:var(--au-soft);margin-bottom:6px}
+.au-f select,.au-f input,.au-f textarea{width:100%;font:inherit;font-size:14px;padding:11px 13px;border-radius:14px;border:1px solid #DDE1E5;background:#FAFBFC;color:var(--au-ink)}
+.au-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.au-tps{display:flex;flex-wrap:wrap;gap:8px}
+.au-tps button{font:inherit;font-size:13px;border-radius:999px;padding:8px 13px;border:1px solid #DDE1E5;background:#fff;cursor:pointer;display:inline-flex;gap:7px;align-items:center;color:var(--au-ink)}
+.au-tps button.on{border-color:var(--au-ink);background:var(--au-ink);color:#fff}
+.au-calc{margin-top:14px;border-radius:16px;background:#F4F6F8;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.au-info{font-size:12.5px;border-radius:12px;padding:9px 11px;margin-top:12px;background:#F1F3F5;color:#4B5058;line-height:1.45}
+.au-ov{position:fixed;inset:0;background:rgba(15,20,32,.42);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9000;padding:16px}
+.au-mod{width:min(580px,96vw);max-height:92vh;overflow:auto;background:#fff;border-radius:28px;padding:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);color:var(--au-ink)}
+.au-mod h3{margin:0 0 4px;font-size:22px;font-weight:650;letter-spacing:-.01em}
+.au-mod .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.au-tip{position:fixed;pointer-events:none;background:#1C1F23;color:#fff;border-radius:12px;padding:9px 12px;font-size:12.5px;z-index:9500;opacity:0;transition:opacity .12s;max-width:300px;line-height:1.45}
+.au-sec{display:none}.au-sec.on{display:block}
+/* vista del equipo */
+.au-yo{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}
+.au-hero{background:linear-gradient(150deg,#1C1F23 0%,#262b31 55%,#0f6f66 130%);color:#fff;border:0;padding:26px}
+.au-hero .k{font-size:13px;color:rgba(255,255,255,.65)}
+.au-hero .gran{font-size:92px;font-weight:100;letter-spacing:-.05em;line-height:.95;margin:10px 0 2px}
+.au-hero .gran small{font-size:18px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.7);margin-left:10px}
+.au-hero .barra{height:12px;border-radius:7px;background:rgba(255,255,255,.12);display:flex;overflow:hidden;margin:18px 0 12px}
+.au-hero .barra i{display:block;height:100%}
+.au-hero .ley{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:rgba(255,255,255,.75)}
+.au-hero .ley b{color:#fff;font-weight:650}
+.au-hero .ley i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.au-hero .prox{margin-top:18px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+.au-hero .prox b{color:#fff;font-weight:650}
+.au-mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.au-mini3>div{background:#fff;border:1px solid var(--au-line);border-radius:18px;padding:12px 14px}
+.au-mini3 b{display:block;font-size:24px;font-weight:250;letter-spacing:-.02em}
+.au-mini3 small{font-size:12px;color:var(--au-soft)}
+.au-sugbox{margin-top:8px;background:rgba(59,158,221,.08);border:1px solid rgba(59,158,221,.25);border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.45}
+.au-sugbox .btns{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.au-file{font-size:13px}
+@media (max-width:1100px){ .au-cols2,.au-yo{grid-template-columns:1fr} .au-heat{grid-template-columns:repeat(6,1fr)} .au-k3{grid-template-columns:1fr} }
+#nav-ausencias .au-nbadge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:650;display:inline-grid;place-items:center}
+</style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"><span class="amb a1"></span><span class="amb a2"></span><span class="amb a3"></span></div>
@@ -3026,6 +3171,10 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
   </button>
   <button class="nav-item" id="nav-equipo" onclick="goTo('equipo')">
     <span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.3 2.4 3.6 5.2"/></svg></span><span class="nav-text">Equipo</span>
+  </button>
+  <button class="nav-item" id="nav-ausencias" onclick="goToAusencias()">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="2.2"/></svg></span>
+    <span class="nav-text">Ausencias</span>
   </button>
   <!-- Comercial -->
   <button class="nav-item" onclick="toggleComercialNav()" id="nav-comercial-toggle" style="justify-content:space-between">
@@ -4529,6 +4678,7 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
   <div class="page" id="page-member" style="display:none!important"></div>
 
   <!-- PAGE: FINANZAS -->
+  <div class="page" id="page-ausencias"><div id="au-root"></div></div>
   <div class="page" id="page-finanzas">
     <!-- PIN Lock screen -->
     <div id="fin-lock" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:1.2rem;min-height:400px">
@@ -5529,7 +5679,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 586;
+const APP_VERSION = 587;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -45059,6 +45209,356 @@ window.diagnosePolen = function(){
     e.preventDefault();
     mostrar(e.clientX, e.clientY, items, head);
   });
+})();
+
+</script>
+<script>
+// ═══ v587 · AUSENCIAS ═══
+// Administración (rol admin): ve todo, registra cualquier ausencia, responde solicitudes.
+// Equipo: "Mis días" — su saldo, sus solicitudes, y pedir vacaciones o avisar permiso médico.
+// Los datos viven en tablas con permisos (polen_ausencias*) y se leen con la sesión segura (sbAuth).
+(function(){
+  const AU = window._AU = { datos:null, cargando:null, tab:'resumen', vista:'cua', anio:new Date().getFullYear(), filtro:'', selSem:null, abierta:null, ft:'vac', mt:'vac' };
+  const TIPOS = { vac:{n:'Vacaciones',c:'#2DC3B3',cls:'au-t-vac'}, med:{n:'Permiso médico',c:'#E8622A',cls:'au-t-med'}, nor:{n:'Sin remuneración',c:'#D9A21B',cls:'au-t-nor'}, per:{n:'Permiso personal / calamidad',c:'#3B9EDD',cls:'au-t-per'} };
+  const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const COLS=['#E86A9C','#3B9EDD','#8E6BD8','#5AAA35','#D9A21B','#2DC3B3','#E8622A','#C2477A','#0F6F66','#6B7078'];
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const D = s => new Date(String(s).slice(0,10)+'T12:00:00');
+  const iso = x => { const z=new Date(x); return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0'); };
+  const hoyD = () => { const x=new Date(); x.setHours(12,0,0,0); return x; };
+  const dias = (a,b) => Math.round((D(b)-D(a))/864e5)+1;
+  const fmt = s => { const x=D(s); return x.getDate()+' '+MES[x.getMonth()].toLowerCase()+(x.getFullYear()!==AU.anio?' '+x.getFullYear():''); };
+  const rango = (a,b) => a===b ? fmt(a) : fmt(a)+' – '+fmt(b);
+  const toast = m => { try{ (window._polenAviso||showStatus)(m); }catch(e){} };
+  const esAdmin = () => { try{ return _rolesDe(_usuarioReal()).includes('admin'); }catch(e){ return false; } };
+  const yoId = () => { try{ const u=_usuarioReal(); return u && u.id; }catch(e){ return null; } };
+  const miembro = id => (appData.members||[]).find(m=>m.id===id) || {id, nombre:'(sin nombre)'};
+  const corto = id => { const m=miembro(id); return String(m.nombre||m.apodo||'').split(' ')[0]; };
+  const largo = id => { const m=miembro(id); return m.nombre || m.apodo || ''; };
+  function av(id, s){ s=s||26; const m=miembro(id); const f=(window._photoCache && window._photoCache[id] && window._photoCache[id].photo) || m.photo;
+    const n=(m.nombre||m.apodo||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const col=m.colorPlataforma || m.color || COLS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
+    return `<span class="au-av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px;background-color:${col};${f?`background-image:url('${f}');color:transparent`:''}">${esc(n)}</span>`; }
+  const area = id => { const m=miembro(id); return m.cargo || m.rol || ''; };
+
+  // ── Datos
+  async function cargar(forzar){
+    if(AU.cargando && !forzar) return AU.cargando;
+    AU.cargando = (async()=>{
+      const S = window.sbAuth; if(!S) throw new Error('sin cliente');
+      const ses = await Promise.race([S.auth.getSession(), new Promise(r=>setTimeout(()=>r({data:{}}),8000))]);
+      if(!ses || !ses.data || !ses.data.session) { AU.datos={sinSesion:true}; return AU.datos; }
+      const [pe, au, so, aj] = await Promise.all([
+        S.from('polen_ausencia_personas').select('*'),
+        S.from('polen_ausencias').select('*').is('deleted_at', null).order('desde'),
+        S.from('polen_ausencia_solicitudes').select('*').order('created_at',{ascending:false}).limit(300),
+        S.from('polen_ausencia_ajustes').select('*')
+      ]);
+      const err = pe.error||au.error||so.error||aj.error; if(err) throw err;
+      AU.datos = { personas:pe.data||[], A:au.data||[], R:so.data||[], aj:aj.data||[] };
+      pintarBadge();
+      return AU.datos;
+    })();
+    try{ return await AU.cargando; } finally { AU.cargando=null; }
+  }
+  const A  = () => (AU.datos&&AU.datos.A)||[];
+  const R  = () => (AU.datos&&AU.datos.R)||[];
+  const PER= () => ((AU.datos&&AU.datos.personas)||[]).filter(p=>p.incluir && (appData.members||[]).some(m=>m.id===p.member_id && m.active!==false));
+  const persona = id => ((AU.datos&&AU.datos.personas)||[]).find(p=>p.member_id===id);
+
+  // ── Reglas (Art. 69 del Código del Trabajo): 15 días al cumplir 1 año; +1 por año desde el 6º, hasta 15 extra.
+  // Se cuenta por año calendario (como el Excel de vacaciones): en el año en que cumple 1 año ya tiene sus 15 días.
+  function derecho(id, Y){ Y=Y||AU.anio; const p=persona(id); if(!p||!p.ingreso) return {sinFecha:true, dias:0};
+    const ing=D(p.ingreso); const fin=new Date(Y,11,31,12); const anios=(fin-ing)/(365.25*864e5); const hoy=hoyD();
+    const antHoy=(hoy-ing)/(365.25*864e5);
+    if(anios<1){ const cumple=new Date(ing); cumple.setFullYear(ing.getFullYear()+1); return {dias:0, antHoy, cumple, prop:Math.max(0,Math.floor(antHoy*15*10)/10)}; }
+    return {dias:15+Math.min(15,Math.max(0,Math.floor(anios)-5)), antHoy}; }
+  function diasEnAnio(a, Y, hasta){ // días de la ausencia dentro del año Y (y opcionalmente solo hasta/después de hoy)
+    let de=D(a.desde), ha=D(a.hasta); const i=new Date(Y,0,1,12), f=new Date(Y,11,31,12); if(de<i) de=i; if(ha>f) ha=f;
+    if(hasta==='pasado'){ const h=hoyD(); if(ha>h) ha=h; } if(hasta==='futuro'){ const h=hoyD(); h.setDate(h.getDate()+1); if(de<h) de=h; }
+    return ha<de ? 0 : Math.round((ha-de)/864e5)+1; }
+  function saldo(id, Yp){ const Y=Yp||AU.anio, r=derecho(id,Y); const mias=A().filter(a=>a.member_id===id);
+    const t=mias.filter(a=>a.tipo==='vac').reduce((s,a)=>s+diasEnAnio(a,Y,'pasado'),0);
+    const g=mias.filter(a=>a.tipo==='vac').reduce((s,a)=>s+diasEnAnio(a,Y,'futuro'),0);
+    const aj=((AU.datos&&AU.datos.aj)||[]).filter(x=>x.member_id===id&&x.anio===Y).reduce((s,x)=>s+Number(x.dias||0),0);
+    const pe=R().filter(q=>q.member_id===id&&q.tipo==='vac'&&q.estado==='pend').reduce((s,q)=>s+diasEnAnio({desde:q.desde,hasta:q.hasta},Y),0);
+    const med=mias.filter(a=>a.tipo==='med').reduce((s,a)=>s+diasEnAnio(a,Y),0), nor=mias.filter(a=>a.tipo==='nor').reduce((s,a)=>s+diasEnAnio(a,Y),0), per=mias.filter(a=>a.tipo==='per').reduce((s,a)=>s+diasEnAnio(a,Y),0);
+    return {r, t, g, aj, pe, med, nor, per, total:r.dias+aj, disp:r.dias+aj-t-g}; }
+  function pill(id){ const x=saldo(id); if(x.r.sinFecha) return '<span class="au-pill cero">Falta fecha de ingreso</span>';
+    if(!x.total) return `<span class="au-pill cero">${x.t?'−'+x.t+' adelantados':'< 1 año'}</span>`;
+    const c=x.disp<0?'neg':x.disp>=8?'alto':x.disp===0?'cero':'ok'; return `<span class="au-pill ${c}"><b>${x.disp}</b>/${x.total} disp.</span>`; }
+  const choques = (id,de,ha) => [...new Set(A().filter(a=>a.member_id!==id&&D(a.desde)<=D(ha)&&D(a.hasta)>=D(de)).map(a=>a.member_id))];
+
+  // ── Semanas del año (lunes a domingo)
+  function semanas(){ const Y=AU.anio, out=[]; let x=new Date(Y,0,1,12); const dw=(x.getDay()+6)%7; x.setDate(x.getDate()-dw);
+    while(x<=new Date(Y,11,31,12)){ const f=new Date(x); f.setDate(f.getDate()+6); const mes=(f.getFullYear()>Y?11:(x.getFullYear()<Y?0:(f.getDate()>=4?f:x).getMonth())); out.push({i:out.length,de:new Date(x),ha:f,mes}); x.setDate(x.getDate()+7); }
+    return out; }
+  const enSem = (a,s) => D(a.desde)<=s.ha && D(a.hasta)>=s.de;
+  const rgS = s => `${s.de.getDate()} ${MES[s.de.getMonth()].toLowerCase()} – ${s.ha.getDate()} ${MES[s.ha.getMonth()].toLowerCase()}`;
+  const fuera = s => { const L=A().filter(a=>(!AU.filtro||a.tipo===AU.filtro)&&enSem(a,s)&&PER().some(p=>p.member_id===a.member_id)); return {ids:[...new Set(L.map(a=>a.member_id))], L}; };
+
+  // ── Tooltip
+  let T; function tip(h,e){ if(!T){ T=document.createElement('div'); T.className='au-tip'; document.body.appendChild(T); } T.innerHTML=h; T.style.opacity=1; tipMove(e); }
+  function tipMove(e){ if(!T) return; T.style.left=Math.min(e.clientX+14,innerWidth-310)+'px'; T.style.top=(e.clientY+16)+'px'; }
+  function tipOff(){ if(T) T.style.opacity=0; }
+
+  // ── Página
+  window.goToAusencias = async function(){
+    try{ _navHistory.push({ page: currentPage, brandId: currentBrandId||null }); if(_navHistory.length>30) _navHistory.shift(); }catch(e){}
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    const nEl=document.getElementById('nav-ausencias'); if(nEl) nEl.classList.add('active');
+    const pEl=document.getElementById('page-ausencias'); if(pEl) pEl.classList.add('active');
+    (document.getElementById('header-title')||{}).textContent = esAdmin() ? 'Ausencias' : 'Mis días';
+    { const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Mis días'; }
+    currentPage='ausencias';
+    try{ updateGlobalBreadcrumb('ausencias'); _updateBackBtn(); }catch(e){}
+    const root=document.getElementById('au-root'); if(!AU.datos) root.innerHTML='<div class="au-vacio">Cargando…</div>';
+    try{ await cargar(true); }catch(e){ console.error('[Polen] ausencias', e); root.innerHTML='<div class="au-card au-vacio">No pude cargar las ausencias. Revisa tu conexión y vuelve a intentar.<br><br><button class="au-btn sm" onclick="goToAusencias()">Reintentar</button></div>'; return; }
+    pintar();
+  };
+  window._auRender = () => { if(currentPage==='ausencias' && AU.datos) pintar(); };
+  function pintar(){
+    const root=document.getElementById('au-root'); if(!root) return;
+    if(AU.datos.sinSesion){ root.innerHTML='<div class="au-card au-vacio">Para ver esta sección, cierra sesión y vuelve a entrar a Polen System con tu correo.</div>'; return; }
+    if(esAdmin()) pintarAdmin(root); else pintarEquipo(root);
+  }
+  const hoyTxt = () => { const h=new Date(); return h.toLocaleDateString('es-EC',{weekday:'long', day:'numeric', month:'long', year:'numeric'}); };
+
+  // ════════ ADMINISTRACIÓN ════════
+  function pintarAdmin(root){
+    const pend=R().filter(q=>q.estado==='pend').length;
+    root.innerHTML = `
+      <div class="au-top"><span class="au-chip">Hoy · ${esc(hoyTxt())}</span>
+        <div class="au-tabs">${[['resumen','Resumen'],['solicitudes','Solicitudes'],['equipo','Equipo'],['medicos','Permisos médicos']].map(([k,t])=>`<button data-t="${k}" class="${AU.tab===k?'on':''}">${t}${k==='solicitudes'&&pend?`<span class="au-badge">${pend}</span>`:''}</button>`).join('')}</div>
+        <button class="au-btn" data-acc="registrar">＋ Registrar ausencia</button></div>
+      <p class="au-sub">Vacaciones, permisos médicos, días sin remuneración y permisos personales del equipo.</p>
+      <div id="au-cuerpo"></div>`;
+    root.querySelectorAll('.au-tabs button').forEach(b=>b.onclick=()=>{ AU.tab=b.dataset.t; pintar(); });
+    root.querySelector('[data-acc="registrar"]').onclick=()=>modalRegistrar();
+    const c=root.querySelector('#au-cuerpo');
+    ({resumen:vResumen, solicitudes:vSolicitudes, equipo:vEquipo, medicos:vMedicos})[AU.tab](c);
+  }
+  function selAnio(){ const ys=new Set([new Date().getFullYear()-1,new Date().getFullYear(),new Date().getFullYear()+1]); A().forEach(a=>ys.add(D(a.desde).getFullYear()));
+    return `<select class="au-sel" data-anio>${[...ys].sort().map(y=>`<option ${y===AU.anio?'selected':''}>${y}</option>`).join('')}</select>`; }
+  function engancharAnio(c){ const s=c.querySelector('[data-anio]'); if(s) s.onchange=()=>{ AU.anio=+s.value; AU.selSem=null; pintar(); }; }
+
+  function vResumen(c){
+    const S=semanas(); const hoy=hoyD(); const Y0=AU.anio; AU.anio=hoy.getFullYear(); const Sh=semanas(); AU.anio=Y0;
+    const semH=Sh.find(s=>s.de<=hoy&&s.ha>=hoy)||Sh[0]; const prox={de:new Date(semH.de.getTime()+7*864e5), ha:new Date(semH.ha.getTime()+7*864e5)};
+    const L=s=>A().filter(a=>enSem(a,s)&&PER().some(p=>p.member_id===a.member_id));
+    const hoyL=A().filter(a=>D(a.desde)<=hoy&&D(a.hasta)>=hoy);
+    const chips=(L,dk)=>L.length?L.map(a=>`<span class="au-ch ${dk?'dk':''}">${av(a.member_id,20)}${esc(corto(a.member_id))} <em class="au-tipo ${TIPOS[a.tipo].cls}">${TIPOS[a.tipo].n.split(' ')[0]}</em><small>${rango(a.desde,a.hasta)}</small></span>`).join(''):`<span class="au-ch ${dk?'dk':''}">Todo el equipo trabajando ✦</span>`;
+    const bloque=(t,Ls,dk,r)=>{ const n=new Set(Ls.map(a=>a.member_id)).size; return `<div class="au-card au-kpi ${dk?'dark':''}"><div class="t">${t}<span style="margin-left:auto;opacity:.7">${r}</span></div><div><div class="v">${n}<small>${n===1?'persona fuera':'personas fuera'}</small></div><div class="au-who">${chips(Ls,dk)}</div></div></div>`; };
+    c.innerHTML = `<div class="au-grid au-k3">${bloque('Hoy',hoyL,true,hoy.toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'short'}))}${bloque('Esta semana',L(semH),false,rgS(semH))}${bloque('Próxima semana',L(prox),false,rgS(prox))}</div>
+      <div class="au-card"><div class="au-hd"><h2>El año de un vistazo</h2><span class="au-muted">cada cuadro es una semana · mientras más gente fuera, más oscuro</span>
+        <div class="r"><span class="au-leg">0 <i style="background:#E4E7EA"></i><i style="background:#FBD3BF"></i><i style="background:#F59A6C"></i><i style="background:#E8622A"></i><i style="background:#A63F12"></i> 4+</span>
+        <select class="au-sel" data-filtro><option value="">Todas las ausencias</option>${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${AU.filtro===k?'selected':''}>Solo ${t.n.toLowerCase()}</option>`).join('')}</select>${selAnio()}</div></div>
+        <div class="au-heat" id="au-heat"></div><div class="au-panel" id="au-panel"></div></div>`;
+    c.querySelector('[data-filtro]').onchange=e=>{ AU.filtro=e.target.value; pintar(); }; engancharAnio(c);
+    let h=''; for(let m=0;m<12;m++){ const ss=S.filter(s=>s.mes===m); const tot=new Set(ss.flatMap(s=>fuera(s).ids)).size;
+      h+=`<div class="au-mes"><div class="mn"><b>${MES[m]}</b><span>${tot||''}</span></div><div class="au-sem">${ss.map(s=>{ const n=fuera(s).ids.length, l=Math.min(4,n), es=s.de<=hoy&&s.ha>=hoy;
+        return `<div class="au-wk ${l?'l'+l:''} ${es?'hoy':''} ${AU.selSem===s.i?'sel':''}" data-s="${s.i}">${n||''}</div>`; }).join('')}</div></div>`; }
+    const hm=c.querySelector('#au-heat'); hm.innerHTML=h;
+    hm.querySelectorAll('.au-wk').forEach(w=>{ const s=S[+w.dataset.s];
+      w.onmouseenter=e=>{ const f=fuera(s); tip(`<b>${rgS(s)}</b><br>${f.L.length?f.L.map(a=>`${esc(corto(a.member_id))} · ${TIPOS[a.tipo].n.toLowerCase()}`).join('<br>'):'Todo el equipo trabajando'}`,e); };
+      w.onmousemove=tipMove; w.onmouseleave=tipOff; w.onclick=()=>{ AU.selSem=s.i; hm.querySelectorAll('.au-wk').forEach(x=>x.classList.toggle('sel',x===w)); panel(s); }; });
+    panel(S.find(s=>s.i===AU.selSem) || S.find(s=>s.de<=hoy&&s.ha>=hoy) || S[0]);
+    function panel(s){ const f=fuera(s); c.querySelector('#au-panel').innerHTML=`<div class="ttl">Semana del ${s.de.getDate()} ${MES[s.de.getMonth()].toLowerCase()}<small>al ${s.ha.getDate()} ${MES[s.ha.getMonth()].toLowerCase()}</small></div>
+      <div class="au-pp">${f.L.length?f.L.map(a=>`<span>${av(a.member_id)}${esc(largo(a.member_id))}<em class="au-tipo ${TIPOS[a.tipo].cls}">${TIPOS[a.tipo].n}</em><small class="au-muted">${rango(a.desde,a.hasta)}</small></span>`).join(''):'<span class="au-muted" style="border:0;background:none">Nadie fuera esa semana. Toca cualquier cuadro para ver el detalle.</span>'}</div>`; }
+  }
+
+  function vSolicitudes(c){
+    const pend=R().filter(q=>q.estado==='pend').sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+    const hist=R().filter(q=>q.estado!=='pend').slice(0,40);
+    c.innerHTML=`<div class="au-grid au-cols2"><div><div class="au-hd" style="margin:0 4px 12px"><h2 style="font-size:17px;font-weight:650;margin:0">Por responder</h2><span class="au-muted">${pend.length?pend.length+' esperando tu respuesta':''}</span></div><div id="au-pend"></div></div>
+      <div class="au-card"><div class="au-hd"><h2>Respondidas</h2></div><div class="au-lista">${hist.length?hist.map(q=>`<div class="it">${av(q.member_id,30)}<div class="fx">${esc(corto(q.member_id))} · ${TIPOS[q.tipo].n.toLowerCase()}<small>${rango(q.desde,q.hasta)}${q.estado==='sug'?' → sugerido '+rango(q.sug_desde,q.sug_hasta):''}${q.respuesta?' · «'+esc(q.respuesta)+'»':''}</small></div><span class="au-est au-e-${q.estado}">${EST[q.estado]}</span></div>`).join(''):'<div class="au-muted">Aún nada.</div>'}</div></div></div>`;
+    const P=c.querySelector('#au-pend');
+    if(!pend.length){ P.innerHTML='<div class="au-card au-vacio">No hay solicitudes por responder ✦</div>'; return; }
+    P.innerHTML=pend.map(q=>{ const x=saldo(q.member_id, D(q.desde).getFullYear()), n=dias(q.desde,q.hasta), ch=choques(q.member_id,q.desde,q.hasta); const det=[];
+      if(q.tipo==='vac'){ if(x.r.sinFecha) det.push('<span class="ojo">Falta su fecha de ingreso</span>'); else if(x.total){ const qd=x.disp-n; det.push(qd>=0?`<span class="bien">Le quedarían ${qd} de ${x.total} días</span>`:`<span class="mal">Se pasa por ${-qd} día${qd<-1?'s':''}</span>`); } else det.push('<span class="ojo">Aún no cumple 1 año: serían días adelantados</span>'); }
+      if(q.tipo==='med') det.push(q.cert_path?'<span class="bien">Certificado adjunto</span>':'<span class="mal">Sin certificado</span>');
+      det.push(ch.length?`<span class="ojo">Esos días también falta: ${ch.map(i=>esc(corto(i))).join(', ')}</span>`:'<span class="bien">Nadie más falta esos días</span>');
+      const ab=AU.abierta&&AU.abierta.id===q.id;
+      return `<div class="au-req"><div><div class="who">${av(q.member_id,40)}<div><b>${esc(largo(q.member_id))}</b><small>${esc(area(q.member_id))} · pidió ${haceCuanto(q.created_at)}</small></div><em class="au-tipo ${TIPOS[q.tipo].cls}" style="margin-left:6px">${TIPOS[q.tipo].n}</em></div>
+        <div class="fechas">${rango(q.desde,q.hasta)}<small>${n} día${n>1?'s':''}</small></div><div class="au-det">${det.join('')}</div></div>
+        <div class="au-acts"><button class="au-btn" data-r="apr" data-id="${q.id}">✓ ${q.tipo==='med'?'Confirmar':'Aprobar'}</button><button class="au-btn sug" data-r="abrir-sug" data-id="${q.id}">Sugerir otras fechas</button><button class="au-btn no" data-r="abrir-rec" data-id="${q.id}">Rechazar</button>${q.cert_path?`<button class="au-btn ghost sm" data-r="cert" data-p="${esc(q.cert_path)}">Ver certificado</button>`:''}</div>
+        ${q.mensaje?`<div class="au-msg">💬 «${esc(q.mensaje)}»</div>`:''}
+        ${ab?`<div class="au-inline">${AU.abierta.tipo==='sug'?`<div class="au-row2"><div class="au-f" style="margin-top:0"><label>Nuevas fechas · desde</label><input type="date" id="au-sde" value="${q.desde}"></div><div class="au-f" style="margin-top:0"><label>hasta</label><input type="date" id="au-sha" value="${q.hasta}"></div></div>`:''}
+          <div class="au-f"><label>${AU.abierta.tipo==='sug'?'Mensaje para '+esc(corto(q.member_id)):'¿Por qué? ('+esc(corto(q.member_id))+' lo verá)'}</label><input id="au-smsg" maxlength="300" placeholder="${AU.abierta.tipo==='sug'?'Ej. esa semana es la presentación de…':'Ej. esa semana tenemos cierre de proyecto…'}"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="au-btn ghost sm" data-r="cerrar">Cancelar</button><button class="au-btn sm ${AU.abierta.tipo==='rec'?'no':''}" data-r="${AU.abierta.tipo}" data-id="${q.id}">${AU.abierta.tipo==='sug'?'Enviar sugerencia':'Rechazar solicitud'}</button></div></div>`:''}</div>`; }).join('');
+    P.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{ const r=b.dataset.r, id=b.dataset.id;
+      if(r==='abrir-sug'||r==='abrir-rec'){ AU.abierta={id, tipo:r.slice(6)}; pintar(); setTimeout(()=>{ const i=document.getElementById(AU.abierta.tipo==='sug'?'au-sde':'au-smsg'); i&&i.focus(); },30); return; }
+      if(r==='cerrar'){ AU.abierta=null; pintar(); return; }
+      if(r==='cert'){ verCert(b.dataset.p); return; }
+      const msg=(document.getElementById('au-smsg')||{}).value||null; const de=(document.getElementById('au-sde')||{}).value||null, ha=(document.getElementById('au-sha')||{}).value||null;
+      if(r==='sug' && (!de||!ha||D(ha)<D(de))) return toast('Revisa las fechas sugeridas');
+      b.disabled=true;
+      const {error}=await window.sbAuth.rpc('polen_ausencia_responder',{p_id:id, p_accion:r, p_msg:msg, p_desde:r==='sug'?de:null, p_hasta:r==='sug'?ha:null});
+      if(error){ b.disabled=false; return toast('No se pudo guardar: '+(error.message||'')); }
+      const q=R().find(x=>x.id===id); AU.abierta=null;
+      toast(r==='apr'?`Listo · ${corto(q.member_id)} ya lo ve en sus días`:r==='sug'?`Sugerencia enviada a ${corto(q.member_id)}`:`Solicitud rechazada · ${corto(q.member_id)} verá tu mensaje`);
+      await cargar(true); pintar(); });
+  }
+  const EST={pend:'Pendiente',apr:'Aprobada',rec:'Rechazada',sug:'Cambio sugerido',cancelada:'Cancelada'};
+  function haceCuanto(t){ const m=(Date.now()-new Date(t))/6e4; if(m<60) return 'hace '+Math.max(1,Math.round(m))+' min'; if(m<1440) return 'hace '+Math.round(m/60)+' h'; if(m<2880) return 'ayer'; return 'el '+fmt(iso(new Date(t))); }
+
+  function vEquipo(c){
+    const P=PER().slice().sort((a,b)=>largo(a.member_id).localeCompare(largo(b.member_id)));
+    c.innerHTML=`<div class="au-card"><div class="au-hd"><h2>Equipo</h2><span class="au-muted">${AU.vista==='cal'?'una fila por persona · una columna por semana':'días de vacaciones según antigüedad (Art. 69 del Código del Trabajo) · toca una persona para ver su detalle'}</span>
+      <div class="r">${selAnio()}<div class="au-seg"><button data-v="cua" class="${AU.vista==='cua'?'on':''}">Cuadro</button><button data-v="cal" class="${AU.vista==='cal'?'on':''}">Calendario</button></div></div></div>
+      ${AU.vista==='cal'?`<div style="display:flex;gap:14px;flex-wrap:wrap;margin:-4px 0 12px">${Object.values(TIPOS).map(t=>`<span class="au-leg"><i style="background:${t.c}"></i>${t.n}</span>`).join('')}</div>`:''}
+      <div class="au-wall" id="au-tabla"></div></div>`;
+    c.querySelectorAll('.au-seg button').forEach(b=>b.onclick=()=>{ AU.vista=b.dataset.v; pintar(); }); engancharAnio(c);
+    const nombre=id=>`<td class="au-nm"><div>${av(id,28)}<span>${esc(largo(id))}<small>${esc(area(id))}</small></span></div></td>`;
+    const hoy=hoyD(); let h='';
+    if(AU.vista==='cal'){ const S=semanas();
+      h=`<table class="au-cal"><colgroup><col style="width:220px">${S.map(()=>'<col>').join('')}<col style="width:140px"></colgroup><tr><th></th>${S.map((s,i)=>`<th>${i===0||S[i-1].mes!==s.mes?MES[s.mes]:''}</th>`).join('')}<th style="text-align:right">Vacaciones</th></tr>`;
+      P.forEach(p=>{ h+=`<tr class="click" data-m="${p.member_id}">${nombre(p.member_id)}${S.map(s=>{ const a=A().find(a=>a.member_id===p.member_id&&enSem(a,s)); const es=s.de<=hoy&&s.ha>=hoy;
+          return `<td class="c"><i class="${es?'hoy':''}" style="${a?'background:'+TIPOS[a.tipo].c:''}" data-t="${a?esc(corto(p.member_id)+' · '+TIPOS[a.tipo].n+' · '+rango(a.desde,a.hasta)):''}"></i></td>`; }).join('')}<td style="text-align:right">${pill(p.member_id)}</td></tr>`; });
+      h+='</table>';
+    } else {
+      h=`<table class="au-tbl"><tr><th>Persona</th><th>En Polen</th><th class="num">Le corresponden</th><th class="num">Tomados</th><th class="num">Programados</th><th>Disponibles</th><th class="num">Médicos</th><th class="num">Sin remun.</th><th class="num">Personales</th><th>Notas</th></tr>`;
+      P.forEach(p=>{ const id=p.member_id, x=saldo(id), r=x.r; const ant=r.sinFecha?'—':(r.antHoy<1?Math.max(0,Math.floor(r.antHoy*12))+' meses':Math.floor(r.antHoy)+' año'+(Math.floor(r.antHoy)>1?'s':''));
+        const notas=[]; const pend=R().filter(q=>q.member_id===id&&q.estado==='pend').length; if(pend) notas.push(`<b style="color:#7a5800">${pend} solicitud${pend>1?'es':''} pendiente${pend>1?'s':''}</b>`);
+        if(r.sinFecha) notas.push('Agrega su fecha de ingreso para calcular sus días');
+        if(!r.sinFecha && !r.dias && r.cumple) notas.push(`Cumple 1 año el ${r.cumple.getDate()} ${MES[r.cumple.getMonth()].toLowerCase()} ${r.cumple.getFullYear()}${r.prop?' · lleva '+r.prop+' días acumulados':''}`);
+        if(x.aj) notas.push(`Ajuste de ${x.aj>0?'+':''}${x.aj} días`); if(p.nota) notas.push(esc(p.nota)); if(x.total && x.disp>=8) notas.push('Conviene planificar sus días');
+        h+=`<tr class="click" data-m="${id}">${nombre(id)}<td>${ant}${p.ingreso?`<small class="au-muted" style="display:block">desde ${D(p.ingreso).getDate()} ${MES[D(p.ingreso).getMonth()].toLowerCase()} ${D(p.ingreso).getFullYear()}</small>`:''}</td><td class="num">${x.total||'—'}</td><td class="num">${x.t}</td><td class="num">${x.g}</td>
+          <td><div style="display:flex;align-items:center;gap:10px">${pill(id)}${x.total?`<div class="au-bar"><i style="width:${Math.min(100,x.t/x.total*100)}%;background:#2DC3B3"></i>${x.g?`<i style="width:${Math.min(100,x.g/x.total*100)}%;background:#9be3db"></i>`:''}</div>`:''}</div></td>
+          <td class="num">${x.med||'—'}</td><td class="num">${x.nor||'—'}</td><td class="num">${x.per||'—'}</td><td class="nt">${notas.join('<br>')}</td></tr>`; });
+      h+='</table>';
+    }
+    const w=c.querySelector('#au-tabla'); w.innerHTML=h;
+    w.querySelectorAll('i[data-t]').forEach(i=>{ if(!i.dataset.t) return; i.onmouseenter=e=>tip(i.dataset.t,e); i.onmousemove=tipMove; i.onmouseleave=tipOff; });
+    w.querySelectorAll('tr[data-m]').forEach(tr=>tr.onclick=()=>modalPersona(tr.dataset.m));
+  }
+
+  function vMedicos(c){
+    const L=A().filter(a=>a.tipo==='med').sort((x,y)=>D(y.desde)-D(x.desde));
+    const por={}; L.filter(a=>D(a.desde).getFullYear()===AU.anio).forEach(a=>{ por[a.member_id]=(por[a.member_id]||0)+dias(a.desde,a.hasta); }); const mx=Math.max(1,...Object.values(por));
+    c.innerHTML=`<div class="au-grid au-cols2"><div class="au-card"><div class="au-hd"><h2>Historial de permisos médicos</h2></div>
+      ${L.length?`<table class="au-tbl"><tr><th>Persona</th><th>Fechas</th><th class="num">Días</th><th>Motivo</th><th>Certificado</th></tr>${L.map(a=>`<tr><td><div style="display:flex;gap:8px;align-items:center">${av(a.member_id,24)}${esc(largo(a.member_id))}</div></td><td>${rango(a.desde,a.hasta)}</td><td class="num">${dias(a.desde,a.hasta)}</td><td>${esc(a.motivo||a.nota||'—')}</td><td>${a.cert_path?`<button class="au-btn ghost sm" data-cert="${esc(a.cert_path)}">Ver</button>`:'<span class="au-tipo au-t-med">Falta</span>'}</td></tr>`).join('')}</table>`:'<div class="au-vacio">Todavía no hay permisos médicos registrados.</div>'}</div>
+      <div class="au-card"><div class="au-hd"><h2>Por persona · ${AU.anio}</h2><div class="r">${selAnio()}</div></div>${Object.keys(por).length?Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${av(id,26)}<div style="flex:1"><div style="font-size:13.5px">${esc(largo(id))}</div><div class="au-bar" style="height:7px;margin-top:5px"><i style="width:${n/mx*100}%;background:#E8622A"></i></div></div><b style="font-weight:650">${n} d</b></div>`).join(''):'<div class="au-muted">Sin permisos médicos este año.</div>'}
+      <div class="au-info">Solo lo ve administración. Cada persona ve únicamente los suyos.</div></div></div>`;
+    engancharAnio(c); c.querySelectorAll('[data-cert]').forEach(b=>b.onclick=()=>verCert(b.dataset.cert));
+  }
+
+  async function verCert(path){ const {data,error}=await window.sbAuth.storage.from('polen-ausencias').createSignedUrl(path, 300); if(error||!data) return toast('No pude abrir el certificado'); window.open(data.signedUrl,'_blank','noopener'); }
+  async function subirCert(file, memberId){ if(!file) return null; if(file.size>15*1024*1024){ toast('El archivo pesa más de 15 MB'); throw new Error('grande'); }
+    const ext=(file.name.split('.').pop()||'pdf').toLowerCase().replace(/[^a-z0-9]/g,''); const path=`${memberId}/${Date.now()}.${ext}`;
+    const {error}=await window.sbAuth.storage.from('polen-ausencias').upload(path, file, {contentType:file.type||undefined}); if(error){ toast('No se pudo subir el certificado'); throw error; } return path; }
+
+  // ── Modales (admin)
+  function modal(html){ const ov=document.createElement('div'); ov.className='au-ov'; ov.innerHTML=`<div class="au-mod">${html}</div>`; document.body.appendChild(ov);
+    const cerrar=()=>{ ov.remove(); document.removeEventListener('keydown',esc_); }; const esc_=e=>{ if(e.key==='Escape') cerrar(); };
+    document.addEventListener('keydown',esc_); ov.addEventListener('mousedown',e=>{ if(e.target===ov) cerrar(); }); ov._cerrar=cerrar; return ov; }
+  function modalRegistrar(pre){
+    const P=PER().slice().sort((a,b)=>largo(a.member_id).localeCompare(largo(b.member_id))); const h=iso(hoyD());
+    const ov=modal(`<h3>Registrar ausencia</h3><div class="au-muted">Queda aprobada de una vez. Si son vacaciones, descuenta del saldo.</div>
+      <div class="au-f"><label>¿Quién?</label><select id="au-mp">${P.map(p=>`<option value="${p.member_id}" ${pre===p.member_id?'selected':''}>${esc(largo(p.member_id))}</option>`).join('')}</select></div>
+      <div class="au-f"><label>Tipo</label><div class="au-tps" id="au-mt"></div></div>
+      <div class="au-row2"><div class="au-f"><label>Desde</label><input type="date" id="au-mde" value="${h}"></div><div class="au-f"><label>Hasta</label><input type="date" id="au-mha" value="${h}"></div></div>
+      <div class="au-calc" id="au-mcalc"></div>
+      <div class="au-f" id="au-mcert"><label>Certificado médico (opcional)</label><input type="file" class="au-file" id="au-mfile" accept="application/pdf,image/*"></div>
+      <div class="au-f"><label>Motivo o nota (opcional)</label><input id="au-mnota" maxlength="300" placeholder="Ej. reposo por gripe, trámite, calamidad doméstica…"></div>
+      <div class="acts"><button class="au-btn ghost" data-x>Cancelar</button><button class="au-btn" data-ok>Guardar ausencia</button></div>`);
+    const $=s=>ov.querySelector(s);
+    const tps=()=>{ $('#au-mt').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button data-k="${k}" class="${k===AU.mt?'on':''}"><span class="au-dot" style="background:${t.c}"></span>${t.n}</button>`).join(''); $('#au-mt').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AU.mt=b.dataset.k; tps(); calc(); }); };
+    const calc=()=>{ const id=$('#au-mp').value, de=$('#au-mde').value, ha=$('#au-mha').value; $('#au-mcert').style.display=AU.mt==='med'?'':'none'; if(!de||!ha||D(ha)<D(de)){ $('#au-mcalc').textContent='Revisa las fechas.'; return; }
+      const n=dias(de,ha), x=saldo(id, D(de).getFullYear()); let t=`<b>${n} día${n!==1?'s':''} calendario</b> (incluye fines de semana, como cuenta la ley para vacaciones).`;
+      if(AU.mt==='vac') t+= x.r.sinFecha?'<br>Esta persona no tiene fecha de ingreso: no se puede calcular su saldo.': x.total ? (x.disp-n>=0?`<br>A ${esc(corto(id))} le quedarían <b>${x.disp-n} de ${x.total}</b> días.`:`<br><span style="color:#B44312">${esc(corto(id))} solo tiene <b>${Math.max(0,x.disp)}</b> días: se pasaría por ${n-Math.max(0,x.disp)}.</span>`) : `<br>${esc(corto(id))} aún no cumple 1 año: serían días adelantados.`;
+      if(AU.mt==='nor') t+='<br>No descuenta vacaciones. Queda marcado para descontar del sueldo.'; if(AU.mt==='med'||AU.mt==='per') t+='<br>No descuenta vacaciones.';
+      const ch=choques(id,de,ha); if(ch.length) t+=`<br>Esos días también estará fuera: <b>${ch.map(i=>esc(corto(i))).join(', ')}</b>.`; $('#au-mcalc').innerHTML=t; };
+    tps(); calc(); ['#au-mp','#au-mde','#au-mha'].forEach(s=>$(s).addEventListener('change',calc));
+    $('[data-x]').onclick=ov._cerrar;
+    $('[data-ok]').onclick=async()=>{ const id=$('#au-mp').value, de=$('#au-mde').value, ha=$('#au-mha').value; if(!de||!ha||D(ha)<D(de)) return toast('Revisa las fechas');
+      const b=$('[data-ok]'); b.disabled=true; let cert=null; try{ if(AU.mt==='med') cert=await subirCert($('#au-mfile').files[0], id); }catch(e){ b.disabled=false; return; }
+      const nota=$('#au-mnota').value||null;
+      const {error}=await window.sbAuth.from('polen_ausencias').insert({member_id:id, tipo:AU.mt, desde:de, hasta:ha, motivo:AU.mt==='med'?nota:null, nota:AU.mt==='med'?null:nota, cert_path:cert});
+      if(error){ b.disabled=false; return toast('No se pudo guardar: '+error.message); }
+      ov._cerrar(); toast('Ausencia registrada'); await cargar(true); pintar(); };
+  }
+  function modalPersona(id){
+    const p=persona(id)||{member_id:id}; const x=saldo(id); const L=A().filter(a=>a.member_id===id).sort((a,b)=>D(b.desde)-D(a.desde)); const AJ=((AU.datos.aj)||[]).filter(a=>a.member_id===id).sort((a,b)=>b.anio-a.anio);
+    const ov=modal(`<div style="display:flex;gap:12px;align-items:center">${av(id,44)}<div><h3>${esc(largo(id))}</h3><div class="au-muted">${esc(area(id))} · ${AU.anio}: ${pill(id)}</div></div></div>
+      <div class="au-row2"><div class="au-f"><label>Fecha de ingreso a Polen</label><input type="date" id="au-ping" value="${p.ingreso||''}"></div><div class="au-f"><label>Nota visible solo para administración</label><input id="au-pnota" maxlength="200" value="${esc(p.nota||'')}" placeholder="Ej. beca sin remuneración hasta mayo"></div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="au-btn sm" data-g>Guardar datos</button></div>
+      <div class="au-f" style="margin-top:18px"><label>Ausencias registradas</label>
+        <div class="au-lista">${L.length?L.map(a=>`<div class="it"><span class="au-dot" style="background:${TIPOS[a.tipo].c};width:10px;height:10px"></span><div class="fx">${TIPOS[a.tipo].n} · ${rango(a.desde,a.hasta)} <span class="au-muted">(${dias(a.desde,a.hasta)} d)</span><small>${esc(a.motivo||a.nota||'')}</small></div><button class="au-btn ghost sm" data-del="${a.id}">Quitar</button></div>`).join(''):'<div class="au-muted">Sin ausencias.</div>'}</div></div>
+      <div class="au-f" style="margin-top:18px"><label>Ajustes de días (para cuadrar saldos, días adelantados, etc.)</label>
+        <div class="au-lista">${AJ.map(a=>`<div class="it"><div class="fx">${a.anio}: ${a.dias>0?'+':''}${a.dias} días<small>${esc(a.nota||'')}</small></div></div>`).join('')}</div>
+        <div class="au-row2" style="grid-template-columns:90px 90px 1fr auto;align-items:end;gap:8px;margin-top:6px"><input type="number" id="au-ajan" value="${AU.anio}"><input type="number" id="au-ajd" placeholder="±días"><input id="au-ajn" placeholder="Motivo del ajuste"><button class="au-btn sm" data-aj>Agregar</button></div></div>
+      <div class="acts"><button class="au-btn ghost" data-reg>＋ Registrar ausencia</button><button class="au-btn" data-x>Cerrar</button></div>`);
+    const $=s=>ov.querySelector(s);
+    $('[data-x]').onclick=ov._cerrar; $('[data-reg]').onclick=()=>{ ov._cerrar(); modalRegistrar(id); };
+    $('[data-g]').onclick=async()=>{ const {error}=await window.sbAuth.from('polen_ausencia_personas').upsert({member_id:id, ingreso:$('#au-ping').value||null, nota:$('#au-pnota').value||null, incluir:true, updated_at:new Date().toISOString()}); if(error) return toast('No se pudo guardar: '+error.message); toast('Datos guardados'); await cargar(true); ov._cerrar(); pintar(); };
+    $('[data-aj]').onclick=async()=>{ const an=+$('#au-ajan').value, dd=+$('#au-ajd').value; if(!an||!dd) return toast('Pon el año y los días (+ o −)'); const {error}=await window.sbAuth.from('polen_ausencia_ajustes').insert({member_id:id, anio:an, dias:dd, nota:$('#au-ajn').value||null}); if(error) return toast('No se pudo guardar: '+error.message); toast('Ajuste agregado'); await cargar(true); ov._cerrar(); pintar(); };
+    ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('¿Quitar esta ausencia? Se puede recuperar desde la base de datos si fue un error.')) return; const {error}=await window.sbAuth.from('polen_ausencias').update({deleted_at:new Date().toISOString()}).eq('id',b.dataset.del); if(error) return toast('No se pudo quitar: '+error.message); toast('Ausencia quitada'); await cargar(true); ov._cerrar(); pintar(); });
+  }
+
+  // ════════ EQUIPO: "Mis días" ════════
+  function pintarEquipo(root){
+    const yo=yoId(); const x=saldo(yo), r=x.r; const libre=Math.max(0,x.disp-x.pe); const p=persona(yo)||{};
+    const mias=R().filter(q=>q.member_id===yo); const sug=mias.filter(q=>q.estado==='sug');
+    const tot=Math.max(1,x.total);
+    let hero;
+    if(r.sinFecha) hero=`<div class="k">Tus vacaciones</div><div style="font-size:22px;font-weight:250;margin:12px 0">Administración aún no ha registrado tu fecha de ingreso.</div><div class="prox">Cuando la registren vas a ver aquí cuántos días tienes.</div>`;
+    else if(!x.total) hero=`<div class="k">Tus vacaciones</div><div class="gran" style="font-size:44px;font-weight:250;margin:14px 0 6px">Aún no cumples 1 año</div><div class="prox">Cumples tu primer año el <b>${r.cumple.getDate()} ${MES[r.cumple.getMonth()].toLowerCase()} ${r.cumple.getFullYear()}</b>. Desde ese día tendrás <b>15 días</b> de vacaciones.${x.t?` Ya se te adelantaron <b>${x.t}</b> días, que se descuentan de esos 15.`:''}</div>`;
+    else hero=`<div class="k">Te quedan</div><div class="gran">${libre}<small>de ${x.total} días de vacaciones en ${AU.anio}</small></div>
+      <div class="barra"><i style="width:${x.t/tot*100}%;background:#2DC3B3"></i><i style="width:${x.g/tot*100}%;background:#8fe0d7"></i><i style="width:${x.pe/tot*100}%;background:repeating-linear-gradient(45deg,#F6D77A 0 5px,#c9a43f 5px 10px)"></i></div>
+      <div class="ley"><span><i style="background:#2DC3B3"></i><b>${x.t}</b> usados</span><span><i style="background:#8fe0d7"></i><b>${x.g}</b> programados</span><span><i style="background:#F6D77A"></i><b>${x.pe}</b> por aprobar</span><span><i style="background:rgba(255,255,255,.18)"></i><b>${libre}</b> libres</span></div>
+      <div class="prox">En Polen desde el <b>${D(p.ingreso).getDate()} ${MES[D(p.ingreso).getMonth()].toLowerCase()} ${D(p.ingreso).getFullYear()}</b>. Por ley te corresponden <b>${r.dias} días</b> al año${r.dias>15?' (15 + '+(r.dias-15)+' por antigüedad)':''}.</div>`;
+    root.innerHTML=`<div class="au-top"><span class="au-chip">${esc(largo(yo))}</span><button class="au-btn" style="margin-left:auto" data-ir>＋ Solicitar días</button></div>
+      <p class="au-sub">Tus vacaciones y permisos médicos. Lo que pidas le llega a administración para aprobarlo.</p>
+      <div class="au-yo"><div>
+        <div class="au-card au-hero">${hero}</div>
+        <div class="au-mini3"><div><b>${x.med}</b><small>días por permiso médico</small></div><div><b>${x.nor}</b><small>días sin remuneración</small></div><div><b>${x.per}</b><small>días de permiso personal</small></div></div>
+        <div class="au-card" style="margin-top:16px"><div class="au-hd"><h2>Mis solicitudes</h2></div><div class="au-lista">${mias.length?mias.map(q=>`<div class="it"><span class="au-dot" style="background:${TIPOS[q.tipo].c};width:10px;height:10px"></span><div class="fx">${TIPOS[q.tipo].n} · ${rango(q.desde,q.hasta)} <span class="au-muted">(${dias(q.desde,q.hasta)} días)</span>
+            <small>${q.estado==='pend'?'Enviada '+haceCuanto(q.created_at)+' · esperando respuesta':q.respuesta?'«'+esc(q.respuesta)+'»':''}</small>
+            ${q.estado==='sug'?`<div class="au-sugbox">Administración te sugiere <b>${rango(q.sug_desde,q.sug_hasta)}</b> (${dias(q.sug_desde,q.sug_hasta)} días).<div class="btns"><button class="au-btn sm" data-acep="${q.id}">Aceptar estas fechas</button><button class="au-btn ghost sm" data-otra="${q.id}">Proponer otra fecha</button></div></div>`:''}</div>
+            ${q.estado==='pend'?`<button class="au-btn ghost sm" data-canc="${q.id}">Cancelar</button>`:''}<span class="au-est au-e-${q.estado}">${EST[q.estado]}</span></div>`).join(''):'<div class="au-muted">Todavía no has pedido días.</div>'}</div></div>
+      </div>
+      <div class="au-card" id="au-form"><div class="au-hd"><h2>Solicitar días</h2></div>
+        <div class="au-f" style="margin-top:0"><label>¿Qué necesitas?</label><div class="au-tps" id="au-ft"></div></div>
+        <div class="au-row2"><div class="au-f"><label>Desde</label><input type="date" id="au-fde"></div><div class="au-f"><label>Hasta</label><input type="date" id="au-fha"></div></div>
+        <div class="au-calc" id="au-fcalc">Elige las fechas.</div>
+        <div class="au-f" id="au-fcert" style="display:none"><label>Certificado médico</label><input type="file" class="au-file" id="au-ffile" accept="application/pdf,image/*"></div>
+        <div class="au-f"><label>Mensaje para administración (opcional)</label><textarea id="au-fmsg" rows="2" maxlength="600" placeholder="${AU.ft==='med'?'Ej. reposo por gripe…':'Ej. viaje familiar, ya coordiné con mi PM…'}"></textarea></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="au-btn" data-env>Enviar solicitud</button></div>
+        <div class="au-info">Por ley, las vacaciones se cuentan en días seguidos, incluidos sábados y domingos. Si necesitas un permiso personal o un día sin remuneración, habla con administración.</div></div></div>`;
+    const $=s=>root.querySelector(s);
+    $('[data-ir]').onclick=()=>{ $('#au-form').scrollIntoView({behavior:'smooth'}); $('#au-fde').focus(); };
+    const tps=()=>{ $('#au-ft').innerHTML=['vac','med'].map(k=>`<button data-k="${k}" class="${k===AU.ft?'on':''}"><span class="au-dot" style="background:${TIPOS[k].c}"></span>${k==='med'?'Avisar permiso médico':'Vacaciones'}</button>`).join(''); $('#au-ft').querySelectorAll('button').forEach(b=>b.onclick=()=>{ AU.ft=b.dataset.k; tps(); calc(); }); };
+    let tq=0; const calc=async()=>{ const de=$('#au-fde').value, ha=$('#au-fha').value; $('#au-fcert').style.display=AU.ft==='med'?'':'none'; if(!de||!ha) return; if(D(ha)<D(de)){ $('#au-fcalc').textContent='La fecha final es antes que la inicial.'; return; }
+      const n=dias(de,ha); let t=`<b>${n} día${n!==1?'s':''}</b> · ${rango(de,ha)}`;
+      const Yd=D(de).getFullYear(), x=saldo(yo,Yd), libre=Math.max(0,x.disp-x.pe);
+      if(AU.ft==='vac'){ if(x.r.sinFecha) t+='<br>Tu saldo se calcula cuando administración registre tu fecha de ingreso.'; else if(!x.total) t+='<br>Aún no cumples 1 año: serían días adelantados y administración decide.'; else t+= libre-n>=0?`<br>Te quedarían <b>${libre-n}</b> días de vacaciones${Yd!==AU.anio?' de '+Yd:''}.`:`<br><span style="color:#B44312">Solo te quedan <b>${libre}</b> días: te pasarías por ${n-libre}. Puedes pedirlo igual y administración decide.</span>`; }
+      else t+='<br>No descuenta tus vacaciones. Adjunta tu certificado.';
+      $('#au-fcalc').innerHTML=t; const mi=++tq;
+      try{ const {data}=await window.sbAuth.rpc('polen_ausencia_quien_fuera',{p_desde:de,p_hasta:ha}); if(mi===tq && data && data.length) $('#au-fcalc').innerHTML += `<br><span class="au-muted">Esos días también estará fuera: ${data.map(r=>esc(r.nombre)).join(', ')}.</span>`; }catch(e){} };
+    tps(); ['#au-fde','#au-fha'].forEach(s=>$(s).addEventListener('change',()=>{ if(s==='#au-fde' && !$('#au-fha').value) $('#au-fha').value=$('#au-fde').value; calc(); }));
+    $('[data-env]').onclick=async()=>{ const de=$('#au-fde').value, ha=$('#au-fha').value; if(!de||!ha||D(ha)<D(de)) return toast('Revisa las fechas');
+      const b=$('[data-env]'); b.disabled=true; let cert=null; try{ if(AU.ft==='med') cert=await subirCert($('#au-ffile').files[0], yo); }catch(e){ b.disabled=false; return; }
+      const {error}=await window.sbAuth.from('polen_ausencia_solicitudes').insert({member_id:yo, tipo:AU.ft, desde:de, hasta:ha, mensaje:$('#au-fmsg').value||null, cert_path:cert});
+      if(error){ b.disabled=false; return toast('No se pudo enviar: '+error.message); }
+      toast('Solicitud enviada · le llegó a administración'); await cargar(true); pintar(); };
+    root.querySelectorAll('[data-acep]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const {error}=await window.sbAuth.rpc('polen_ausencia_aceptar_sug',{p_id:b.dataset.acep}); if(error){ b.disabled=false; return toast('No se pudo: '+error.message); } toast('¡Listo! Tus días quedaron aprobados'); await cargar(true); pintar(); });
+    root.querySelectorAll('[data-otra]').forEach(b=>b.onclick=async()=>{ const q=mias.find(z=>z.id===b.dataset.otra); const {error}=await window.sbAuth.rpc('polen_ausencia_cancelar',{p_id:q.id}); if(error) return toast('No se pudo: '+error.message); await cargar(true); AU.ft=q.tipo; pintar(); const r2=document.getElementById('au-root'); r2.querySelector('#au-fde').value=q.sug_desde; r2.querySelector('#au-fha').value=q.sug_hasta; r2.querySelector('#au-fde').dispatchEvent(new Event('change')); r2.querySelector('#au-form').scrollIntoView({behavior:'smooth'}); toast('Elige las fechas que te sirvan y vuelve a enviar'); });
+    root.querySelectorAll('[data-canc]').forEach(b=>b.onclick=async()=>{ if(!confirm('¿Cancelar esta solicitud?')) return; const {error}=await window.sbAuth.rpc('polen_ausencia_cancelar',{p_id:b.dataset.canc}); if(error) return toast('No se pudo: '+error.message); toast('Solicitud cancelada'); await cargar(true); pintar(); });
+  }
+
+  // ── Contador en el menú: admin = solicitudes pendientes; equipo = sugerencias por responder
+  function pintarBadge(){ const n=document.getElementById('nav-ausencias'); if(!n||!AU.datos||AU.datos.sinSesion) return;
+    const c = esAdmin() ? R().filter(q=>q.estado==='pend').length : R().filter(q=>q.member_id===yoId()&&q.estado==='sug').length;
+    let b=n.querySelector('.au-nbadge'); if(!c){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='au-nbadge'; n.appendChild(b); } b.textContent=c; }
+  async function revisar(){ try{ if(document.hidden || esPortalModo() || !yoId()) return;
+    const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Mis días';
+    if(currentPage==='ausencias') return; // si está abierta no la repinto (podría estar escribiendo)
+    await cargar(); }catch(e){} }
+  const esPortalModo=()=>document.body.classList.contains('portal-mode');
+  setTimeout(revisar, 12000); setInterval(revisar, 5*60*1000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) revisar(); });
 })();
 
 </script>
