@@ -5680,7 +5680,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 597;
+const APP_VERSION = 598;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20784,25 +20784,42 @@ function _mtPuedeVerA(m){
   if(yo.includes('admin')) return true;
   if(!yo.includes('pm')) return false;
   const r = _rolesDe(m);
-  return !(r.includes('asistente') || r.includes('comercial'));
+  return !(r.includes('admin') || r.includes('pm') || r.includes('asistente') || r.includes('comercial'));
 }
+// ══ "Ver Polen System como" (v598): admin ve a cualquiera; PM solo a usuarios regulares.
+// Cambia TODO el sistema (menú, páginas, dashboard) a como lo ve esa persona.
 function _mtSetVerComo(id){
   const yo = _usuarioReal();
-  window._mtVerComo = (id && (!yo || id!==yo.id)) ? id : null;
+  if(id && yo && id===yo.id) id = null;
+  if(id){ const m=(appData.members||[]).find(x=>x.id===id); if(!m || !_mtPuedeVerA(m)) id = null; }
+  window._mtVerComo = null;
+  window._simUserId = id || null;
   try{ _restaurarDomosPM(); }catch(e){}
   _miTrabajoVista = 'resumen';
-  renderMiTrabajo();
+  try{ _aplicarMenuPorRol(); }catch(e){}
+  _verComoBanner();
+  try{ goTo('dashboard'); }catch(e){ try{ renderDashboard(); }catch(_){} }
+}
+function _verComoBanner(){
+  let b = document.getElementById('vercomo-banner');
+  const id = window._simUserId;
+  const m = id ? (appData.members||[]).find(x=>x.id===id) : null;
+  if(!m){ if(b) b.remove(); document.body.classList.remove('vercomo-on'); return; }
+  if(!b){ b=document.createElement('div'); b.id='vercomo-banner'; document.body.appendChild(b); }
+  document.body.classList.add('vercomo-on');
+  b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10040;display:flex;align-items:center;gap:0.7rem;padding:0.45rem 0.5rem 0.45rem 1rem;border-radius:999px;background:rgba(28,31,35,0.92);color:#fff;font-family:var(--font);font-size:0.78rem;box-shadow:0 12px 30px rgba(0,0,0,0.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100vw - 24px)';
+  b.innerHTML = '<span>👁 Estás viendo Polen System como <b>'+escapeHtml(m.apodo||m.nombre||'')+'</b>. Lo que cambies se guarda de verdad.</span><button onclick="_mtSetVerComo(\'\')" style="padding:0.35rem 0.9rem;border-radius:999px;border:none;background:#fff;color:#1C1F23;font-weight:700;font-size:0.74rem;cursor:pointer;font-family:var(--font);white-space:nowrap">Volver a mi vista</button>';
 }
 function _mtSelectorHTML(){
   const yo = _usuarioReal();
   const miembros = (appData.members||[]).filter(m=>m && m.active!==false && (!yo || m.id!==yo.id) && _mtPuedeVerA(m))
     .sort((a,b)=>(a.apodo||a.nombre||'').localeCompare(b.apodo||b.nombre||''));
-  const sel = window._mtVerComo || '';
+  const sel = window._simUserId || '';
   const viendo = !!sel;
   return `<label title="Ver el panel personal de alguien del equipo" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.28rem 0.35rem 0.28rem 0.6rem;border-radius:99px;border:1px solid ${viendo?'var(--aire)':'var(--border)'};background:${viendo?'rgba(59,158,221,0.1)':'var(--bg-card)'};margin:0.3rem 0">
-    <span style="font-size:0.7rem;font-weight:700;color:${viendo?'var(--aire)':'var(--text3)'}">👁 Ver panel de</span>
+    <span style="font-size:0.7rem;font-weight:700;color:${viendo?'var(--aire)':'var(--text3)'}">👁 Ver Polen System de</span>
     <select onchange="_mtSetVerComo(this.value)" style="border:none;background:transparent;color:var(--text);font-size:0.74rem;font-weight:700;font-family:var(--font);cursor:pointer;outline:none;max-width:160px">
-      <option value="">Yo (mi panel)</option>
+      <option value="">Yo (mi vista)</option>
       ${miembros.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${escapeHtml((m.emoji?m.emoji+' ':'')+(m.apodo||m.nombre||''))}</option>`).join('')}
     </select>
   </label>`;
@@ -20843,13 +20860,13 @@ function renderMiTrabajo(){
   // 🔒 Mantener la posición del scroll al redibujar (marcar una tarea, cambiar algo…).
   // Antes cada clic devolvía la lista al inicio. Solo se vuelve arriba al cambiar de pestaña.
   const _mtCont = document.getElementById('mi-trabajo-module');
-  const _mtMismaVista = window._mtVistaRender === _miTrabajoVista && window._mtVerComoRender === (window._mtVerComo||null);
+  const _mtMismaVista = window._mtVistaRender === _miTrabajoVista && window._mtVerComoRender === (window._simUserId||null);
   const _mtScroll = [];
   if(_mtCont && _mtMismaVista){ _mtCont.querySelectorAll('[style*="overflow"]').forEach(el=>_mtScroll.push([el.scrollTop, el.scrollLeft])); }
   window._mtMantenerScroll = _mtMismaVista && _mtScroll.some(x=>x[0]||x[1]);
   try{ _renderMiTrabajoEnvuelto(); }
   finally{
-    window._mtVistaRender = _miTrabajoVista; window._mtVerComoRender = (window._mtVerComo||null);
+    window._mtVistaRender = _miTrabajoVista; window._mtVerComoRender = (window._simUserId||null);
     if(window._mtMantenerScroll && _mtCont){
       const aplicar=()=>{ const els=_mtCont.querySelectorAll('[style*="overflow"]'); _mtScroll.forEach(([t,l],i)=>{ if(els[i]){ els[i].scrollTop=t; els[i].scrollLeft=l; } }); };
       aplicar(); requestAnimationFrame(aplicar);
@@ -44471,7 +44488,7 @@ window.diagnosePolen = function(){
   window._tituloBienvenida=function(){
     try{
       if(_pg()!=='dashboard') return;
-      const u=_yo(); const el=document.getElementById('header-title'); if(!el) return;
+      const u=(window._simUserId && typeof _usuarioActual==='function' && _usuarioActual()) || _yo(); const el=document.getElementById('header-title'); if(!el) return;
       const nom=u&&(u.apodo||(u.nombre||'').split(' ')[0]);
       el.textContent = nom ? ((u.genero==='f'?'Bienvenida':'Bienvenido')+', '+nom) : 'Dashboard';
     }catch(e){}
@@ -46164,11 +46181,17 @@ ${cara}${delante}</g></g></svg>`;
       const desde = new Date(); desde.setDate(desde.getDate()-250);
       const r = await S().rpc('polen_racha_datos', { p_desde: fmtLocalDate(desde) });
       if(r.error) throw r.error;
-      D = r.data; calcular();
-      if(D.juego) registrarHitos();
+      D = r.data; D._yoReal = D.yo; D._juegoReal = D.juego;
+      aplicarSim(); calcular();
+      if(D.juego && !window._simUserId) registrarHitos();
       return D;
     })();
     try{ return await cargando; }catch(e){ cargando=null; console.warn('[Racha]', e && e.message); return null; }
+  }
+  function aplicarSim(){
+    const sim = window._simUserId;
+    if(sim){ D.yo = sim; D.juego = (D.miembros||[]).some(x=>x.id===sim); }
+    else { D.yo = D._yoReal; D.juego = D._juegoReal; }
   }
   async function registrarHitos(){
     const asc = ST.seq.slice().reverse(); const reciente = diasHabiles(12).pop();
@@ -46337,7 +46360,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
 
   /* ── Cuál pop-up mostrar al abrir ── */
   function alAbrir(){
-    if(popupHecho || !D || !D.juego || !ST) return; popupHecho = true;
+    if(window._simUserId || popupHecho || !D || !D.juego || !ST) return; popupHecho = true;
     const me=D.yo, hoy=ST.hoy; const k = (s)=>'polen-racha-'+s+'-'+me;
     let visto={}; try{ visto = JSON.parse(localStorage.getItem(k('visto'))||'{}'); }catch(e){}
     const marcar = (s)=>{ visto[s]=1; try{ localStorage.setItem(k('visto'), JSON.stringify(visto)); }catch(e){} };
@@ -46352,7 +46375,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
   async function dashboard(){
     if(!S()) return;
     const d = await cargar(); if(!d) return;
-    css(); pintarModulo(); alAbrir();
+    aplicarSim(); calcular(); css(); pintarModulo(); alAbrir();
   }
   // Recalcula cada 2 minutos (para que "hoy" se marque al cumplir 5 minutos)
   setInterval(()=>{ if(D && D.juego && document.getElementById('racha-mod') && !document.hidden){ cargar(true).then(()=>pintarModulo()); } }, 120000);
