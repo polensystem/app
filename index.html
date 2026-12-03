@@ -2,6 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -5680,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 599;
+const APP_VERSION = 600;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46033,7 +46034,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
    · Los admins no juegan: no ven el módulo ni los pop-ups.
    ══════════════════════════════════════════════════════════════════════════════ */
 (function(){
-  const RACHA_LABS = false;
+  const RACHA_LABS = true;   // Polen Labs reporta minutos a polen_labs_dia (dic 2026)
   const INICIO = '2026-12-03';   // la racha cuenta desde este día; antes no existe
   const MIN_DIA = 5;
   const HITOS = {
@@ -46135,6 +46136,8 @@ ${cara}${delante}</g></g></svg>`;
   /* ───────────── Cálculo de rachas ───────────── */
   function diasHabiles(n){ const out=[]; const d=new Date(); d.setHours(0,0,0,0); for(let i=0;i<420 && out.length<n;i++){ const f=fmtLocalDate(d); if(f<INICIO) break; if(!esDiaNoHabil(d)) out.push(f); d.setDate(d.getDate()-1); } return out; }
   function moodPorDias(n){ return n>=80?'leyenda':n>=50?'supernova':n>=30?'cohete':n>=15?'relax':n>=10?'canta':n>=5?'fuerte':n>=1?'lista':'arranque'; }
+  // Caras del Polito 3D según días de racha
+  function caraDias(n){ return n>=50?'explosivo':n>=30?'euforico':n>=15?'enfocado':n>=10?'muyfeliz':n>=5?'contento':n>=1?'motivado':'neutral'; }
   function calcular(){
     const hoy = hoyStr(), ahora = new Date();
     const uso = {}, labs = {}, com = {};
@@ -46142,11 +46145,16 @@ ${cara}${delante}</g></g></svg>`;
     (D.labs||[]).forEach(x=>{ (labs[x.m]=labs[x.m]||{})[x.f]=x.min; });
     (D.comodines||[]).forEach(x=>{ (com[x.m]=com[x.m]||{})[x.f]=x.e; });
     const aus = D.ausencias||[];
-    const entro = (m,f)=> ((uso[m]||{})[f]||0) >= MIN_DIA;
+    const sys = (m,f)=> ((uso[m]||{})[f]||0) >= MIN_DIA;
+    const lab = (m,f)=> RACHA_LABS && ((labs[m]||{})[f]||0) >= MIN_DIA;
+    const entro = (m,f)=> sys(m,f) || lab(m,f);          // racha normal: System O Labs
+    const ambos = (m,f)=> sys(m,f) && lab(m,f);          // racha dorada: System Y Labs
     const congelado = (m,f)=> aus.some(a=>a.m===m && a.d<=f && a.h>=f) || !!(com[m]&&com[m][f]);
     const dias = diasHabiles(170);
-    const racha = (m, desdeIdx)=>{ const seq=[]; for(let i=desdeIdx||0;i<dias.length;i++){ const f=dias[i]; if(entro(m,f)){ seq.push(f); continue; } if(congelado(m,f)) continue; if(f===hoy) continue; break; } return seq; };
+    const cadena = (m, ok, desdeIdx)=>{ const seq=[]; for(let i=desdeIdx||0;i<dias.length;i++){ const f=dias[i]; if(ok(m,f)){ seq.push(f); continue; } if(congelado(m,f)) continue; if(f===hoy) continue; break; } return seq; };
+    const racha = (m, desdeIdx)=> cadena(m, entro, desdeIdx);
     const me = D.yo, seq = racha(me), n = seq.length;
+    const seqD = RACHA_LABS ? cadena(me, ambos) : [], nd = seqD.length;
     // último día hábil antes de hoy
     const iPrev = dias.findIndex(f=>f<hoy), prev = dias[iPrev];
     const perdioAyer = !!prev && prev>=INICIO && !entro(me,prev) && !congelado(me,prev);
@@ -46155,23 +46163,28 @@ ${cara}${delante}</g></g></svg>`;
     const lun = new Date(); lun.setHours(0,0,0,0); lun.setDate(lun.getDate() - ((lun.getDay()+6)%7));
     const semana = []; const nombres=['Lun','Mar','Mié','Jue','Vie'];
     for(let i=0;i<5;i++){ const d=new Date(lun); d.setDate(lun.getDate()+i); const f=fmtLocalDate(d);
-      let e = f>hoy || f<INICIO ? 'futuro' : esDiaNoHabil(d) ? 'feriado' : entro(me,f) ? 'ok' : congelado(me,f) ? 'pausa' : f===hoy ? 'hoy' : 'falta';
-      semana.push({ f, l: f===hoy ? 'Hoy' : nombres[i], e }); }
-    const sig = HITOS.racha.find(h=>h[0]>n);
-    // equipo (solo si Labs está conectado)
+      let e = f>hoy || f<INICIO ? 'futuro' : esDiaNoHabil(d) ? 'feriado' : ambos(me,f) ? 'dorado' : entro(me,f) ? 'ok' : congelado(me,f) ? 'pausa' : f===hoy ? 'hoy' : 'falta';
+      semana.push({ f, l: f===hoy ? 'Hoy' : nombres[i], e, hoy: f===hoy }); }
+    const sig = HITOS.racha.find(h=>h[0]>n), sigD = HITOS.dorada.find(h=>h[0]>nd);
+    // equipo: todos los presentes entran a System y a Labs el mismo día
     let equipo = null;
     if(RACHA_LABS){
       const miembros = (D.miembros||[]).map(x=>x.id);
-      const ambos = (m,f)=> entro(m,f) && (((labs[m]||{})[f]||0) >= MIN_DIA);
-      let eq=0; for(const f of dias){ const pres = miembros.filter(m=>!congelado(m,f)); const ok = pres.every(m=>ambos(m,f)); if(ok && pres.length){ eq++; continue; } if(f===hoy) continue; break; }
+      const eqSeq=[]; for(const f of dias){ const pres = miembros.filter(m=>!congelado(m,f)); if(!pres.length) continue; if(pres.every(m=>ambos(m,f))){ eqSeq.push(f); continue; } if(f===hoy) continue; break; }
       const faltan = (D.miembros||[]).filter(x=>!congelado(x.id,hoy) && !ambos(x.id,hoy));
-      equipo = { n:eq, faltan };
+      equipo = { n:eqSeq.length, seq:eqSeq, faltan, sig: HITOS.equipo.find(h=>h[0]>eqSeq.length) };
     }
     const h = ahora.getHours() + ahora.getMinutes()/60;
-    const hoyOk = entro(me,hoy);
-    let moodHoy = moodPorDias(n);
-    if(!hoyOk && !esDiaNoHabil(ahora)){ if(h>=17.5) moodHoy='ultima'; else if(h>=16.5) moodHoy='nodejes'; else if(h>=15.5) moodHoy='cinco'; }
-    ST = { hoy, n, seq, prev, perdioAyer, antes, semana, sig, equipo, hoyOk, moodHoy, hora:h };
+    const hoyOk = entro(me,hoy), hoyAmbos = ambos(me,hoy), congHoy = congelado(me,hoy);
+    const hoySys = sys(me,hoy), hoyLab = lab(me,hoy);
+    const doradaRiesgo = RACHA_LABS && nd>0 && hoyOk && !hoyAmbos;
+    let cara = caraDias(n);
+    if(congHoy && !hoyOk) cara = 'enfocado';
+    else if(!esDiaNoHabil(ahora)){
+      if(!hoyOk){ if(h>=17) cara='susto'; else if(h>=16.5) cara='enojado'; else if(h>=15.5) cara='cansado'; }
+      else if(doradaRiesgo && h>=16.5) cara='enojado';
+    }
+    ST = { hoy, n, seq, nd, seqD, prev, perdioAyer, antes, semana, sig, sigD, equipo, hoyOk, hoyAmbos, hoySys, hoyLab, doradaRiesgo, cara, moodHoy:cara, hora:h };
     return ST;
   }
 
@@ -46194,9 +46207,38 @@ ${cara}${delante}</g></g></svg>`;
     if(sim){ D.yo = sim; D.juego = (D.miembros||[]).some(x=>x.id===sim); }
     else { D.yo = D._yoReal; D.juego = D._juegoReal; }
   }
+  // Hitos alcanzados (los tres tipos). Si el mismo día coinciden racha y dorada, solo cuenta el mayor (la dorada).
+  function hitosAlcanzados(){
+    const ascR = ST.seq.slice().reverse(), ascD = (ST.seqD||[]).slice().reverse(), ascE = ST.equipo ? ST.equipo.seq.slice().reverse() : [];
+    const out = [];
+    HITOS.dorada.forEach(([h,p])=>{ const f=ascD[h-1]; if(f) out.push({t:'dorada',h,p,f}); });
+    HITOS.equipo.forEach(([h,p])=>{ const f=ascE[h-1]; if(f) out.push({t:'equipo',h,p,f}); });
+    const fechasD = new Set(out.filter(x=>x.t==='dorada').map(x=>x.f));
+    HITOS.racha.forEach(([h,p])=>{ const f=ascR[h-1]; if(f && !fechasD.has(f)) out.push({t:'racha',h,p,f}); });
+    return out;
+  }
   async function registrarHitos(){
-    const asc = ST.seq.slice().reverse(); const reciente = diasHabiles(12).pop() || hoyStr();
-    for(const [h,premio] of HITOS.racha){ const f = asc[h-1]; if(f && f>=reciente){ try{ await S().rpc('polen_racha_registrar',{ p_tipo:'racha', p_hito:h, p_premio:premio, p_fecha:f }); }catch(e){} } }
+    const reciente = diasHabiles(12).pop() || hoyStr();
+    for(const x of hitosAlcanzados()){ if(x.f>=reciente){ try{ await S().rpc('polen_racha_registrar',{ p_tipo:x.t, p_hito:x.h, p_premio:x.p, p_fecha:x.f }); }catch(e){} } }
+  }
+
+  /* ───────────── Polito 3D (con respaldo en dibujo plano si el equipo no tiene WebGL) ───────────── */
+  const VIEJO = { neutral:'arranque', motivado:'lista', contento:'fuerte', muyfeliz:'canta', enfocado:'relax', euforico:'cohete', explosivo:'supernova', cansado:'cinco', enojado:'nodejes', susto:'susto', agotado:'triste', furia:'triste', felicidad:'comodin', galactico:'supernova' };
+  function politoHTML(face, size, dorado, special){
+    return `<div class="polito3d" data-face="${face}" data-dorado="${dorado?1:''}" data-special="${special||''}" style="width:${size}px;height:${size}px"></div>`;
+  }
+  function montar(root){
+    if(!root) return;
+    root.querySelectorAll('.polito3d:not([data-on])').forEach(el=>{
+      el.dataset.on = '1';
+      const go = ()=>{
+        if(!el.isConnected) return;
+        const h = window.Polito3D && window.Polito3D.mount(el, { face: el.dataset.face, dorado: !!el.dataset.dorado, special: el.dataset.special || null });
+        if(!h) el.innerHTML = politoSVG(VIEJO[el.dataset.face]||'lista', el.clientWidth||104, !!el.dataset.dorado);
+      };
+      if(window.Polito3D) go();
+      else { let hecho=false; const f=()=>{ if(hecho) return; hecho=true; go(); }; window.addEventListener('polito3d-ready', f, {once:true}); setTimeout(f, 8000); }
+    });
   }
 
   /* ───────────── Estilos ───────────── */
@@ -46235,12 +46277,17 @@ ${cara}${delante}</g></g></svg>`;
 
   /* ───────────── Módulo del dashboard ───────────── */
   const G = 'linear-gradient(135deg,#FFE27A,#FFB627)', N = 'linear-gradient(135deg,#5B8DEF,#BBA8FF)';
+  const STAR = '<svg width="13" height="13" viewBox="0 0 20 20"><path d="M10 2 L12.3 7.4 L18 7.8 L13.6 11.5 L15 17.2 L10 14.1 L5 17.2 L6.4 11.5 L2 7.8 L7.7 7.4Z" fill="#fff"/></svg>';
   function dotHTML(d, sz){
     const s = sz||26;
-    const bg = d.e==='ok' ? N : d.e==='pausa' ? '#DCE3F7' : d.e==='feriado' ? 'repeating-linear-gradient(45deg,#EEF0F5,#EEF0F5 4px,#E2E6EE 4px,#E2E6EE 8px)' : d.e==='falta' ? '#F6D8D3' : '#EEF0F5';
-    const ring = d.e==='hoy' ? 'box-shadow:0 0 0 2px #fff,0 0 0 4px #8E9CF5;' : (d.e==='futuro' ? 'box-shadow:inset 0 0 0 1.5px rgba(28,31,35,.12);' : '');
-    const ic = d.e==='ok' ? '<svg width="12" height="12" viewBox="0 0 20 20"><path d="M4 10.5 L8.5 15 L16 6" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg>' : d.e==='pausa' ? '<span style="color:#6B7AB8;font-weight:800">❚❚</span>' : '';
-    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="rch-dot" style="width:${s}px;height:${s}px;background:${bg};${ring}">${ic}</div><span style="font-size:0.6rem;color:var(--text3);font-weight:${d.e==='hoy'?800:600}">${esc(d.l)}</span></div>`;
+    const bg = d.e==='dorado' ? G : d.e==='ok' ? N : d.e==='pausa' ? '#DCE3F7' : d.e==='feriado' ? 'repeating-linear-gradient(45deg,#EEF0F5,#EEF0F5 4px,#E2E6EE 4px,#E2E6EE 8px)' : d.e==='falta' ? '#F6D8D3' : '#EEF0F5';
+    const ring = d.e==='hoy' || (d.hoy && (d.e==='ok'||d.e==='dorado')) ? 'box-shadow:0 0 0 2px #fff,0 0 0 4px #8E9CF5;' : (d.e==='futuro' ? 'box-shadow:inset 0 0 0 1.5px rgba(28,31,35,.12);' : '');
+    const ic = d.e==='dorado' ? STAR : d.e==='ok' ? '<svg width="12" height="12" viewBox="0 0 20 20"><path d="M4 10.5 L8.5 15 L16 6" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg>' : d.e==='pausa' ? '<span style="color:#6B7AB8;font-weight:800">❚❚</span>' : '';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="rch-dot" style="width:${s}px;height:${s}px;background:${bg};${ring}">${ic}</div><span style="font-size:0.6rem;color:var(--text3);font-weight:${d.hoy?800:600}">${esc(d.l)}</span></div>`;
+  }
+  const faltaSistema = ()=> ST.hoySys ? 'Polen Labs' : 'Polen System';
+  function pillDorada(nd, grande){
+    return `<span class="rch-pill" style="background:${G};color:#5A3D00;${grande?'height:26px;font-size:12px':''}">★ ${nd} ${nd===1?'día dorado':'días dorados'}</span>`;
   }
   function pintarModulo(){
     const grid = document.getElementById('dash-stats-grid'); if(!grid || !D) return;
@@ -46248,53 +46295,74 @@ ${cara}${delante}</g></g></svg>`;
     let mod = document.getElementById('racha-mod');
     if(!D.juego){ if(mod) mod.remove(); if(cR) cR.style.display=''; if(cP) cP.style.display=''; return; }
     if(cR) cR.style.display='none'; if(cP) cP.style.display='none';
-    if(!mod){ mod=document.createElement('div'); mod.id='racha-mod'; mod.className='rch-card'; mod.onclick=()=>abrirSemana(); grid.appendChild(mod); }
-    const st = ST; const sig = st.sig;
-    const linea = !st.hoyOk && st.semana.some(d=>d.e==='hoy') ? 'Quédate 5 minutos y hoy cuenta' : sig ? `${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'} para ${sig[1].toLowerCase()}` : 'Sigue así: lo grande viene con la racha dorada';
-    mod.innerHTML = `
-<div style="flex:none;width:104px;height:104px;margin:-6px -4px -6px 0">${politoSVG(st.moodHoy, 104, false)}</div>
-<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem">
+    if(!mod){ mod=document.createElement('div'); mod.id='racha-mod'; mod.className='rch-card'; mod.onclick=()=>abrirSemana(); grid.appendChild(mod);
+      mod.innerHTML = '<div id="rch-pol" style="flex:none;width:112px;height:112px;margin:-8px -6px -8px -4px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
+    const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
+    const slot = mod.querySelector('#rch-pol'), clave = st.cara+'|'+(dor?1:0);
+    if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 112, dor); montar(slot); }
+    const linea = !st.hoyOk && st.semana.some(d=>d.e==='hoy') ? 'Quédate 5 minutos y hoy cuenta'
+      : st.doradaRiesgo ? `Entra a ${faltaSistema()} y salva tu racha dorada`
+      : sig ? `${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'} para ${sig[1].toLowerCase()}` : 'Sigue así: lo grande viene con la racha dorada';
+    const eq = st.equipo ? ` · Equipo: ${st.equipo.n} ${st.equipo.n===1?'día':'días'}` : '';
+    mod.querySelector('#rch-info').innerHTML = `
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.6rem">
     <div style="display:flex;align-items:flex-end;gap:0.5rem"><span class="rch-num">${st.n}</span><span style="font-size:0.78rem;color:var(--text2);line-height:1.1;padding-bottom:2px">${st.n===1?'día de':'días de'}<br>racha</span></div>
-    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Tu racha</div>
+    ${RACHA_LABS ? pillDorada(st.nd) : '<div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Tu racha</div>'}
   </div>
   <div class="rch-dots">${st.semana.map(d=>dotHTML(d,24)).join('')}</div>
-  <div style="font-size:0.72rem;color:var(--text3)">${esc(linea)}${RACHA_LABS?'':' · Racha dorada: pronto'}</div>
-</div>`;
+  <div style="font-size:0.72rem;color:var(--text3)">${esc(linea)}${esc(eq)}</div>`;
   }
 
   /* ───────────── Pop-ups ───────────── */
   function cerrar(){ const o=document.getElementById('rch-ov'); if(o) o.remove(); }
-  function pop(mood, dorado, pill, titulo, sub, medio, pie){
+  function pop(cara, dorado, pill, titulo, sub, medio, pie, special){
     css(); cerrar();
     const ov=document.createElement('div'); ov.id='rch-ov'; ov.className='rch-ov';
     ov.onclick = e=>{ if(e.target===ov) cerrar(); };
     ov.innerHTML = `<div class="rch-pop" role="dialog" aria-modal="true">
 <button class="rch-x" aria-label="Cerrar" onclick="RACHA.cerrar()">✕</button>
-<div class="rch-top"><div style="flex:none;width:150px;height:150px;margin:-6px 0 -6px -10px">${politoSVG(mood,150,dorado)}</div>
+<div class="rch-top"><div style="flex:none;width:150px;height:150px;margin:-10px 0 -10px -10px">${politoHTML(cara,150,dorado,special)}</div>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-right:28px">${pill||''}<h2 class="rch-h">${titulo}</h2>${sub?`<p class="rch-p">${sub}</p>`:''}</div></div>
 ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
 <div class="rch-foot">${pie}</div></div>`;
     document.body.appendChild(ov);
+    montar(ov);
   }
   function abrirSemana(){
-    if(!ST) return; const st=ST, sig=st.sig;
-    const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`;
-    const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:170px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>` : `<span style="font-size:12.5px;color:#4A505C">Ya ganaste los premios de la racha. Lo grande viene con la dorada.</span>`;
-    pop(st.moodHoy, false, '',
+    if(!ST) return; const st=ST, sig=st.sig, dor = RACHA_LABS && st.nd>0;
+    const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`
+      + (st.equipo ? `<div style="margin-top:14px;font-size:12.5px;color:#4A505C;text-align:center">Racha del equipo: <b style="color:#1C1F23">${st.equipo.n} ${st.equipo.n===1?'día':'días'}</b>${st.equipo.sig?` · faltan ${st.equipo.sig[0]-st.equipo.n} para ${esc(st.equipo.sig[1].toLowerCase())}`:''}</div>` : '');
+    const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:170px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>`
+      : st.sigD ? `<span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${st.sigD[0]-st.nd} días dorados</b> para ${esc(st.sigD[1].toLowerCase())}</span>` : `<span style="font-size:12.5px;color:#4A505C">¡Eres leyenda!</span>`;
+    const sub = !st.hoyOk ? 'Quédate 5 minutos y hoy cuenta.' : st.doradaRiesgo ? `Entra hoy a ${faltaSistema()} para sumar tu día dorado.` : '';
+    pop(st.cara, dor, RACHA_LABS ? pillDorada(st.nd, true) : '',
       `<span style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:96px;font-weight:200;letter-spacing:-0.06em;line-height:.8">${st.n}</span><span style="font-size:17px;font-weight:600;color:#4A505C;line-height:1.05;margin-bottom:-3px">${st.n===1?'día de':'días de'}<br>racha</span></span>`,
-      st.hoyOk ? '' : 'Quédate 5 minutos y hoy cuenta.', medio,
+      sub, medio,
       izq + `<button class="rch-btn" style="padding:0 40px" onclick="RACHA.cerrar()">¡Vamos!</button>`);
   }
   function abrirSusto(){
-    pop('susto', false, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
-      `Salvaste tus <b>${ST.n||'días de'}</b> racha, pero Polito casi se desmaya.`, '',
+    pop('susto', RACHA_LABS && ST.nd>0, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
+      ST.hoyOk ? `Salvaste tu racha de <b>${ST.n} ${ST.n===1?'día':'días'}</b>, pero Polito casi se desmaya.` : 'Se acaba el día. Quédate 5 minutos y tu racha sigue viva.', '',
       `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Mañana entra más temprano y Polito se queda tranquilo.</span><button class="rch-btn" onclick="RACHA.cerrar()">Prometido</button>`);
   }
-  function abrirHito(h, premio){
-    pop(moodPorDias(h), false, `<span class="rch-pill" style="background:#1C1F23;color:#FFD34D">✦ Nuevo hito</span>`, `¡${h} días de racha!`,
-      `Te ganaste <b>${esc(premio.toLowerCase())}</b>. Ya le avisamos al equipo de Polen para entregártelo.`, '',
-      `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Cada premio de la racha se gana máximo una vez al mes.</span><button class="rch-btn" onclick="RACHA.cerrar()">¡Genial!</button>`);
+  function abrirHito(t, h, premio){
+    const T = { racha:['racha',''], dorada:['racha dorada','galactico'], equipo:['racha del equipo','galactico'] }[t] || ['racha',''];
+    const cara = T[1] || 'felicidad';
+    const txt = t==='equipo' ? `El equipo completo se ganó <b>${esc(premio.toLowerCase())}</b>. Ya le avisamos a Polen para organizarlo.` : `Te ganaste <b>${esc(premio.toLowerCase())}</b>. Ya le avisamos al equipo de Polen para entregártelo.`;
+    const pie = t==='racha' ? 'Cada premio de la racha se gana máximo una vez al mes.' : t==='dorada' ? 'Entraste a Polen System y a Polen Labs todos esos días.' : 'Todos entraron a los dos sistemas, día tras día.';
+    pop(cara, t==='dorada', `<span class="rch-pill" style="background:${t==='racha'?'#1C1F23':G};color:${t==='racha'?'#FFD34D':'#5A3D00'}">✦ Nuevo hito</span>`, `¡${h} días de ${T[0]}!`,
+      txt, '', `<span style="font-size:12.5px;color:#4A505C;max-width:220px">${pie}</span><button class="rch-btn" onclick="RACHA.cerrar()">¡Genial!</button>`, cara);
+  }
+  function abrirRiesgo(){
+    pop('enojado', true, pillDorada(ST.nd, true), 'Tu racha dorada está en riesgo',
+      `Hoy ya entraste a ${ST.hoySys?'Polen System':'Polen Labs'}. Entra también a <b>${faltaSistema()}</b> antes de que termine el día.`, '',
+      `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Si no, la dorada vuelve a 0. Tu racha normal sigue.</span><button class="rch-btn" onclick="RACHA.cerrar()">Voy</button>`);
+  }
+  function abrirEquipo(){
+    const e = ST.equipo, nombres = e.faltan.map(x=>esc(x.nombre)).join(', ');
+    pop('cansado', false, `<span class="rch-pill" style="background:#1C1F23;color:#fff">Racha del equipo · ${e.n} ${e.n===1?'día':'días'}</span>`, `Faltan ${e.faltan.length} para la racha del equipo`,
+      'Para que cuente hoy, todos tienen que entrar a Polen System y a Polen Labs.', `<div class="rch-panel" style="font-size:13px;line-height:1.5"><b>Todavía no entran a los dos:</b> ${nombres}</div>`,
+      `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Un empujoncito por el chat del equipo nunca sobra.</span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`);
   }
 
   /* ── Comodín con quiz ── */
@@ -46303,11 +46371,11 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
     const disp = await S().rpc('polen_racha_comodines_disp'); const d = disp.data||{mes:0,ganados:0};
     const total = (d.mes||0)+(d.ganados||0);
     if(!total){
-      pop('triste', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Se cortó tu racha',
+      pop('furia', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Se cortó tu racha',
         'Ya usaste tus comodines de este mes. Hoy empiezas de nuevo: ¡Polito te acompaña!', '',
         `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Empezar de nuevo</button>`); return;
     }
-    pop('comodin', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Salva tu racha con un comodín',
+    pop('agotado', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Salva tu racha con un comodín',
       `Tenías <b>${ST.antes} ${ST.antes===1?'día':'días'}</b>. Responde bien 2 preguntas del Cerebro Polen y sigue como si nada. Te quedan <b>${total}</b> ${total===1?'comodín':'comodines'}.`, '',
       `<button class="rch-btn2" onclick="RACHA.cerrar()">Ahora no</button><button class="rch-btn" onclick="RACHA.quiz()">Salvar mi racha</button>`);
   }
@@ -46320,7 +46388,7 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
     const medio = `<div class="rch-panel"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#3A86C8">PREGUNTA ${Q.i+1} DE 2 · ${esc((p.tema||'').toUpperCase())}</span><button class="rch-bang" title="¿Crees que esta pregunta está mal? Repórtala" aria-label="Reportar pregunta" onclick="RACHA.reportar(${Q.i})">!</button></div>
 <div style="font-size:15px;font-weight:650;line-height:1.3;margin-top:8px">${esc(p.pregunta)}</div>
 ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RACHA.elegir(${k})">${esc(o)}</button>`).join('')}</div>`;
-    pop('comodin', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Comodín</span>`, 'Salva tu racha', 'Necesitas las 2 correctas.', medio,
+    pop('motivado', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Comodín</span>`, 'Salva tu racha', 'Necesitas las 2 correctas.', medio,
       `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" ${sel==null?'disabled style="opacity:.4"':''} onclick="RACHA.siguiente(${sel==null?-1:sel})">${Q.i===0?'Siguiente':'Responder'}</button>`);
   }
   async function siguiente(k){
@@ -46331,11 +46399,11 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     Q.res = r.data;
     if(r.data.ok){
       await cargar(true); pintarModulo();
-      pop('comodin', false, `<span class="rch-pill" style="background:#EAF8EF;color:#1F7A45">Comodín usado</span>`, '¡Racha salvada!', `Sigues con <b>${ST.n} ${ST.n===1?'día':'días'}</b>. Polito te guiñe el ojo.`, '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`);
+      pop('felicidad', false, `<span class="rch-pill" style="background:#EAF8EF;color:#1F7A45">Comodín usado</span>`, '¡Racha salvada!', `Sigues con <b>${ST.n} ${ST.n===1?'día':'días'}</b>. Polito está feliz.`, '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`, 'felicidad');
     } else {
       const det = (r.data.detalle||[]);
       const medio = det.map((x,i)=>`<div class="rch-panel" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13px;font-weight:650">${esc(Q.preguntas[i]?Q.preguntas[i].pregunta:'')}</span>${x.ok?'':`<button class="rch-bang" title="Creo que tengo la razón" aria-label="Reportar" onclick="RACHA.reportar(${i})">!</button>`}</div><button class="rch-opt ${x.ok?'ok':'mal'}" style="cursor:default">${esc(x.tu||'—')}</button>${x.ok?'':`<div style="font-size:12px;color:#4A505C;margin-top:6px">Oficial: <b>${esc(x.correcta)}</b></div>`}</div>`).join('');
-      pop('triste', false, `<span class="rch-pill" style="background:#F6D8D3;color:#A33A2A">No fue esta vez</span>`, r.data.sinComodines ? 'Te quedaste sin comodines' : 'Se cortó tu racha',
+      pop(r.data.sinComodines ? 'furia' : 'agotado', false, `<span class="rch-pill" style="background:#F6D8D3;color:#A33A2A">No fue esta vez</span>`, r.data.sinComodines ? 'Te quedaste sin comodines' : 'Se cortó tu racha',
         '¿Crees que tenías la razón? Toca «!» y el equipo lo revisa. Mientras tanto, tu racha queda en pausa.', medio,
         `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`);
     }
@@ -46347,7 +46415,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     const motivos = ['Mi respuesta también es correcta','La oficial está mal','La pregunta es confusa'];
     const medio = `<div style="font-size:13px;font-weight:650;margin-bottom:8px">${esc(p.pregunta)}</div><div>${motivos.map((mo,k)=>`<button class="rch-chip${k===0?' sel':''}" onclick="RACHA.motivo(this,${k})">${mo}</button>`).join('')}</div>
 <label style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><span style="font-size:12.5px;font-weight:650">Tu argumento</span><input id="rch-arg" type="text" maxlength="400" placeholder="Cuéntanos por qué" style="box-sizing:border-box;width:100%;height:40px;border-radius:14px;border:1px solid rgba(28,31,35,.14);background:rgba(255,255,255,.8);padding:0 12px;font-family:var(--font);font-size:13px"></label>`;
-    pop('libre', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">Racha en pausa</span>`, '¿Crees que tienes la razón?', 'Si el equipo te da la razón, tu racha se salva.', medio,
+    pop('enfocado', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">Racha en pausa</span>`, '¿Crees que tienes la razón?', 'Si el equipo te da la razón, tu racha se salva.', medio,
       `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" style="background:#E8692F" onclick="RACHA.enviarReporte()">Enviar a revisión</button>`);
   }
   function motivo(el,k){ RP.motivo=['Mi respuesta también es correcta','La oficial está mal','La pregunta es confusa'][k]; el.parentElement.querySelectorAll('.rch-chip').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
@@ -46356,7 +46424,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     const r = await S().rpc('polen_quiz_reportar', { p_pregunta:RP.pregunta, p_respuesta:RP.respuesta, p_motivo:RP.motivo, p_argumento:arg, p_fecha: ST.perdioAyer ? ST.prev : null });
     if(r.error){ showStatus('No se pudo enviar: '+r.error.message, true); return; }
     await cargar(true); pintarModulo();
-    pop('libre', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">En revisión</span>`, '¡Gracias! Lo revisamos', 'Tu racha queda en pausa mientras el equipo decide. Te avisamos.', '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Listo</button>`);
+    pop('enfocado', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">En revisión</span>`, '¡Gracias! Lo revisamos', 'Tu racha queda en pausa mientras el equipo decide. Te avisamos.', '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Listo</button>`);
   }
 
   /* ── Cuál pop-up mostrar al abrir ── */
@@ -46368,8 +46436,11 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     if(esDiaNoHabil(new Date())) return;
     const pendienteCom = ST.perdioAyer && ST.antes>0;
     if(pendienteCom && !visto['com-'+ST.prev]){ marcar('com-'+ST.prev); setTimeout(abrirComodin, 900); return; }
-    const asc = ST.seq.slice().reverse();
-    for(const [h,premio] of HITOS.racha.slice().reverse()){ const f=asc[h-1]; if(f && f>=ST.prev && !visto['hito-'+h+'-'+f]){ marcar('hito-'+h+'-'+f); setTimeout(()=>abrirHito(h,premio), 900); return; } }
+    const orden = { equipo:0, dorada:1, racha:2 };
+    const hitos = hitosAlcanzados().filter(x=>x.f>=ST.prev).sort((a,b)=> b.f.localeCompare(a.f) || orden[a.t]-orden[b.t]);
+    for(const x of hitos){ const key='hito-'+x.t+'-'+x.h+'-'+x.f; if(!visto[key]){ marcar(key); setTimeout(()=>abrirHito(x.t,x.h,x.p), 900); return; } }
+    if(ST.doradaRiesgo && ST.hora>=15.5 && !visto['riesgo-'+hoy]){ marcar('riesgo-'+hoy); setTimeout(abrirRiesgo, 900); return; }
+    if(ST.equipo && ST.equipo.n>0 && ST.equipo.faltan.length && ST.hora>=15.5 && !visto['eq-'+hoy]){ marcar('eq-'+hoy); setTimeout(abrirEquipo, 900); return; }
     if(!visto['dia-'+hoy]){ marcar('dia-'+hoy); setTimeout(()=> ST.hora>=17 ? abrirSusto() : abrirSemana(), 900); }
   }
 
@@ -46389,7 +46460,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     if(a.error){ host.innerHTML=''; return; }
     const A = a.data||{premios:[],reportes:[]};
     // racha de cada persona
-    const filas = (D && D.miembros||[]).map(x=>{ const yo=D.yo; D.yo=x.id; const s=calcular(); D.yo=yo; return { nombre:x.nombre, n:s.n, hoy:s.hoyOk }; }).sort((p,q)=>q.n-p.n);
+    const filas = (D && D.miembros||[]).map(x=>{ const yo=D.yo; D.yo=x.id; const s=calcular(); D.yo=yo; return { nombre:x.nombre, n:s.n, nd:s.nd, hoy:s.hoyOk }; }).sort((p,q)=>q.n-p.n||q.nd-p.nd);
     if(D) calcular();
     const pend = A.premios.filter(p=>p.e==='pendiente' && p.f>=INICIO);
     const card = 'background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.2rem;box-shadow:var(--shadow)';
@@ -46401,7 +46472,7 @@ ${pend.length? pend.map(p=>`<div style="display:flex;align-items:center;gap:0.6r
 ${A.reportes.length? A.reportes.map(r=>`<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.78rem"><b>${esc(r.nombre)}</b> · ${esc(r.motivo||'')}<div style="margin:0.3rem 0">${esc(r.pregunta)}</div><div style="font-size:0.72rem;color:var(--text3)">Respondió: <b style="color:var(--text)">${esc(r.respuesta||'—')}</b> · Oficial: <b style="color:var(--text)">${esc(r.oficial)}</b></div>${r.argumento?`<div style="font-size:0.72rem;margin-top:0.3rem;padding-left:0.5rem;border-left:2px solid #E8692F">«${esc(r.argumento)}»</div>`:''}<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem"><button onclick="RACHA.resolver('${r.id}','razon',false)" style="font-size:0.7rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:#1F9A52;color:#fff;cursor:pointer;font-family:var(--font)">Darle la razón</button><button onclick="RACHA.resolver('${r.id}','razon',true)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font)">Darle la razón y corregir</button><button onclick="RACHA.resolver('${r.id}','mantener',false)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font)">Mantener la oficial</button></div></div>`).join('') : '<div style="font-size:0.78rem;color:var(--text3)">No hay reportes pendientes.</div>'}
 </div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🔥 Rachas del equipo</div>
-${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.25rem 0"><span>${esc(f.nombre)}${f.hoy?' ✓':''}</span><b>${f.n}</b></div>`).join('')}
+${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.25rem 0"><span>${esc(f.nombre)}${f.hoy?' ✓':''}</span><span><b>${f.n}</b>${RACHA_LABS?` <span style="color:#B8860B;font-size:0.72rem">★${f.nd}</span>`:''}</span></div>`).join('')}
 </div></div>`;
     window._rchRep = A.reportes;
   }
@@ -46414,8 +46485,333 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
   }
 
   window.RACHA = { dashboard, admin, cerrar, quiz, elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
-    semana:abrirSemana, _test:{ abrirSusto, abrirHito, abrirComodin, calcular:()=>ST } };
+    semana:abrirSemana, _test:{ abrirSusto, abrirHito, abrirComodin, abrirRiesgo, abrirEquipo, calcular:()=>ST } };
 })();
+
+</script>
+<script type="module">
+/* 🌟 POLITO 3D (v600) — personaje de la racha, Three.js 0.160. Ver window.Polito3D.mount(el,{face,dorado,special}) */
+
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (u) => (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// materiales
+const SHARED = {
+  white: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, clearcoat: 1, clearcoatRoughness: .1 }),
+  pupil: new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: .15, clearcoat: 1 }),
+  pink: new THREE.MeshPhysicalMaterial({ color: 0xFF5CA8, roughness: .3, clearcoat: .8 }),
+  lime: new THREE.MeshPhysicalMaterial({ color: 0xD4F542, roughness: .3, clearcoat: .8, emissive: 0x5A6A10, emissiveIntensity: .25 }),
+  yellow: new THREE.MeshPhysicalMaterial({ color: 0xF6E33B, roughness: .3, clearcoat: .8, emissive: 0x6A5A00, emissiveIntensity: .25 }),
+  lila: new THREE.MeshPhysicalMaterial({ color: 0xB79BFF, roughness: .3, clearcoat: .8, emissive: 0x3A2A80, emissiveIntensity: .2 }),
+  ink: new THREE.MeshPhysicalMaterial({ color: 0x111214, roughness: .3, clearcoat: 1 }),
+  flamePink: new THREE.MeshPhysicalMaterial({ color: 0xFF5CA8, roughness: .35, clearcoat: .6, emissive: 0xFF2E8A, emissiveIntensity: .45 }),
+  flameLime: new THREE.MeshPhysicalMaterial({ color: 0xD4F542, roughness: .35, clearcoat: .6, emissive: 0xA8C81E, emissiveIntensity: .45 })
+};
+
+
+const BODY_NEGRO = { color: 0x0B0C0E, roughness: .42, metalness: 0, clearcoat: .8, clearcoatRoughness: .3, envMapIntensity: .55 };
+const BODY_DORADO = { color: 0xD9A21B, roughness: .3, metalness: .35, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: 1.1, emissive: 0x3A2600, emissiveIntensity: .25 };
+let vivos = 0;
+function create(el, opts) {
+  opts = opts || {};
+  const stage = el;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  vivos++;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environment = envTex;
+  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  camera.position.set(0, 1.45, 8.6); camera.lookAt(0, 1.32, 0);
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xB79BFF, 1.6); rim.position.set(4, 3, -4); scene.add(rim);
+  const rim2 = new THREE.DirectionalLight(0xD4F542, 1.0); rim2.position.set(-4, 1, -3); scene.add(rim2);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xdddddd, .6));
+  function resize() { const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const ro = new ResizeObserver(resize); ro.observe(stage);
+  const M = Object.assign({}, SHARED, { body: new THREE.MeshPhysicalMaterial(opts.dorado ? BODY_DORADO : BODY_NEGRO) });
+// sombra suave en el piso
+const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(20,22,28,.45)'); gr.addColorStop(1, 'rgba(20,22,28,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; scene.add(shadow);
+
+// ================= Personaje =================
+// Cuerpo: un torno con perfil de fantasmita (cabeza redonda, un poco más ancho abajo), algo aplanado de frente.
+const prof = new THREE.SplineCurve([[0, .34], [.52, .36], [.8, .5], [.88, .78], [.85, 1.08], [.8, 1.38], [.79, 1.66], [.72, 1.95], [.55, 2.2], [.3, 2.33], [0, 2.37]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(46);
+const bodyGeo = new THREE.LatheGeometry(prof, 72);
+bodyGeo.scale(1, 1, .86);
+const basePos = bodyGeo.attributes.position.array.slice();
+const radiusAt = (y) => { for (let i = 1; i < prof.length; i++) if (prof[i].y >= y) { const a = prof[i - 1], b = prof[i], u = (y - a.y) / (b.y - a.y || 1); return a.x + (b.x - a.x) * u; } return 0; };
+const surfZ = (x, y) => Math.sqrt(Math.max(0, radiusAt(y) ** 2 - x * x)) * .86;
+
+const root = new THREE.Group(); scene.add(root);          // posición en el piso
+const turn = new THREE.Group(); root.add(turn);            // gira hacia donde camina
+const squash = new THREE.Group(); turn.add(squash);        // estira / aplasta desde los pies
+const tilt = new THREE.Group(); squash.add(tilt);
+const spinG = new THREE.Group(); spinG.position.y = 1.25; tilt.add(spinG);  // voltereta alrededor del centro
+const bodyG = new THREE.Group(); bodyG.position.y = -1.25; spinG.add(bodyG);
+const bodyMesh = new THREE.Mesh(bodyGeo, M.body); bodyG.add(bodyMesh);
+
+const cap = (r, l, m = M.body) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 10, 24), m);
+const sph = (r, m = M.body, w = 32) => new THREE.Mesh(new THREE.SphereGeometry(r, w, w * .6 | 0), m);
+// patita con deditos blancos
+// manos: dos bolas que flotan sueltas junto al cuerpo (sin brazos)
+function paw() { const g = new THREE.Group(); const p = sph(.2, M.body, 40); g.add(p); return g; }
+// brazos: pivote en el hombro
+function arm(side) { const piv = new THREE.Group(); piv.position.set(side * .66, 1.42, 0); const p = paw(); p.position.y = .78; p.scale.setScalar(1.12); piv.add(p); piv.userData.paw = p; bodyG.add(piv); return piv; }
+const armL = arm(-1), armR = arm(1);
+// piernas: pivote en la cadera, pie redondito
+function leg(side) { const piv = new THREE.Group(); piv.position.set(side * .34, .5, 0); const l = cap(.2, .22); l.position.y = -.2; piv.add(l); const f = sph(.24); f.scale.set(1.05, .55, 1.25); f.position.set(0, -.44, .06); piv.add(f); bodyG.add(piv); return piv; }
+const legL = leg(-1), legR = leg(1);
+
+// ---------- Caras ----------
+const face = new THREE.Group(); bodyG.add(face);
+const FACE_Y = 1.72, EX = .2, FS = 1.4;
+function onSurf(o, x, y, lift = .012) { x *= 1.18; y = FACE_Y + (y - FACE_Y) * 1.25; const h = new THREE.Group(); h.add(o); h.scale.setScalar(FS); h.position.set(x, y, surfZ(x, y) + lift * 1.6); const n = new THREE.Vector3(x * .7, 0, surfZ(x, y)).normalize(); h.lookAt(h.position.clone().add(n)); return h; }
+const extr = (shape, depth = .04, m = M.white) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 3, curveSegments: 24 }); g.center(); return new THREE.Mesh(g, m); };
+const arcTube = (r, start, len, thick = .035, m = M.white) => new THREE.Mesh(new THREE.TorusGeometry(r, thick, 12, 32, len), m).rotateZ(start);
+function starShape(r, inner = .42, n = 4) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / n * i + Math.PI / 2, rr = i % 2 ? r * inner : r; const x = Math.cos(a) * rr, y = Math.sin(a) * rr; i ? s.lineTo(x, y) : s.moveTo(x, y); } s.closePath(); return s; }
+function heartShape(s = .1) { const h = new THREE.Shape(); h.moveTo(0, -s * .9); h.bezierCurveTo(-s * 1.5, -s * .1, -s * 1.1, s * 1.2, 0, s * .45); h.bezierCurveTo(s * 1.1, s * 1.2, s * 1.5, -s * .1, 0, -s * .9); return h; }
+const pupils = [], eyesBlink = [];
+function eyeOpen(x, y, rx, ry, pu = .055) { const g = new THREE.Group(); const w = sph(1, M.white); w.scale.set(rx, ry, .07); g.add(w); if (pu) { const p = sph(pu, M.pupil, 20); p.position.z = .06; p.userData.base = p.position.clone(); g.add(p); pupils.push(p); const hl = sph(pu * .32, M.white, 10); hl.position.set(-pu * .35, pu * .4, .1); p.add(hl); } eyesBlink.push(g); return onSurf(g, x, y, .02); }
+function eyeLid(x, y, rx, ry, pu = .05) { const g = eyeOpen(x, y, rx, ry, pu); const lid = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), M.body); lid.scale.set(rx * 1.12, ry * 1.1, .1); lid.rotation.x = 0; lid.position.y = ry * .02; g.add(lid); return g; }
+const brow = (x, y, ang, len = .2) => { const b = cap(.03, len, M.ink); b.rotation.z = Math.PI / 2 + ang; return onSurf(b, x, y, .07); };
+const mouthArc = (y, r = .12, up = true, thick = .03) => onSurf(arcTube(r, up ? Math.PI : 0, Math.PI, thick), 0, y, .02);
+const M_CAV = new THREE.MeshPhysicalMaterial({ color: 0x8A1A3C, roughness: .5, clearcoat: .4, emissive: 0x3A0616, emissiveIntensity: .5, side: THREE.DoubleSide });
+// Las piezas de la cara se curvan con la cabeza (no quedan planas flotando ni se clavan en el cuerpo).
+function bend(h) { h.updateMatrixWorld(true); const c = h.position, z0 = surfZ(c.x, c.y); const v = new THREE.Vector3(), inv = new THREE.Matrix4();
+  h.traverse((m) => { if (!m.isMesh || m.userData.bent) return; m.userData.bent = 1; const g = m.geometry = m.geometry.clone(), p = g.attributes.position; inv.copy(m.matrixWorld).invert();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); v.z += surfZ(v.x, v.y) - z0; v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; g.computeVertexNormals(); }); return h; }
+const flat = (shape, m, z = 0) => { const g = new THREE.ShapeGeometry(shape, 24); const me = new THREE.Mesh(g, m); me.position.z = z; me.updateMatrix(); return me; };
+function mouthOpen(y, w = .13, h = .14, tongue = true) {
+  // Boca simple: una «D» blanca, plana y curvada sobre la cabeza; la lengüita rosada queda adentro.
+  const H = h * 1.45, s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.quadraticCurveTo(w, -H, 0, -H); s.quadraticCurveTo(-w, -H, -w, 0);
+  const g = new THREE.Group(); g.add(flat(s, M.white, 0));
+  if (tongue) { const t = new THREE.Shape(); t.absellipse(0, -H * .7, w * .5, H * .22, 0, Math.PI * 2); g.add(flat(t, M.pink, .01)); }
+  return bend(onSurf(g, 0, y, .01));
+}
+const xEye = (x, y, flip) => { const g = new THREE.Group(); [1, -1].forEach((sg) => { const end = new THREE.Vector2(-.06 * flip, .055 * sg), tip = new THREE.Vector2(.06 * flip, 0); const d = tip.clone().sub(end); const c = cap(.026, d.length(), M.white); c.position.set((end.x + tip.x) / 2, (end.y + tip.y) / 2, 0); c.rotation.z = Math.atan2(d.y, d.x) - Math.PI / 2; g.add(c); }); eyesBlink.push(g); return onSurf(g, x, y, .02); };
+const arcEye = (x, y, r = .085) => { const g = new THREE.Group(); g.add(arcTube(r, 0, Math.PI, .028)); eyesBlink.push(g); return onSurf(g, x, y, .02); };
+function starEye(x, y, col = M.ink, big = 1) { const g = new THREE.Group(); const w = sph(1, M.white); w.scale.set(.12 * big, .13 * big, .07); g.add(w); const st = extr(starShape(.09 * big, .42, col === M.ink ? 4 : 5), .02, col); st.position.z = .07; g.add(st); eyesBlink.push(g); return onSurf(g, x, y, .02); }
+function spiralEye(x, y) { const g = new THREE.Group(); const w = sph(1, M.white); w.scale.set(.12, .12, .07); g.add(w); const pts = []; for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 4, r = .01 + k * .0015; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, .075)); } const sp = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .009, 6), M.ink); g.add(sp); g.userData.spin = sp; eyesBlink.push(g); return onSurf(g, x, y, .02); }
+function shades(y) { const g = new THREE.Group(); [-.15, .15].forEach((x) => { const s = new THREE.Shape(); s.moveTo(-.13, .05); s.lineTo(.13, .05); s.lineTo(.1, -.07); s.lineTo(-.1, -.07); s.closePath(); const m = extr(s, .03, M.white); m.position.x = x; g.add(m); [-.05, .03].forEach((dx) => { const l = cap(.008, .1, M.ink); l.rotation.z = .5; l.position.set(x + dx, -.01, .03); g.add(l); }); }); const br = cap(.015, .06, M.white); br.rotation.z = Math.PI / 2; br.position.y = .03; g.add(br); return bend(onSurf(g, 0, y, .03)); }
+
+const FACES = {
+  agotado: () => [onSurf(arcTube(.08, 0, Math.PI, .025), -EX, FACE_Y), onSurf(arcTube(.08, 0, Math.PI, .025), EX, FACE_Y), mouthArc(FACE_Y - .26, .06, false, .025)],
+  cansado: () => [eyeLid(-EX, FACE_Y, .1, .1, .045), eyeLid(EX, FACE_Y, .1, .1, .045), mouthArc(FACE_Y - .26, .06, false, .025)],
+  neutral: () => [eyeLid(-EX, FACE_Y, .11, .12), eyeLid(EX + .02, FACE_Y - .02, .11, .12), onSurf(arcTube(.16, Math.PI * 1.15, Math.PI * .55, .026), .03, FACE_Y - .14)],
+  motivado: () => [eyeOpen(-EX, FACE_Y, .1, .11), eyeOpen(EX, FACE_Y, .1, .11), brow(-EX, FACE_Y + .12, -.35), brow(EX, FACE_Y + .12, .35), mouthArc(FACE_Y - .22, .1)],
+  contento: () => [arcEye(-EX, FACE_Y), arcEye(EX, FACE_Y), mouthOpen(FACE_Y - .2, .1, .08, false)],
+  muyfeliz: () => [xEye(-EX, FACE_Y, 1), xEye(EX, FACE_Y, -1), mouthOpen(FACE_Y - .19, .12, .11)],
+  euforico: () => [starEye(-EX, FACE_Y), starEye(EX, FACE_Y), mouthOpen(FACE_Y - .22, .09, .1, false)],
+  enfocado: () => [eyeLid(-EX, FACE_Y, .11, .1, .05), eyeLid(EX, FACE_Y, .11, .1, .05), onSurf(arcTube(.12, Math.PI * 1.12, Math.PI * .62, .024), .02, FACE_Y - .12)],
+  enojado: () => [eyeOpen(-EX, FACE_Y - .02, .1, .085), eyeOpen(EX, FACE_Y - .02, .1, .085), brow(-EX, FACE_Y + .09, -.55, .24), brow(EX, FACE_Y + .09, .55, .24), mouthArc(FACE_Y - .28, .09, false)],
+  explosivo: () => [shades(FACE_Y), mouthOpen(FACE_Y - .21, .12, .11, false)],
+  grito: () => [xEye(-EX, FACE_Y + .02, 1), xEye(EX, FACE_Y + .02, -1), mouthOpen(FACE_Y - .14, .14, .19)],
+  susto: () => [eyeOpen(-EX - .02, FACE_Y + .02, .15, .17, .055), eyeOpen(EX + .02, FACE_Y + .02, .14, .16, .055), onSurf(new THREE.Mesh(new THREE.TorusGeometry(.06, .028, 12, 28), M.white), 0, FACE_Y - .3)],
+  felicidad: () => [arcEye(-EX, FACE_Y, .1), arcEye(EX, FACE_Y, .1), mouthOpen(FACE_Y - .18, .16, .14)],
+  galactico: () => [starEye(-EX - .02, FACE_Y, M.lime, 1.3), starEye(EX + .02, FACE_Y, M.lime, 1.3), mouthOpen(FACE_Y - .26, .1, .12, false)],
+  furia: () => [brow(-EX, FACE_Y + .02, -.5, .28), brow(EX, FACE_Y + .02, .5, .28), (() => { const s = new THREE.Shape(); s.moveTo(-.18, 0); s.lineTo(.18, 0); for (let k = 0; k < 6; k++) s.lineTo(.18 - (k + .5) * .06, k % 2 ? -.05 : -.1); s.lineTo(-.18, -.05); s.closePath(); return bend(onSurf(extr(s, .01), 0, FACE_Y - .2, .01)); })()],
+  locura: () => [spiralEye(-EX, FACE_Y), spiralEye(EX, FACE_Y), mouthArc(FACE_Y - .23, .12), (() => { const t = sph(.07, M.pink, 16); t.scale.set(.9, 1.4, .5); return onSurf(t, .06, FACE_Y - .38, .03); })()]
+};
+let faceKey = '';
+function setFace(k) { if (k === faceKey) return; faceKey = k; face.clear(); pupils.length = 0; eyesBlink.length = 0; FACES[k]().forEach((o) => face.add(o)); S.sy[1] -= 2; S.sx[1] += 1.4; }
+
+// ---------- Efectos alrededor (3D de verdad: el anillo pasa por detrás y por delante) ----------
+const fxG = new THREE.Group(); tilt.add(fxG);
+const SHP = { star4: starShape(.12, .38, 4), star5: starShape(.12, .45, 5), heart: heartShape(.11), bolt: (() => { const s = new THREE.Shape(); [[-.05, .2], [.09, .2], [.02, .04], [.11, .04], [-.07, -.22], [-.01, -.03], [-.1, -.03]].forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); return s; })(), flame: (() => { const s = new THREE.Shape(); s.moveTo(-.9, 0); s.bezierCurveTo(-1.2, .9, -.5, 1.1, -.55, 1.7); s.bezierCurveTo(-.2, 1.3, .05, 1.6, 0, 2.4); s.bezierCurveTo(.45, 1.9, .3, 1.4, .6, 1.2); s.bezierCurveTo(.75, 1.6, .9, 1.5, 1.05, 1.1); s.bezierCurveTo(1.25, .6, 1, .2, .9, 0); s.closePath(); return s; })() };
+const FX = {
+  agotado: [['z', -.0, 2.6, .9], ['z', .2, 2.6, .9, .5]],
+  cansado: [['tick', .95, 2.25, -40, M.ink], ['tick', 1.05, 2.05, -15, M.ink]],
+  neutral: [],
+  motivado: [['tick', .85, 2.45, -60, M.ink], ['tick', 1.0, 2.25, -35, M.ink], ['tick', 1.1, 2.0, -10, M.ink]],
+  contento: [['tick', .9, 2.5, -60], ['tick', 1.05, 2.3, -35], ['tick', -1.0, .9, 150], ['tick', -.95, .7, 125]],
+  muyfeliz: [['tick', .85, 2.55, -65], ['tick', 1.05, 2.35, -38], ['tick', 1.15, 2.1, -12], ['tick', -1.1, 1.0, 170], ['tick', -1.0, .75, 145], ['star', 1.2, .9, .7, M.lime]],
+  euforico: [['star', 1.15, 2.5, 1, M.yellow], ['star', -1.2, 2.1, .7, M.yellow, .3], ['star', 1.25, 1.0, .8, M.yellow, .6], ['star', -1.15, .8, .6, M.yellow, .8], ['orbit', 1.3, 1.1, M.yellow, 3]],
+  enfocado: [['ring', 1.35, .95, M.lime], ['star', 1.0, 2.55, .8, M.lime]],
+  enojado: [['flame', M.flamePink, 1]],
+  explosivo: [['flame', M.flameLime, 1.15], ['bolt', 1.3, 2.3, M.pink], ['bolt', -1.3, 1.0, M.pink, .5]],
+  grito: [['tick', -1.15, 1.9, 200, M.ink], ['tick', -1.2, 1.65, 180, M.ink], ['tick', 1.15, 1.95, -20, M.ink], ['tick', 1.2, 1.7, 0, M.ink]],
+  susto: [['burst', M.lime], ['bang', 1.0, 2.6]],
+  felicidad: [['heart', -1.1, 2.0, 1], ['heart', 1.1, 2.3, 1.3, .3], ['heart', 1.2, .9, .9, .6], ['heart', -1.2, .8, .8, .85]],
+  galactico: [['spiral', 0, 2.75, M.lila], ['ring', 1.5, .8, M.lime], ['planet', 1.5, .8, M.lila], ['star', -1.3, 2.1, .9, M.lime], ['star', 1.3, 1.5, .7, M.ink, .4]],
+  furia: [['flame', M.flamePink, 1.08], ['bolt', -1.2, .3, M.ink], ['bolt', 1.2, .3, M.ink, .5]],
+  locura: [['ring', 1.3, .35, M.pink], ['star', 1.1, 2.6, 1, M.pink], ['bolt', 1.15, 1.9, M.lime], ['cube', -1.2, 1.6]]
+};
+let fxKey = '', fxItems = [];
+function buildFx(k) {
+  if (k === fxKey) return; fxKey = k; fxG.clear(); fxItems = [];
+  (FX[k] || []).forEach((d, i) => {
+    const [type] = d; let o, it = { type, ph: 0, i };
+    if (type === 'star') { o = extr(d[4] === M.ink || d[4] === M.lime && k === 'muyfeliz' ? SHP.star4 : SHP.star4, .05, d[4]); o.scale.setScalar(d[3] * 1.3); o.position.set(d[1], d[2], .3); it.ph = d[5] || 0; }
+    if (type === 'tick') { o = cap(.04, .14, d[4] || M.lime); const a = d[3] * Math.PI / 180; o.rotation.z = a + Math.PI / 2; o.position.set(d[1], d[2], .25); it.a = a; it.base = o.position.clone(); }
+    if (type === 'heart') { o = extr(SHP.heart, .06, M.pink); o.scale.setScalar(d[3]); o.position.set(d[1], d[2], .3); it.ph = d[4] || 0; it.base = o.position.clone(); }
+    if (type === 'z') { const s = new THREE.Shape(); s.moveTo(-.08, .09); s.lineTo(.09, .09); s.lineTo(-.04, -.05); s.lineTo(.09, -.05); s.lineTo(.09, -.09); s.lineTo(-.09, -.09); s.lineTo(.04, .05); s.lineTo(-.08, .05); s.closePath(); o = extr(s, .04, M.ink); o.position.set(d[1], d[2], .3); it.ph = d[4] || 0; it.base = o.position.clone(); }
+    if (type === 'bolt') { o = extr(SHP.bolt, .05, d[3]); o.scale.setScalar(1.6); o.position.set(d[1], d[2], .3); it.ph = d[4] || 0; }
+    if (type === 'ring') { o = new THREE.Mesh(new THREE.TorusGeometry(d[1], .045, 16, 120), d[3]); o.rotation.x = Math.PI / 2 - .25; o.rotation.y = .12; o.position.y = d[2]; o.scale.z = 1; }
+    if (type === 'planet') { o = new THREE.Group(); const p = sph(.15, d[3]); o.add(p); const r = new THREE.Mesh(new THREE.TorusGeometry(.26, .018, 8, 40), M.ink); r.rotation.x = 1.2; o.add(r); it.r = d[1]; it.y = d[2]; }
+    if (type === 'orbit') { o = new THREE.Group(); for (let n = 0; n < d[4]; n++) { const s = extr(SHP.star4, .04, d[3]); s.scale.setScalar(.8); o.add(s); } it.r = d[1]; it.y = d[2]; }
+    if (type === 'flame') {
+      // Un solo fuego con volumen (silueta de lenguas) + uno interior más claro: dos capas, no muchas tarjetas.
+      const flameShape = (W, peaks) => { const sh = new THREE.Shape(); sh.moveTo(-W, 0); sh.quadraticCurveTo(-W * 1.08, peaks[0] * .5, -W * .92, peaks[0]); const n = peaks.length; for (let q = 1; q < n; q++) { const x0 = -W * .92 + (q - 1) / (n - 1) * W * 1.84, x1 = -W * .92 + q / (n - 1) * W * 1.84; sh.quadraticCurveTo((x0 + x1) / 2, Math.min(peaks[q - 1], peaks[q]) * .55, x1, peaks[q]); } sh.quadraticCurveTo(W * 1.08, peaks[n - 1] * .5, W, 0); sh.quadraticCurveTo(0, -.12, -W, 0); return sh; };
+      const mk = (W, peaks, mat, z, depth) => { const g2 = new THREE.ExtrudeGeometry(flameShape(W, peaks), { depth, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 4, curveSegments: 18, steps: 1 }); g2.translate(0, 0, -depth / 2); const m2 = new THREE.Mesh(g2, mat); m2.position.z = z; m2.userData.base = g2.attributes.position.array.slice(); return m2; };
+      const inner = d[1] === M.flameLime ? new THREE.MeshPhysicalMaterial({ color: 0xF4FFB0, roughness: .35, emissive: 0xE8F870, emissiveIntensity: .4 }) : new THREE.MeshPhysicalMaterial({ color: 0xFFC4DF, roughness: .35, emissive: 0xFF9CC8, emissiveIntensity: .35 });
+      const sc = d[2];
+      o = new THREE.Group(); it.f = [mk(1.25 * sc, [1.7, 2.5, 2.05, 2.95, 2.2, 2.6, 1.65].map((v) => v * sc), d[1], -.62, .14), mk(.8 * sc, [1.1, 1.75, 1.35, 1.95, 1.4, 1.1].map((v) => v * sc), inner, -.5, .1)];
+      it.f.forEach((m2) => o.add(m2)); o.position.y = -.02; }
+    if (type === 'burst') { o = extr(starShape(1.6, .72, 14), .05, d[1]); o.position.set(0, 1.35, -.7); }
+    if (type === 'bang') { o = new THREE.Group(); [-.13, 0, .13].forEach((x) => { const c = cap(.045, .18, M.ink); c.position.set(x, .06, 0); o.add(c); const dt = sph(.045, M.ink, 12); dt.position.set(x, -.17, 0); o.add(dt); }); o.position.set(d[1], d[2], .3); o.rotation.z = -.15; }
+    if (type === 'spiral') { const pts = []; for (let n = 0; n <= 90; n++) { const a = n / 90 * Math.PI * 4.5, r = .04 + n * .0045; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r * .55, 0)); } o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, .04, 8), d[3]); o.position.set(d[1], d[2], 0); }
+    if (type === 'cube') { o = new THREE.Group(); [[0, 0], [.14, -.14]].forEach(([x, y]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, .14), M.ink); b.position.set(x, y, 0); o.add(b); }); o.position.set(d[1], d[2], .2); }
+    it.o = o; it.home = o.position.clone(); fxG.add(o); fxItems.push(it);
+  });
+}
+function animFx(t, mouseW, burst) {
+  fxItems.forEach((it) => {
+    const o = it.o, ph = it.ph || 0;
+    if (it.type === 'star') { o.rotation.z = t * 1.2 + ph * 3; o.rotation.y = Math.sin(t * 1.5 + ph * 4) * .6; const s = (1 + .18 * Math.sin(t * 4 + ph * 6)) * (1 + burst * .5); o.scale.setScalar(o.userData.s0 || (o.userData.s0 = o.scale.x)); o.scale.multiplyScalar(s); }
+    if (it.type === 'tick') { const p = (Math.sin(t * 6 + it.i) + 1) / 2; o.position.copy(it.base).add(new THREE.Vector3(Math.cos(it.a), Math.sin(it.a), 0).multiplyScalar(p * .08 + burst * .3)); o.scale.y = .8 + p * .5; }
+    if (it.type === 'heart') { const u = (t * .45 + ph) % 1; o.position.copy(it.base); o.position.y += u * .6; o.rotation.y = Math.sin(t * 2 + ph * 5) * .7; const s = (o.userData.s0 || (o.userData.s0 = o.scale.x)) * (u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 : 1) * (1 + .1 * Math.sin(t * 9)); o.scale.setScalar(Math.max(.001, s)); }
+    if (it.type === 'z') { const u = (t * .35 + ph) % 1; o.position.copy(it.base).add(new THREE.Vector3(u * .35, u * .6, 0)); o.scale.setScalar(.6 + u * 1.2); o.rotation.z = Math.sin(t * 2 + ph) * .3; }
+    if (it.type === 'bolt') { o.visible = Math.sin(t * 13 + ph * 9) > -.4; o.rotation.z = Math.sin(t * 7 + ph) * .2; o.rotation.y = t * 2; }
+    if (it.type === 'ring') { o.rotation.z = t * .8; }
+    if (it.type === 'planet') { const a = t * 1.4; o.position.set(Math.cos(a) * it.r, it.y + Math.sin(a) * .25, Math.sin(a) * it.r * .9); o.rotation.y = t; }
+    if (it.type === 'orbit') { o.children.forEach((c, n) => { const a = t * 1.6 + n * Math.PI * 2 / o.children.length; c.position.set(Math.cos(a) * it.r, it.y + Math.sin(a) * .2, Math.sin(a) * it.r * .8); c.rotation.z = t * 3; }); }
+    if (it.type === 'flame') { it.f.forEach((f, n) => { const b0 = f.userData.base, p = f.geometry.attributes.position, a = p.array; for (let q = 0; q < a.length; q += 3) { const x = b0[q], y = b0[q + 1], k = clamp(y / 2.6, 0, 1); a[q] = x + Math.sin(y * 3 + t * (7 + n * 2) + n) * .09 * k; a[q + 1] = y * (1 + burst * .25) + Math.sin(x * 4 + t * 9 + n) * .07 * k; } p.needsUpdate = true; }); }
+    if (it.type === 'burst') { o.rotation.z = t * .5; o.scale.setScalar(1 + .05 * Math.sin(t * 12) + burst * .3); }
+    if (it.type === 'bang') { o.scale.setScalar(1 + .12 * Math.sin(t * 10) + burst * .4); o.rotation.z = -.15 + Math.sin(t * 8) * .1; }
+    if (it.type === 'spiral') { o.rotation.z = t * 2.6; o.rotation.x = .9; }
+    if (it.type === 'cube') { o.rotation.set(t, t * 1.3, 0); }
+    // se apartan del cursor
+    if (mouseW && ['star', 'heart', 'bolt', 'tick', 'bang', 'cube'].includes(it.type)) { const d = o.position.clone().sub(mouseW); d.z = 0; const L = d.length(); if (L < .7) o.position.add(d.normalize().multiplyScalar((.7 - L) * .5)); }
+  });
+}
+
+// ================= Resortes (todo el movimiento sale de aquí: suave y con rebote) =================
+const S = {}; const K = { sx: 1, sy: 1, rot: 0, dx: 0, dy: 0, arm: .3, armR: 0, legL: 0, legR: 0, wig: 0, face: 0, eyeS: 1, lx: 0, ly: 0, headY: 0 };
+Object.entries(K).forEach(([k, v]) => { S[k] = [v, 0]; });
+const spring = (k, target, dt, stiff = 220, damp = 15) => { const s = S[k]; s[1] += ((target - s[0]) * stiff - s[1] * damp) * dt; s[0] += s[1] * dt; return s[0]; };
+
+// ================= Ánimos y comportamientos =================
+const MOODS = [['agotado', 'Agotado', '#B8B8BC'], ['cansado', 'Cansado', '#D8C7FF'], ['neutral', 'Neutral', '#D9D9DB'], ['motivado', 'Motivado', '#9FE5C3'], ['contento', 'Contento', '#E8F7B8'], ['muyfeliz', 'Muy feliz', '#D4F542'], ['euforico', 'Eufórico', '#F6E33B'], ['enfocado', 'Enfocado', '#FFC59E'], ['enojado', 'Enojado', '#FF8FC0'], ['explosivo', 'Explosivo', '#FF5CA8']];
+let peligro = false, forced = -1, days = 5;
+// Reglas acordadas: 0 neutral · 1-4 motivado · 5-9 contento · 10-14 muy feliz · 15-29 enfocado · 30-49 eufórico · 50+ explosivo
+const moodOfDays = (d) => forced >= 0 ? forced : d <= 0 ? 2 : d <= 4 ? 3 : d <= 9 ? 4 : d <= 14 ? 5 : d <= 29 ? 7 : d <= 49 ? 6 : 9;
+const SPECIALS = [['susto', 'Susto', '#E6E6E6'], ['felicidad', 'Extrema felicidad', '#E8F7B8'], ['galactico', 'Eufórico galáctico', '#D4F542'], ['furia', 'Extremo enojo', '#FFB3D6'], ['locura', 'Extrema locura', '#D8C7FF']];
+const IDLE0 = { agotado: [.45, 0, -5, .96], cansado: [.6, .1, -2, .98], neutral: [.8, .3, 0, 1], motivado: [1, .5, 2, 1], contento: [1.1, .6, 0, 1], muyfeliz: [1.4, .8, 0, 1], euforico: [1.7, 1, 0, 1], enfocado: [.9, .2, 3, 1], enojado: [1.6, .2, 0, 1], explosivo: [2.1, 1, 0, 1] };
+const IDLE = new Proxy(IDLE0,{get:(o,k)=>o[k]||({susto:[1.6,.3,0,1],felicidad:[1.5,.9,0,1],galactico:[1.8,1,0,1],furia:[1.8,.2,0,1],locura:[1.5,.6,0,1],grito:[1.6,.3,0,1]})[k]||o.contento});
+let act = null, nextAct = 1.5, homeX = 0, faceDir = 0;
+const ACTS = ['hop', 'stretch', 'look', 'spin', 'boggle', 'jelly', 'look', 'hop', 'melt'];
+function idleAct(T, dt, mood) {
+  const [en, wave, tl, sag] = IDLE[mood], b = Math.sin(T * 2.4 * en);
+  const o = { sx: 1 - b * .018, sy: sag + b * .022, rot: tl + Math.sin(T * 1.1 * en) * 1.5, dx: homeX, dy: mood === 'explosivo' || mood === 'euforico' ? Math.abs(Math.sin(T * 3)) * .18 : 0, arm: .3 + wave * (.5 + .5 * Math.sin(T * 3 * en)), armR: wave * .3 * Math.sin(T * 2.2 * en + 1), legL: 0, legR: 0, wig: 0, face: faceDir, eyeS: 1, spin: 0, headY: 0 };
+  if (calm) return o;
+  if (!act) { nextAct -= dt * (mood === 'agotado' ? .45 : 1); if (nextAct > 0) return o;
+    let k = ACTS[Math.floor(Math.random() * ACTS.length)]; if (mood === 'agotado' && Math.random() < .6) k = 'melt';
+    const to = clamp((Math.random() - .5) * 3, -1.3, 1.3); act = { k, t: 0, from: homeX, to, dir: Math.sign(to - homeX) || 1, dur: { walk: Math.max(1.1, Math.abs(to - homeX) / (.85 * Math.max(.6, en))), hop: 1.4, stretch: 1.4, melt: 2, spin: 1, boggle: 1.5, jelly: 1.3, look: 2 }[k] }; }
+  act.t += dt; const u = clamp(act.t / act.dur, 0, 1);
+  if (act.k === 'walk') { const ph = act.t * 10 * Math.max(.7, en), e = ease(u); o.dx = act.from + (act.to - act.from) * e; o.face = act.dir * (u < .08 || u > .92 ? .4 : 1) * 1.15; o.legL = Math.sin(ph) * .7; o.legR = -Math.sin(ph) * .7; o.dy = Math.abs(Math.sin(ph)) * .07; o.rot = 3 * Math.sin(ph); o.arm = .6 + Math.sin(ph) * .5; o.armR = Math.sin(ph + Math.PI) * .6; if (u >= 1) homeX = act.to; }
+  if (act.k === 'hop') { const v = (u * 3) % 1, h = Math.sin(Math.PI * v); o.dy = h * .55; o.sy = v < .1 || v > .9 ? .84 : 1 + h * .12; o.sx = 2 - o.sy; o.legL = -h * .5; o.legR = h * .3; o.arm = 1 + h; o.armR = 1 + h; }
+  if (act.k === 'stretch') { const h = Math.sin(Math.PI * Math.min(1, u * 1.3)); o.sy = 1 + h * .35; o.sx = 1 - h * .25; o.wig = h * .6; o.arm = 1.5 * h; o.armR = 1.3 * h; o.eyeS = 1 + h * .25; }
+  if (act.k === 'melt') { const d = u < .3 ? u / .3 : u < .75 ? 1 : 1 - (u - .75) / .25, pop = u > .75 && u < .88; o.sy = 1 - d * .58 + (pop ? .25 : 0); o.sx = 1 + d * .55 - (pop ? .15 : 0); o.wig = d * 1.2; o.arm = -.6 * d; o.armR = -.8 * d; o.legL = d * .6; o.legR = -d * .6; o.eyeS = 1 + d * .2; }
+  if (act.k === 'spin') { o.spin = act.dir * Math.PI * 2 * ease(u); o.dy = Math.sin(Math.PI * u) * .9; o.sy = 1 - Math.sin(Math.PI * u) * .1; o.arm = 1.6; o.armR = 1.6; o.legL = .5; o.legR = -.5; o.wig = Math.sin(Math.PI * u) * .5; }
+  if (act.k === 'boggle') { const h = Math.sin(Math.PI * u); o.eyeS = 1 + h * .75; o.spinEyes = u > .15 && u < .85; o.rot = Math.sin(act.t * 20) * 4 * h; }
+  if (act.k === 'jelly') { const h = Math.sin(Math.PI * u); o.wig = 1.7 * h; o.arm = 1 + Math.sin(act.t * 14) * .8; o.armR = 1 + Math.sin(act.t * 12) * .8; o.legL = Math.sin(act.t * 16) * .45 * h; o.legR = -o.legL; }
+  if (act.k === 'look') { o.headY = Math.sin(act.t * 3) * .5; o.face = Math.sin(act.t * 2.2) * .35; }
+  if (u >= 1) { act = null; nextAct = (1.6 + Math.random() * 2.6) / Math.max(.7, en); o.spin = 0; }
+  return o;
+}
+
+
+  // ===== Interacción =====
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hover = false, hoverT = 0, special = null, spT = -1, mouseIn = false, mouseW = null;
+  const interactivo = opts.interactive !== false;
+  if (interactivo) {
+    stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); mouseIn = true; });
+    stage.addEventListener('pointerleave', () => { mouseIn = false; hover = false; mouseW = null; });
+    stage.addEventListener('click', (e) => { if (hover) { e.stopPropagation(); fire(); } });
+  }
+  const fire = (k) => { special = k || SPECIALS[Math.floor(Math.random() * SPECIALS.length)][0]; spT = 0; act = null; };
+  let burst = 0, baseFace = opts.face || 'contento';
+  const clock = new THREE.Clock(); let T = 0, vivo = true, raf = 0;
+  const tmpV = new THREE.Vector3();
+  let blinkAt = 1.5, blinkT = -1;
+  function dispose() {
+    if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); vivos--;
+    scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    M.body.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (renderer.domElement.parentNode) renderer.domElement.remove();
+  }
+  function loop() {
+    if (!vivo) return;
+    if (!stage.isConnected) { dispose(); return; }
+    raf = requestAnimationFrame(loop);
+    if (document.hidden) { clock.getDelta(); return; }
+    const dt = Math.min(.05, clock.getDelta()); T += dt;
+    if (mouseIn) { ray.setFromCamera(mouse, camera); hover = ray.intersectObject(root, true).length > 0; const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.3); mouseW = ray.ray.intersectPlane(pl, tmpV.clone()); if (mouseW) mouseW.sub(root.position); }
+    if (interactivo) stage.style.cursor = hover ? 'pointer' : '';
+    const mood = baseFace;
+    let f = mood, tg, scream = false;
+    if (spT >= 0) {
+      spT += dt; const s = spT;
+      if (s < .12) tg = { sx: 1.14, sy: .8, rot: 0, dx: homeX, dy: 0, arm: -.3, armR: -.3, legL: -.2, legR: .2, face: 0 };
+      else if (s < .45) { f = special; tg = { sx: .88, sy: 1.2, rot: -4, dx: homeX, dy: 1.1, arm: 1.7, armR: 1.5, legL: .6, legR: -.4, wig: .4, face: 0 }; if (s - dt < .12) burst = 1; }
+      else if (s < .65) { f = special; tg = { sx: 1.18, sy: .8, rot: 3, dx: homeX, dy: 0, arm: .4, armR: .3, legL: -.2, legR: .2, wig: .5, face: 0 }; }
+      else { f = special; const w = Math.sin(s * 22) * Math.max(0, 1.6 - s) * .6; tg = { sx: 1, sy: 1 + w * .03, rot: w * 4, dx: homeX, dy: 0, arm: 1 + Math.sin(s * 12) * .5, armR: .8 + Math.sin(s * 10) * .4, legL: .15, legR: -.1, wig: Math.max(0, 1.2 - s) * .5, face: 0 }; }
+      if (s > 1.7) { spT = -1; special = null; }
+    } else if (hover) {
+      hoverT += dt; scream = hoverT > .1; f = scream ? 'grito' : mood; const k = scream ? 1 : 0; act = null;
+      tg = { sx: 1.04 + Math.sin(T * 38) * .02 * k, sy: .97 + Math.sin(T * 41) * .03 * k, rot: Math.sin(T * 33) * 3 * k, dx: homeX + Math.sin(T * 47) * .03 * k, dy: 0, arm: 1.3 + Math.sin(T * 24) * .5, armR: 1.1 + Math.sin(T * 21) * .6, legL: Math.max(0, Math.sin(T * 16)) * .5, legR: -Math.max(0, Math.sin(T * 16 + Math.PI)) * .3, wig: scream ? .45 : 0, face: 0 };
+    } else { hoverT = 0; tg = idleAct(T, dt, FACES[mood] && IDLE0[mood] ? mood : mood); }
+    if (calm) Object.assign(tg, { sx: 1, sy: 1, rot: 0, dy: 0, wig: 0 });
+    setFace(f); buildFx(f);
+    const sx = spring('sx', tg.sx, dt, 240, 13), sy = spring('sy', tg.sy, dt, 240, 13), rot = spring('rot', tg.rot, dt, 160, 14), dx = spring('dx', tg.dx, dt, 300, 18), dy = spring('dy', tg.dy, dt, 260, 15);
+    const arm = spring('arm', tg.arm, dt, 140, 10), armRv = spring('armR', tg.armR, dt, 140, 10), lL = spring('legL', tg.legL || 0, dt, 260, 16), lR = spring('legR', tg.legR || 0, dt, 260, 16);
+    const wig = spring('wig', tg.wig || 0, dt, 90, 10), fd = spring('face', tg.face || 0, dt, 110, 14), eyeS = spring('eyeS', tg.eyeS || 1, dt, 200, 9), headY = spring('headY', tg.headY || 0, dt, 120, 12);
+    root.position.set(dx, 0, 0);
+    turn.rotation.y = fd + headY * .2 + (mouseIn && !hover && spT < 0 && mouseW ? clamp(mouseW.x * .12, -.25, .25) : 0);
+    squash.scale.set(sx, sy, 2 - sy > 0 ? (sx + 1) / 2 : 1);
+    squash.position.y = dy;
+    tilt.rotation.z = -rot * Math.PI / 180;
+    spinG.rotation.y = tg.spin || 0;
+    armL.rotation.z = .25 + arm * .4; armL.rotation.x = Math.sin(T * 2) * .05;
+    armR.rotation.z = -1.35 + armRv * .5;
+    armL.userData.paw.position.y = .78 + Math.sin(T * 2.6) * .05; armR.userData.paw.position.y = .78 + Math.sin(T * 2.6 + 1.7) * .05; armL.userData.paw.position.z = Math.sin(T * 1.9) * .04; armR.userData.paw.position.z = Math.cos(T * 1.7) * .04;
+    legL.rotation.x = lL; legR.rotation.x = lR;
+    shadow.position.x = dx; const up = clamp(dy / 1.2, 0, 1); shadow.scale.setScalar(sx * (1 - up * .45)); shadow.material.opacity = 1 - up * .6;
+    const pos = bodyGeo.attributes.position, arr = pos.array;
+    if (wig > .005) { for (let i = 0; i < arr.length; i += 3) { const x = basePos[i], y = basePos[i + 1], z = basePos[i + 2], k = clamp((y - .3) / 2, 0, 1); arr[i] = x + Math.sin(y * 4.2 + T * 11) * wig * .09 * k; arr[i + 1] = y + Math.cos(x * 3 + T * 9) * wig * .035 * k; arr[i + 2] = z + Math.cos(y * 3.6 + T * 10) * wig * .06 * k; } pos.needsUpdate = true; bodyGeo.computeVertexNormals(); bodyMesh.userData.dirty = true; }
+    else if (bodyMesh.userData.dirty) { arr.set(basePos); pos.needsUpdate = true; bodyGeo.computeVertexNormals(); bodyMesh.userData.dirty = false; }
+    { const k = .71, y = 1.72; face.position.set(Math.sin(y * 4.2 + T * 11) * wig * .09 * k, Math.cos(T * 9) * wig * .035 * k, Math.cos(y * 3.6 + T * 10) * wig * .06 * k); }
+    bodyMesh.position.set(scream ? (Math.random() - .5) * .02 : 0, 0, 0);
+    const look = mouseW ? [clamp(mouseW.x * .03, -.035, .035), clamp((mouseW.y - 1.78) * .03, -.025, .025)] : [Math.sin(T * .7) * .025, Math.sin(T * .43) * .012];
+    const lx = spring('lx', look[0], dt, 120, 14), ly = spring('ly', look[1], dt, 120, 14);
+    pupils.forEach((p) => { const b0 = p.userData.base; if (tg.spinEyes) p.position.set(b0.x + Math.cos(T * 14) * .035, b0.y + Math.sin(T * 14) * .035, b0.z); else p.position.set(b0.x + lx, b0.y + ly, b0.z); });
+    blinkAt -= dt; if (blinkAt <= 0 && blinkT < 0) { blinkT = .14; blinkAt = 2.5 + Math.random() * 3; }
+    let bs = 1; if (blinkT >= 0) { blinkT -= dt; bs = Math.max(.08, Math.abs(blinkT / .07 - 1)); }
+    eyesBlink.forEach((e) => { e.scale.set(eyeS, eyeS * bs, 1); if (e.userData.spin) e.userData.spin.rotation.z = T * 6; });
+    burst += (0 - burst) * Math.min(1, dt * 5);
+    animFx(calm ? 0 : T, mouseW, burst);
+    renderer.render(scene, camera);
+  }
+  resize(); loop();
+  if (opts.special) setTimeout(() => fire(opts.special), 350);
+  return { setFace: (k) => { if (FACES[k]) baseFace = k; }, fire, dispose };
+}
+function mount(el, opts) {
+  if (!el || el.__polito) return el && el.__polito;
+  if (vivos >= 6) return null;
+  try { const h = create(el, opts); el.__polito = h; return h; } catch (e) { console.warn('[Polito 3D]', e); return null; }
+}
+window.Polito3D = { mount, get vivos() { return vivos; } };
+window.dispatchEvent(new Event('polito3d-ready'));
 
 </script>
 </body>
