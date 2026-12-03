@@ -4679,7 +4679,7 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
 
   <!-- PAGE: FINANZAS -->
   <div class="page" id="page-ausencias"><div id="au-root"></div></div>
-  <div class="page" id="page-reportes2"><div id="racha-admin" style="padding:1.4rem 2rem 0"></div><div id="rp-host"></div></div>
+  <div class="page" id="page-reportes2"><div id="rp-host"></div><div id="racha-admin" style="display:none;width:100%;box-sizing:border-box;max-width:1440px;margin:0 auto;padding:0 34px 80px 38px"></div></div>
   <div class="page" id="page-finanzas">
     <!-- PIN Lock screen -->
     <div id="fin-lock" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:1.2rem;min-height:400px">
@@ -5680,7 +5680,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 596;
+const APP_VERSION = 597;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11205,7 +11205,7 @@ function goTo(page,brandId=null){
     (document.getElementById('header-title')||{}).textContent='Reportes';
     currentPage='reportes';
     try{ updateGlobalBreadcrumb('reportes'); _updateBackBtn(); }catch(e){}
-    try{ window.RP && window.RP.abrir(); try{ window.RACHA && window.RACHA.admin(); }catch(e){} }catch(e){ console.error('[Reportes]', e); }
+    try{ window.RP && window.RP.abrir(); }catch(e){ console.error('[Reportes]', e); }
     return;
   }
   if(page==='reportes'){
@@ -45951,14 +45951,15 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   function construir(){ const D=preparar(RAW); M=motor(D); M.render(); }
   function shell(){
     return `<style>${CSS}</style><div class="wrap"><div class="top"><div class="tabs" id="tabs">
-      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="domos">Domos</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button></div>
+      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="domos">Domos</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button><button data-t="racha">Racha</button></div>
       <button class="btn ghost vpm" onclick="RP.vistaPM()">Vista PM ↗</button></div><div id="view"><div class="cargando">Cargando reportes…</div></div></div>`;
   }
   async function abrir(){
     host=document.getElementById('rp-host'); if(!host) return;
     root = host.shadowRoot || host.attachShadow({mode:'open'});
     root.innerHTML = shell();
-    root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>M&&M.go(b.dataset.t));
+    { const ra=document.getElementById('racha-admin'); if(ra) ra.style.display='none'; }
+    root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>irTab(b.dataset.t));
     try{
       const cli = window.sbAuth; if(!cli) throw new Error('sin sesión');
       const {data,error} = await cli.rpc('polen_reporte_datos');
@@ -45969,6 +45970,17 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
       console.error('[Reportes]', e);
       const v=root.querySelector('#view'); if(v) v.innerHTML=`<div class="cargando">No se pudieron cargar los reportes. ${/permiso/.test(String(e&&e.message))?'Solo admin y PM pueden verlos.':'Recarga la página e intenta de nuevo.'}</div>`;
     }
+  }
+  function irTab(t){
+    const ra=document.getElementById('racha-admin'), v=root&&root.querySelector('#view');
+    { const w=root&&root.querySelector('.wrap'); if(w) w.style.paddingBottom = t==='racha' ? '8px' : ''; }
+    if(t==='racha'){
+      root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='racha'));
+      if(v) v.style.display='none'; if(ra){ ra.style.display=''; try{ window.RACHA && window.RACHA.admin(); }catch(e){} }
+      return;
+    }
+    if(v) v.style.display=''; if(ra) ra.style.display='none';
+    M&&M.go(t);
   }
   const aviso = t=>{ try{ (window._polenAviso||window.showStatus||function(){})(t); }catch(e){} };
   async function ajustar(clave, patch){
@@ -45988,7 +46000,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   function vistaPM(){ try{ window._rpVistaPM = true; goTo('reportes'); }catch(e){} window._rpVistaPM = false; }
   window.RP = {
     abrir, setMarca, toggleRol, vistaPM,
-    go:(t,p)=>M&&M.go(t,p), set:(k,v)=>M&&M.set(k,v),
+    go:(t,p)=>{ if(t==='racha'){ irTab(t); return; } const ra=document.getElementById('racha-admin'); if(ra) ra.style.display='none'; const v=root&&root.querySelector('#view'); if(v) v.style.display=''; return M&&M.go(t,p); }, set:(k,v)=>M&&M.set(k,v),
     cambiarTipo:(id,v)=>M&&M.cambiarTipo(id,v), cambiarCausa:(id,i,v)=>M&&M.cambiarCausa(id,i,v),
     puntMan:(id,v)=>M&&M.puntMan(id,v), marcarComp:id=>M&&M.marcarComp(id)
   };
