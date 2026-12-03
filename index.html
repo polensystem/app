@@ -5679,7 +5679,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 587;
+const APP_VERSION = 588;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -45215,7 +45215,7 @@ window.diagnosePolen = function(){
 <script>
 // ═══ v587 · AUSENCIAS ═══
 // Administración (rol admin): ve todo, registra cualquier ausencia, responde solicitudes.
-// Equipo: "Mis días" — su saldo, sus solicitudes, y pedir vacaciones o avisar permiso médico.
+// Equipo: "Días libres" — su saldo, sus solicitudes, y pedir vacaciones o avisar permiso médico.
 // Los datos viven en tablas con permisos (polen_ausencias*) y se leen con la sesión segura (sbAuth).
 (function(){
   const AU = window._AU = { datos:null, cargando:null, tab:'resumen', vista:'cua', anio:new Date().getFullYear(), filtro:'', selSem:null, abierta:null, ft:'vac', mt:'vac' };
@@ -45309,8 +45309,8 @@ window.diagnosePolen = function(){
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     const nEl=document.getElementById('nav-ausencias'); if(nEl) nEl.classList.add('active');
     const pEl=document.getElementById('page-ausencias'); if(pEl) pEl.classList.add('active');
-    (document.getElementById('header-title')||{}).textContent = esAdmin() ? 'Ausencias' : 'Mis días';
-    { const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Mis días'; }
+    (document.getElementById('header-title')||{}).textContent = esAdmin() ? 'Ausencias' : 'Días libres';
+    { const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Días libres'; }
     currentPage='ausencias';
     try{ updateGlobalBreadcrumb('ausencias'); _updateBackBtn(); }catch(e){}
     const root=document.getElementById('au-root'); if(!AU.datos) root.innerHTML='<div class="au-vacio">Cargando…</div>';
@@ -45497,7 +45497,7 @@ window.diagnosePolen = function(){
     ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ if(!confirm('¿Quitar esta ausencia? Se puede recuperar desde la base de datos si fue un error.')) return; const {error}=await window.sbAuth.from('polen_ausencias').update({deleted_at:new Date().toISOString()}).eq('id',b.dataset.del); if(error) return toast('No se pudo quitar: '+error.message); toast('Ausencia quitada'); await cargar(true); ov._cerrar(); pintar(); });
   }
 
-  // ════════ EQUIPO: "Mis días" ════════
+  // ════════ EQUIPO: "Días libres" ════════
   function pintarEquipo(root){
     const yo=yoId(); const x=saldo(yo), r=x.r; const libre=Math.max(0,x.disp-x.pe); const p=persona(yo)||{};
     const mias=R().filter(q=>q.member_id===yo); const sug=mias.filter(q=>q.estado==='sug');
@@ -45553,7 +45553,7 @@ window.diagnosePolen = function(){
     const c = esAdmin() ? R().filter(q=>q.estado==='pend').length : R().filter(q=>q.member_id===yoId()&&q.estado==='sug').length;
     let b=n.querySelector('.au-nbadge'); if(!c){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='au-nbadge'; n.appendChild(b); } b.textContent=c; }
   async function revisar(){ try{ if(document.hidden || esPortalModo() || !yoId()) return;
-    const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Mis días';
+    const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = esAdmin() ? 'Ausencias' : 'Días libres';
     if(currentPage==='ausencias') return; // si está abierta no la repinto (podría estar escribiendo)
     await cargar(); }catch(e){} }
   const esPortalModo=()=>document.body.classList.contains('portal-mode');
