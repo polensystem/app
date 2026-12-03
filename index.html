@@ -5680,7 +5680,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 593;
+const APP_VERSION = 594;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -45845,11 +45845,11 @@ function vPersona(){
 
 let domoVista=S.domoVista;
 function vDomos(){
-  const pares = {}; B.forEach(b=>{ if(!b.red||!b.dis) return; if(domoSinEsp&&(ESPECIAL[b.red]||ESPECIAL[b.dis])) return; const k=b.red+'|'+b.dis; (pares[k] ||= {red:b.red,dis:b.dis,ms:[]}).ms.push(b); });
+  const pares = {}; B.forEach(b=>{ if(!b.red||!b.dis) return; if(INACTIVOS.includes(b.red)||INACTIVOS.includes(b.dis)) return; if(domoSinEsp&&(ESPECIAL[b.red]||ESPECIAL[b.dis])) return; const k=b.red+'|'+b.dis; (pares[k] ||= {red:b.red,dis:b.dis,ms:[]}).ms.push(b); });
   const L = Object.values(pares).map(x=>{ const ms=x.ms.filter(b=>!b.pausada&&!b.complicado); const par=sum(ms.map(b=>peso(b)*expoNeta(b))); const avs=sum(ms.map(b=>peso(b)*sum(MR.map(k=>b.av[k]||0))));
     return {...x, cal:avg(x.ms.filter(b=>b.rub).map(b=>b.rub.total)), ritmo: par>0.2? avs/par : null, at:sum(x.ms.filter(b=>!b.raro).map(b=>b.atEq))}; })
     .sort((a,b)=>(b.cal??-1)-(a.cal??-1) || b.ms.length-a.ms.length);
-  const reds=[...new Set(L.map(x=>x.red))], diss=[...new Set(L.map(x=>x.dis))];
+  const reds=P().filter(p=>p.rol==='red'&&!(domoSinEsp&&p.esp)).map(p=>p.n), diss=P().filter(p=>p.rol==='dis'&&!(domoSinEsp&&p.esp)).map(p=>p.n);
   const color=v=>v==null?'rgba(28,31,35,.04)':`rgba(91,63,168,${Math.max(.1,(v-1.5)/3.5)})`;
   return `
   <div class="card"><div class="hd"><h2>Domos</h2><div class="r"><label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:8px"><input type="checkbox" ${domoSinEsp?'checked':''} onchange="RP.set('domoSinEsp',this.checked)">Ocultar Titi, Kath y Pachi</label><div class="seg"><button class="${domoVista==='mapa'?'on':''}" onclick="RP.set('domoVista','mapa')">Mapa de calor</button><button class="${domoVista==='lista'?'on':''}" onclick="RP.set('domoVista','lista')">Ranking</button></div></div></div>
