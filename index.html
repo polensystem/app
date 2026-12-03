@@ -5680,7 +5680,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 594;
+const APP_VERSION = 595;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -27023,6 +27023,8 @@ function _abrirGestionRolesMiembro(memberId){
 
 // Aplica la matriz de menú por rol (según el diseño de roles).
 function _aplicarMenuPorRol(){
+  // Ausencias: el equipo lo ve como «Días libres» desde el primer momento (no solo tras la revisión de los 12 s)
+  try{ const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = _rolesDe(_usuarioReal()).includes('admin') ? 'Ausencias' : 'Días libres'; }catch(e){}
   const A = _tieneRol('admin'), PM = _tieneRol('pm'), AS = _tieneRol('asistente') || _tieneRol('comercial'), RV = _tieneRol('revisor');
   const CO = _tieneRol('comercial');
   const RG = _esRegular();
