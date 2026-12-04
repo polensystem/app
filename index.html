@@ -2126,7 +2126,8 @@ h1,h2,h3{font-weight:250;letter-spacing:-.02em}
 [style*="border-radius:12px"],[style*="border-radius:13px"]{border-radius:22px!important}
 [style*="border-radius:10px"],[style*="border-radius:11px"]{border-radius:18px!important}
 [style*="border-radius:8px"],[style*="border-radius:9px"]{border-radius:14px!important}
-.brand-card,.brand-hero-v2{border-radius:32px!important}
+.brand-hero-v2{border-radius:32px!important}
+.brand-card{border-radius:20px!important}
 #portafolio-section{border-radius:32px!important;overflow:hidden}
 
 /* ── Menú lateral ── */
@@ -5681,7 +5682,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 610;
+const APP_VERSION = 611;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20368,12 +20369,12 @@ function _tripCSS(){
     '.trip-mine:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--border))}',
     '.trip-mine .cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}',
     '.trip-me{width:100%;font-family:var(--font);font-size:.74rem;line-height:1.36;color:var(--text);background:var(--bg-card);border:1px solid color-mix(in srgb,var(--c) 60%,var(--border));border-radius:9px;padding:.25rem .4rem;resize:none;outline:none;min-height:calc(2.72em + .5rem + 2px);overflow:hidden;display:block;text-align:center}',
-    '.trip-pal{position:absolute;top:calc(100% - .2rem);left:50%;margin-left:-93px;z-index:40;display:grid;grid-template-columns:repeat(6,22px);gap:7px;padding:10px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}',
+    '.trip-pal{position:absolute;top:calc(100% - .2rem);left:50%;margin-left:-93px;z-index:40;display:grid;grid-template-columns:repeat(6,22px);gap:7px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:0 14px 40px rgba(28,31,35,.16)}',
     '.trip-pal .ttl{grid-column:1/-1;font:600 .56rem ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);text-align:left}',
     '.trip-pal button{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:transform .12s}',
     '.trip-pal button:hover{transform:scale(1.18)}',
     '.trip-pal button.sel{box-shadow:0 0 0 2px var(--bg-card),0 0 0 3.5px var(--text)}',
-    '.trip-list{position:absolute;top:50px;left:50%;width:250px;margin-left:-125px;z-index:40;text-align:left;padding:.55rem;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow)}',
+    '.trip-list{position:absolute;top:50px;left:50%;width:250px;margin-left:-125px;z-index:40;text-align:left;padding:.55rem;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:0 14px 40px rgba(28,31,35,.16)}',
     '.trip-list .hd{display:flex;justify-content:space-between;font:600 .56rem ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:.1rem .25rem .45rem}',
     '.trip-ni{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:start;padding:.45rem .3rem;border-top:1px solid var(--border)}',
     '.trip-ni .tx{font-size:.74rem;color:var(--text);line-height:1.35;word-break:break-word}',
