@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 622;
+const APP_VERSION = 623;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -27263,7 +27263,7 @@ function _abrirGestionRolesMiembro(memberId){
 // Aplica la matriz de menú por rol (según el diseño de roles).
 function _aplicarMenuPorRol(){
   // Ausencias: el equipo lo ve como «Días libres» desde el primer momento (no solo tras la revisión de los 12 s)
-  try{ const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = _rolesDe(_usuarioReal()).includes('admin') ? 'Ausencias' : 'Días libres'; }catch(e){}
+  try{ const t=document.querySelector('#nav-ausencias .nav-text'); if(t) t.textContent = _rolesDe((window._simUserId && typeof _usuarioActual==='function') ? _usuarioActual() : _usuarioReal()).includes('admin') ? 'Ausencias' : 'Días libres'; }catch(e){}
   const A = _tieneRol('admin'), PM = _tieneRol('pm'), AS = _tieneRol('asistente') || _tieneRol('comercial'), RV = _tieneRol('revisor');
   const CO = _tieneRol('comercial');
   const RG = _esRegular();
@@ -45487,8 +45487,10 @@ window.diagnosePolen = function(){
   const fmt = s => { const x=D(s); return x.getDate()+' '+MES[x.getMonth()].toLowerCase()+(x.getFullYear()!==AU.anio?' '+x.getFullYear():''); };
   const rango = (a,b) => a===b ? fmt(a) : fmt(a)+' – '+fmt(b);
   const toast = m => { try{ (window._polenAviso||showStatus)(m); }catch(e){} };
-  const esAdmin = () => { try{ return _rolesDe(_usuarioReal()).includes('admin'); }catch(e){ return false; } };
-  const yoId = () => { try{ const u=_usuarioReal(); return u && u.id; }catch(e){ return null; } };
+  // «Ver Polen System de…»: se ve exactamente lo que ve esa persona (si no es admin, solo su propio módulo).
+  const quien = () => (window._simUserId && typeof _usuarioActual==='function') ? _usuarioActual() : _usuarioReal();
+  const esAdmin = () => { try{ return _rolesDe(quien()).includes('admin'); }catch(e){ return false; } };
+  const yoId = () => { try{ const u=quien(); return u && u.id; }catch(e){ return null; } };
   const miembro = id => (appData.members||[]).find(m=>m.id===id) || {id, nombre:'(sin nombre)'};
   const corto = id => { const m=miembro(id); return String(m.nombre||m.apodo||'').split(' ')[0]; };
   const largo = id => { const m=miembro(id); return m.nombre || m.apodo || ''; };
@@ -45795,7 +45797,7 @@ window.diagnosePolen = function(){
       $('#au-fcalc').innerHTML=t; const mi=++tq;
       try{ const {data}=await window.sbAuth.rpc('polen_ausencia_quien_fuera',{p_desde:de,p_hasta:ha}); if(mi===tq && data && data.length) $('#au-fcalc').innerHTML += `<br><span class="au-muted">Esos días también estará fuera: ${data.map(r=>esc(r.nombre)).join(', ')}.</span>`; }catch(e){} };
     tps(); ['#au-fde','#au-fha'].forEach(s=>$(s).addEventListener('change',()=>{ if(s==='#au-fde' && !$('#au-fha').value) $('#au-fha').value=$('#au-fde').value; calc(); }));
-    $('[data-env]').onclick=async()=>{ const de=$('#au-fde').value, ha=$('#au-fha').value; if(!de||!ha||D(ha)<D(de)) return toast('Revisa las fechas');
+    $('[data-env]').onclick=async()=>{ if(window._simUserId){ toast('Estás viendo el sistema de otra persona: no puedes enviar solicitudes por ella.'); return; } const de=$('#au-fde').value, ha=$('#au-fha').value; if(!de||!ha||D(ha)<D(de)) return toast('Revisa las fechas');
       const b=$('[data-env]'); b.disabled=true; let cert=null; try{ if(AU.ft==='med') cert=await subirCert($('#au-ffile').files[0], yo); }catch(e){ b.disabled=false; return; }
       const {error}=await window.sbAuth.from('polen_ausencia_solicitudes').insert({member_id:yo, tipo:AU.ft, desde:de, hasta:ha, mensaje:$('#au-fmsg').value||null, cert_path:cert});
       if(error){ b.disabled=false; return toast('No se pudo enviar: '+error.message); }
