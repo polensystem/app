@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 628;
+const APP_VERSION = 629;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46826,6 +46826,15 @@ ${pend.length? pend.map(p=>`<div style="display:flex;align-items:center;gap:0.6r
 </div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">❗ Preguntas reportadas · ${A.reportes.length}</div>
 ${A.reportes.length? A.reportes.map(r=>`<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.78rem"><b>${esc(r.nombre)}</b> · ${esc(r.motivo||'')}<div style="margin:0.3rem 0">${esc(r.pregunta)}</div><div style="font-size:0.72rem;color:var(--text3)">Respondió: <b style="color:var(--text)">${esc(r.respuesta||'—')}</b> · Oficial: <b style="color:var(--text)">${esc(r.oficial)}</b></div>${r.argumento?`<div style="font-size:0.72rem;margin-top:0.3rem;padding-left:0.5rem;border-left:2px solid #E8692F">«${esc(r.argumento)}»</div>`:''}<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem"><button onclick="RACHA.resolver('${r.id}','razon',false)" style="font-size:0.7rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:#1F9A52;color:#fff;cursor:pointer;font-family:var(--font)">Darle la razón</button><button onclick="RACHA.resolver('${r.id}','razon',true)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font)">Darle la razón y corregir</button><button onclick="RACHA.resolver('${r.id}','mantener',false)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font)">Mantener la oficial</button></div></div>`).join('') : '<div style="font-size:0.78rem;color:var(--text3)">No hay reportes pendientes.</div>'}
+</div>
+<div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">Comodines de cada uno</div>
+<div style="display:grid;grid-template-columns:1fr auto auto;gap:0.15rem 0.9rem;align-items:center;font-size:0.76rem">
+  <span></span><span style="font-size:0.62rem;color:var(--text3);font-weight:700">◈ Normales</span><span style="font-size:0.62rem;color:var(--text3);font-weight:700">★ Dorados</span>
+  ${(A.jugadores||[]).map(j=>{ const d=j.disp||{}; const n=(+d.mes||0)+(+d.ganados||0), g=(+d.dorado_mes||0)+(+d.dorado_ganados||0);
+    const extra = (+d.ganados||0) ? ` <span style="font-size:0.64rem;color:var(--text3)">(${d.ganados} dado${+d.ganados===1?'':'s'})</span>` : '';
+    return `<span style="padding:0.28rem 0;border-bottom:1px solid var(--border)">${esc(j.nombre)}</span><span style="padding:0.28rem 0;border-bottom:1px solid var(--border);font-weight:650;text-align:center;${n?'':'color:var(--text3)'}">${n}${extra}</span><span style="padding:0.28rem 0;border-bottom:1px solid var(--border);font-weight:650;text-align:center;${g?'color:#B8860B':'color:var(--text3)'}">${g}</span>`; }).join('')}
+</div>
+<div style="font-size:0.66rem;color:var(--text3);margin-top:0.5rem;line-height:1.4">Los del mes se renuevan el 1.º de cada mes. Los dados por admin o PM no vencen.</div>
 </div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🎁 Dar comodines</div>
 <div style="font-size:0.74rem;color:var(--text3);margin-bottom:0.6rem;line-height:1.4">Para quien se los ganó. Se suman a los suyos, no vencen y sirven para salvar la racha o en la tienda de Polito.</div>
