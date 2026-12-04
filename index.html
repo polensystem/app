@@ -2,7 +2,8 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<script id="polito-engine" src="polito-engine.js?v=1.0.1" defer></script>
+<script id="polito-engine" src="polito-engine.js?v=1.1.0" defer></script>
+<script id="polito-closet" src="polito-closet.js?v=1.0.0" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -5694,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 617;
+const APP_VERSION = 618;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20662,13 +20663,14 @@ function _politoFoto(o){
   return url;
 }
 // Look de cada persona (llega con el armario; por ahora nadie tiene ropa): { look:{hat,eye,neck,bag,shoe,tat}, duenio:[ids], pet:{kind,color} }
-function _tripLookDe(id){ const a = window._politoArmario && window._politoArmario[id]; if(!a || !a.look) return {}; const own = new Set(a.duenio||[]); const w={}; Object.keys(a.look).forEach(k=>{ if(own.has(a.look[k])) w[k]=a.look[k]; }); return { outfit:w, pet:a.pet||null }; }
+function _tripLookDe(id){ const a = window._politoArmario && window._politoArmario[id]; if(!a || !a.look) return {}; const own = new Set(a.duenio||[]); const w={}; Object.keys(a.look).forEach(k=>{ if(own.has(a.look[k])) w[k]=a.look[k]; }); return { outfit:w, pet: typeof a.pet==='string' ? (window.PolitoCloset ? window.PolitoCloset.petObj(a.pet) : null) : (a.pet||null) }; }
 async function _tripPolitos(cont){
   const els = [...cont.querySelectorAll('.trip-flip[data-polito]')];
   if(!els.length || !window.RACHA || !window.RACHA.de) return;
   const esperar3D = ()=> window.Polito ? Promise.resolve() : new Promise(r=>{ const sc=document.getElementById('polito-engine'); if(sc) sc.addEventListener('load', r, { once:true }); setTimeout(r, 9000); });
   const libre = ()=> new Promise(r=> window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 120));
   await esperar3D();
+  if(window.PolitoCloset && !window._politoArmarioListo){ try{ await window.PolitoCloset.cargarTodos(); window._politoArmarioListo = true; }catch(e){} }
   for(const el of els){
     if(!el.isConnected) return;
     const id = el.dataset.polito;
@@ -46292,6 +46294,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
       D = r.data; D._yoReal = D.yo; D._juegoReal = D.juego;
       aplicarSim(); calcular();
       if(D.juego && !window._simUserId) registrarHitos();
+      closetListo(PC=>{ configCloset(); PC.cargarTodos().then(()=>{ window._politoArmarioListo = true; document.querySelectorAll('.rch-p2').forEach(el=>{ if(el.__p) vestirPolito(el.__p); }); }); });
       return D;
     })();
     try{ return await cargando; }catch(e){ cargando=null; console.warn('[Racha]', e && e.message); return null; }
@@ -46341,6 +46344,26 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   function vestirPolito(p){
     const a = window._politoArmario && D && window._politoArmario[D.yo];
     if(a && a.look) p.vestir(a.look, { duenio: a.duenio || [] });
+    if(a && a.pet && window.PolitoCloset) p.mascota(window.PolitoCloset.petObj(a.pet), { probar:true });
+  }
+  // Closet de Polito (polito-closet.js): se abre tocando a Polito, con «Mi closet» o desde tu ventana de racha.
+  function closetListo(fn){
+    if(window.PolitoCloset) return fn(window.PolitoCloset);
+    const sc = document.getElementById('polito-closet'); if(sc) sc.addEventListener('load', ()=>{ try{ fn(window.PolitoCloset); }catch(e){} }, { once:true });
+  }
+  function configCloset(){
+    closetListo(PC=>PC.config({
+      entrada: ()=>entradaPolito(),
+      maxDorados: ()=> (RACHA_LABS && ST) ? (ST.nd|0) : 0,
+      onCambio: ()=>{
+        const a = (window._politoArmario||{})[D && D.yo] || {};
+        document.querySelectorAll('.rch-p2').forEach(el=>{ if(!el.__p) return; try{ el.__p.vestir(a.look||{}, { duenio: a.duenio||[] }); el.__p.mascota(a.pet ? window.PolitoCloset.petObj(a.pet) : null, { probar:true }); }catch(e){} });
+      }
+    }));
+  }
+  function abrirCloset(vista){
+    if(window._simUserId){ return; }
+    cerrar(); closetListo(PC=>{ configCloset(); PC.abrir({ vista }); });
   }
   function aplicarCara(p, cara){
     if(P2D_EVENTO[cara]) p.set(entradaPolito(P2D_EVENTO[cara]));
@@ -46368,6 +46391,8 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
 .rch-card{position:relative;box-sizing:border-box;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow);padding:0.8rem 1.2rem 0.8rem 0.6rem;display:flex;align-items:center;gap:0.9rem;grid-column:span 2;height:100%;overflow:hidden;cursor:pointer}
 #rch-info{gap:0.6rem!important;justify-content:center}
 #racha-mod .rch-dots{gap:0.3rem}
+.rch-closet{height:24px;padding:0 11px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:rgba(255,255,255,.85);font-family:var(--font);font-size:11.5px;font-weight:650;color:#1C1F23;cursor:pointer;white-space:nowrap}
+.rch-closet:hover{background:#1C1F23;color:#fff}
 .rch-eqchip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:0.7rem;font-weight:700;background:#1C1F23;color:#fff}
 @media (max-width:1300px){#rch-pol{width:116px!important;height:116px!important;margin:-8px -6px -8px -14px!important}#racha-mod .rch-num{font-size:2.6rem}#racha-mod .rch-dot{width:19px!important;height:19px!important}#racha-mod{padding-right:0.9rem!important}}
 .rch-num{font-size:3.2rem;font-weight:250;letter-spacing:-2px;line-height:0.85}
@@ -46450,7 +46475,8 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
       mod.innerHTML = '<div id="rch-pol" style="flex:none;width:148px;height:148px;margin:-22px -6px -22px -16px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
     const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
     const slot = mod.querySelector('#rch-pol');
-    if(!slot.firstElementChild){ slot.innerHTML = politoHTML('regla', 148, 'liviano'); montar(slot); }
+    if(!slot.firstElementChild){ slot.innerHTML = politoHTML('regla', 148, 'liviano'); montar(slot); slot.title='Mi closet: viste a tu Polito'; slot.style.cursor='pointer'; slot.onclick = ev=>{ ev.stopPropagation(); abrirCloset(); }; }
+    if(!pintarModulo._premio && !window._simUserId){ pintarModulo._premio = true; setTimeout(()=>closetListo(PC=>{ configCloset(); PC.revisarPremio(); }), 2500); }
     else { const el = slot.firstElementChild; if(el.__p) el.__p.set(entradaPolito()); }
     if(!pintarModulo._t){ pintarModulo._t = setInterval(()=>{ const el=document.querySelector('#rch-pol .rch-p2'); if(!el || !el.isConnected){ return; } try{ calcular(); el.__p && el.__p.set(entradaPolito()); }catch(e){} }, 60000); }
     mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
@@ -46463,7 +46489,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${chipsSys(false)}${st.equipo ? `<span class="rch-eqchip" title="Racha del equipo: ${st.equipo.n} ${st.equipo.n===1?'día':'días'} con todos en los dos sistemas"><svg width="15" height="12" viewBox="0 0 30 22" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="currentColor"/><circle cx="21" cy="7" r="3.6" fill="currentColor" opacity=".7"/><path d="M1.5 21c0-5 3.8-8 8.5-8s8.5 3 8.5 8z" fill="currentColor"/><path d="M17 21c.3-3.6 2-6.2 4.3-6.2 3.4 0 6.2 2.4 6.2 6.2z" fill="currentColor" opacity=".7"/></svg>${st.equipo.n}</span>` : ''}</div>
-    ${RACHA_LABS ? pillDorada(st.nd) : ''}
+    <span style="display:flex;align-items:center;gap:6px">${RACHA_LABS ? pillDorada(st.nd) : ''}<button class="rch-closet" onclick="event.stopPropagation();RACHA.closet()" title="Viste a tu Polito">Mi closet</button></span>
   </div>`;
   }
 
@@ -46492,7 +46518,7 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
     pop('regla', dor, RACHA_LABS ? pillDorada(st.nd, true) : '',
       `<span style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:96px;font-weight:200;letter-spacing:-0.06em;line-height:.8">${st.n}</span><span style="font-size:17px;font-weight:600;color:#4A505C;line-height:1.05;margin-bottom:-3px">${st.n===1?'día de':'días de'}<br>racha</span></span>`,
       sub, medio,
-      izq + `<span style="display:flex;gap:4px;align-items:center">${RACHA_LABS?'<button class="rch-btn2" onclick="RACHA.muro()" title="Las respuestas creativas con las que el equipo salvó su racha dorada">Ideas del equipo</button>':''}<button class="rch-btn" style="padding:0 30px" onclick="RACHA.cerrar()">¡Vamos!</button></span>`);
+      izq + `<span style="display:flex;gap:4px;align-items:center">${RACHA_LABS?'<button class="rch-btn2" onclick="RACHA.muro()" title="Las respuestas creativas con las que el equipo salvó su racha dorada">Ideas del equipo</button>':''}<button class="rch-btn2" onclick="RACHA.closet()" title="Viste a tu Polito">Mi closet</button><button class="rch-btn" style="padding:0 30px" onclick="RACHA.cerrar()">¡Vamos!</button></span>`);
   }
   function abrirSusto(){
     pop('susto', RACHA_LABS && ST.nd>0, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
@@ -46733,7 +46759,7 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
   }
 
   window.RACHA = { dashboard, admin, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
-    semana:abrirSemana,
+    semana:abrirSemana, closet:(v)=>abrirCloset(v),
     // Para la Tripulación: racha de cualquier miembro (carga los datos si hace falta)
     de: async (id)=>{ if(!D) await cargar(); if(!D || !rachaDe) return null; const r = rachaDe(id); r.estado = window.Polito ? window.Polito.stateFor({ dias: r.n, diasDorados: r.nd }).estado : null; r.juega = (D.miembros||[]).some(x=>x.id===id); return r; },
     _test:{ abrirSusto, abrirHito, abrirComodin, abrirComodinDorado, abrirDorado, abrirMuro, abrirRiesgo, abrirEquipo, flash:()=>{ Q={ tipo:'dorado', n:3, preguntas:[], i:0, resp:[], fecha:ST&&ST.prev }; return flash(); }, calcular:()=>ST } };

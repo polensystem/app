@@ -79,6 +79,7 @@ function shoe(o){
   return s+(o.extra?o.extra(T,sH):'');
 }
 const S={
+ santa:{n:'Botas de Santa',col:'navidad',svg:shoe({uc:'#d6283a',uh:44,sH:14,sc:'#191919',line:'#2b2b2b',extra:T=>`<rect x="-52" y="${T-6}" width="104" height="20" rx="10" fill="#fff" stroke="#e1e5ec" stroke-width="3"/><circle cx="-30" cy="${T+3}" r="3" fill="#e4e8ef"/><circle cx="20" cy="${T+6}" r="3" fill="#e4e8ef"/><path d="M-30,${T+26}Q-20,${T+20} -10,${T+26}" stroke="#ee5a66" stroke-width="4" fill="none" stroke-linecap="round"/>`})},
  botasRosa:{n:'Botas rosadas',svg:shoe({uc:'#f6c1cf',uh:40,sH:12,sc:'#fff',toe:'#fff',lace:'#7a3b4a',collar:'#eca5b8',line:'#f1d3db'})},
  botasBl:{n:'Botas blancas',svg:shoe({uc:'#fbf8f3',uh:36,sH:18,sc:'#c7c0ee',lugs:'#a99fe0',lace:'#191919',collar:'#e7e0d4',toe:'#f1ece3'})},
  mary:{n:'Plataformas lila',svg:shoe({uc:'#cdbff2',uh:18,sH:26,sc:'#b9a8ea',line:'#a996e3',extra:T=>`<rect x="-48" y="${T+4}" width="96" height="9" rx="4" fill="#ab98e6"/><rect x="18" y="${T+1}" width="15" height="15" rx="3" fill="none" stroke="#f1edff" stroke-width="3.5"/>`})},
@@ -162,12 +163,14 @@ const HATS=Object.assign({
  gorrita:{n:'Gorrita',lift:26,svg:`<g transform="rotate(-10)"><path d="M-64,24C-64,-34 64,-34 64,24Z" fill="${PK}"/><path d="M0,-30V22" stroke="${PKD}" stroke-width="3"/><path d="M30,22C70,14 104,20 112,30C96,40 62,40 26,32Z" fill="${PKD}"/><path d="M-64,22C-30,12 30,12 64,22L64,30C30,20 -30,20 -64,30Z" fill="${PKD}"/><circle cy="-30" r="7" fill="#fff"/></g>`},
  gorra:{n:'Gorra',lift:40,svg:`<path d="M-88,34C-90,-50 90,-50 88,34Z" fill="${GR}"/><path d="M-46,32C-50,-22 50,-22 46,32Z" fill="#fff"/><path d="M-84,30C-120,26 -146,36 -140,46C-112,52 -84,44 -70,38Z" fill="${GRD}"/><circle cy="-40" r="8" fill="${GRD}"/><text y="20" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="36" fill="#191919">P</text>`},
  gorro:{n:'Gorro de frío',lift:50,svg:`<path d="M-88,40C-92,-66 92,-66 88,40Z" fill="${PK}"/><path d="M-84,-4C-40,-16 40,-16 84,-4M-70,-34C-30,-44 30,-44 70,-34" stroke="#fff" stroke-width="10" fill="none"/><rect x="-96" y="18" width="192" height="34" rx="16" fill="${PKD}"/><path d="${ribs}" stroke="${PK}" stroke-width="4"/><circle cx="48" cy="-56" r="22" fill="#fff"/>`},
+ santa:{n:'Gorro de Santa',lift:50,col:'navidad',svg:`<path d="M-86,30C-86,-44 -28,-82 32,-76C72,-72 98,-42 106,-4L86,4C80,-22 64,-38 46,-40C70,-12 86,8 86,30Z" fill="#d6283a"/><path d="M-60,-30C-40,-56 -6,-70 26,-70" stroke="#ee5a66" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="-98" y="16" width="196" height="36" rx="18" fill="#fff" stroke="#e1e5ec" stroke-width="3"/><path d="M-80,26Q-70,22 -60,28M-30,24Q-20,20 -10,26M20,26Q30,21 40,27M62,24Q72,20 82,26" stroke="#e4e8ef" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="100" cy="2" r="20" fill="#fff" stroke="#e1e5ec" stroke-width="3"/><circle cx="94" cy="-4" r="6" fill="#eef1f6"/>`},
  corona:{n:'Corona',lift:44,svg:`<path d="M-62,24L-70,-30L-34,-4L0,-48L34,-4L70,-30L62,24Z" fill="${GO}" stroke="#d49500" stroke-width="4" stroke-linejoin="round"/><circle cy="6" r="9" fill="${PK}"/><circle cx="-38" cy="10" r="6" fill="#59b2ef"/><circle cx="38" cy="10" r="6" fill="#59b2ef"/><circle cy="-48" r="6" fill="#fff"/>`}},W2.H);
 const EYEW=Object.assign({sol:{n:'Gafas de sol',svg:`<rect x="-98" y="-26" width="196" height="11" rx="5" fill="#191919"/><path d="M-92,-20H-6V-4C-6,26 -26,38 -48,38C-72,38 -92,24 -92,-4Z M92,-20H6V-4C6,26 26,38 48,38C72,38 92,24 92,-4Z" fill="#191919"/><path d="M-78,-10L-58,-10L-82,18Z M14,-10L34,-10L10,18Z" fill="#fff" opacity=".5"/>`}},W2.G);
 const arc=(n,f)=>Array.from({length:n},(_,i)=>{const t=i/(n-1),x=-72+144*t,y=-6+52*t*(1-t)*2;return f(x,y,i,t)}).join('');
 const NECK={
  perlas:{n:'Collar de perlas',svg:arc(13,(x,y)=>`<circle cx="${x}" cy="${y}" r="8.5" fill="#fff"/><circle cx="${x-2.5}" cy="${y-2.5}" r="2.5" fill="#dfe6ee"/>`)},
  cadena:{n:'Cadena de oro',svg:arc(15,(x,y,i)=>`<ellipse cx="${x}" cy="${y}" rx="${i%2?7:5}" ry="${i%2?4.5:6}" fill="none" stroke="${GO}" stroke-width="3.5"/>`)+`<circle cy="44" r="16" fill="${GO}" stroke="#d49500" stroke-width="3"/><path d="M0,33L3.5,41H12L5,46L8,55L0,49L-8,55L-5,46L-12,41H-3.5Z" fill="#d49500"/>`},
+ bufandaNav:{n:'Bufanda navideña',col:'navidad',svg:`<path d="M-74,-8Q0,46 74,-8" stroke="#d6283a" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M-74,-8Q0,46 74,-8" stroke="#fff" stroke-width="28" fill="none" stroke-dasharray="9 23"/><path d="M-74,-8Q0,46 74,-8" stroke="#2f9e4a" stroke-width="6" fill="none" stroke-dasharray="9 23" stroke-dashoffset="-16"/><g transform="translate(34,16) rotate(-10)"><rect x="-15" y="0" width="30" height="74" rx="7" fill="#d6283a"/><rect x="-15" y="16" width="30" height="9" fill="#fff"/><rect x="-15" y="40" width="30" height="9" fill="#fff"/><rect x="-15" y="30" width="30" height="4" fill="#2f9e4a"/><path d="M-11,74V86M-4,74V88M4,74V88M11,74V86" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`},
  punk:{n:'Collar de púas',svg:`<path d="M-72,-6Q0,46 72,-6" stroke="${PK}" stroke-width="14" fill="none"/>`+arc(7,(x,y)=>`<path d="M${x-6},${y+5}L${x},${y+20}L${x+6},${y+5}Z" fill="#fff"/>`)}};
 const BAGS={
  cartera:{n:'Cartera',svg:`<path d="M-84,84C-20,120 60,160 92,200" stroke="${PK}" stroke-width="7" fill="none"/><g transform="translate(100,228) rotate(-8)"><path d="M-40,-24H40L46,26C46,32 42,36 36,36H-36C-42,36 -46,32 -46,26Z" fill="${PK}"/><path d="M-40,-24H40L36,4C20,12 -20,12 -36,4Z" fill="${PKD}"/><circle cy="8" r="7" fill="${GO}"/></g>`},
@@ -182,8 +185,8 @@ const SHOES=W2.S;
 const SLOTS={hat:['Cabeza',HATS],eye:['Ojos',EYEW],neck:['Cuello',NECK],bag:['Cartera',BAGS],shoe:['Zapatos',SHOES],tat:['Tatuaje',TATS]};
 const PET_COLS=[['naranja','Naranja','#f26d21','#cf5414'],['caramelo','Caramelo','#f0a245','#d8812a'],['negro','Negro','#2b2b2b','#151515'],['blanco','Blanco','#f7f4ee','#d8d2c6'],['gris','Gris','#9a9aa0','#737378'],['crema','Crema','#f1d6ab','#d8b884'],['rosa','Rosa','#f7a6c3','#e0819f'],['verde','Verde Polito','#77e239','#4fb51a']];
 const CATALOG=[];
-for(const s in SLOTS)for(const k in SLOTS[s][1])CATALOG.push({id:`${s}.${k}`,slot:s,zona:SLOTS[s][0],nombre:SLOTS[s][1][k].n});
-for(const kind of['dog','cat'])for(const c of PET_COLS)CATALOG.push({id:`pet.${kind}.${c[0]}`,slot:'pet',zona:'Mascota',nombre:`${kind==='dog'?'Perro':'Gato'} ${c[1].toLowerCase()}`});
+for(const s in SLOTS)for(const k in SLOTS[s][1])CATALOG.push({id:`${s}.${k}`,slot:s,zona:SLOTS[s][0],nombre:SLOTS[s][1][k].n,coleccion:SLOTS[s][1][k].col||null});
+for(const kind of['dog','cat'])for(const c of PET_COLS)CATALOG.push({id:`pet.${kind}.${c[0]}`,slot:'pet',zona:'Mascota',nombre:`${kind==='dog'?'Perro':'Gato'} ${c[1].toLowerCase()}`}); CATALOG.push({id:'pet.reno.rodolfo',slot:'pet',zona:'Mascota',nombre:'Rodolfo',coleccion:'navidad'});
 function getItem(id){if(!id)return null;const [s,k]=id.split('.');return SLOTS[s]&&SLOTS[s][1][k]||null}
 /* Reglas de desbloqueo (las mismas de la racha dorada): una elección a los 5 días dorados y luego cada 10. Mascota a los 50. */
 function eleccionesGanadas(maxDiasDorados){const d=+maxDiasDorados||0;return (d>=5?1:0)+Math.floor(d/10)}
@@ -291,7 +294,7 @@ class Polito{
   return o;
  }
  mascota(p,opt={}){
-  if(p&&p.kind&&opt.diasDoradosMax!=null&&!opt.probar&&!mascotaDesbloqueada(opt.diasDoradosMax))p=null;
+  if(p&&p.kind&&p.kind!=='reno'&&opt.diasDoradosMax!=null&&!opt.probar&&!mascotaDesbloqueada(opt.diasDoradosMax))p=null; /* Rodolfo (Navidad) no pide 50 días dorados */
   this.pet=p&&p.kind?{kind:p.kind,col:Math.max(0,PET_COLS.findIndex(c=>c[0]===p.color))}:{kind:null,col:0};
   this._drawPet();this._petHop();
  }
@@ -523,13 +526,13 @@ class Polito{
  /* ---------- mascota ---------- */
  _drawPet(){
   const g=this.el.pet,pet=this.pet;if(!pet.kind){g.innerHTML='';return}
-  const [, ,C,Dk]=PET_COLS[pet.col],light=pet.col===3||pet.col===5,L=light?Dk:'#fff',ink='#191919';
+  const reno=pet.kind==='reno';let [, ,C,Dk]=PET_COLS[pet.col];if(reno){C='#9b5a33';Dk='#6f3c1e'}const light=!reno&&(pet.col===3||pet.col===5),L=light?Dk:'#fff',ink='#191919';
   const sad=this.cur&&['sad','cry','dead','collapse'].includes(this.cur.mode);
   const sprout=(x,y)=>{const c=sad?'#93ac31':GR;return `<g data-k="pSp" transform="translate(${x},${y})"><g transform="rotate(${sad?40:0})"><path d="M0,0V-14" stroke="${sad?'#7d8f2a':GRD}" stroke-width="4" stroke-linecap="round"/><path d="M0,-12C-4,-26 -20,-28 -26,-20C-20,-10 -8,-8 0,-12Z" fill="${c}"/><path d="M0,-14C4,-32 22,-36 30,-26C24,-14 10,-10 0,-14Z" fill="${c}"/></g></g>`};
-  let h=`<ellipse cx="0" cy="4" rx="${pet.kind==='dog'?62:52}" ry="7" fill="currentColor" opacity=".12"/><g data-k="pBody">`;
-  if(pet.kind==='dog'){const leg=(id,x,c)=>`<g data-k="${id}"><rect x="${x-8}" y="-46" width="16" height="46" rx="8" fill="${c}"/></g>`;
+  let h=`<ellipse cx="0" cy="4" rx="${(pet.kind==='dog'||pet.kind==='reno')?62:52}" ry="7" fill="currentColor" opacity=".12"/><g data-k="pBody">`;
+  if((pet.kind==='dog'||pet.kind==='reno')){const leg=(id,x,c)=>`<g data-k="${id}"><rect x="${x-8}" y="-46" width="16" height="46" rx="8" fill="${c}"/></g>`;
    h+=leg('pl1',-36,Dk)+leg('pl2',26,Dk)+`<g data-k="pTail"><path d="M-50,-68C-62,-74 -66,-88 -64,-100" stroke="${C}" stroke-width="10" fill="none" stroke-linecap="round"/></g><rect x="-58" y="-80" width="104" height="46" rx="23" fill="${C}"/>`+leg('pl3',-46,C)+leg('pl4',34,C)
-    +`<g data-k="pHead"><path d="M30,-74L46,-118L72,-110L56,-66Z" fill="${C}"/><path d="M40,-82L62,-92" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="-80" r="4.5" fill="${GR}"/><ellipse cx="60" cy="-112" rx="27" ry="21" fill="${C}"/><rect x="60" y="-118" width="30" height="20" rx="10" fill="${C}"/><circle cx="90" cy="-112" r="7" fill="${ink}"/><g data-k="pEye"><path d="M56,-118Q62,-113 68,-118" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/></g><g data-k="pEar"><path d="M40,-122C34,-140 44,-150 50,-146C54,-138 54,-128 48,-118Z" fill="${Dk}"/></g>${sprout(60,-130)}</g>`;
+    +`<g data-k="pHead">${reno?`<g stroke="#c99a62" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M48,-128C40,-146 30,-156 18,-160M38,-146L30,-168M30,-154L12,-150"/><path d="M70,-128C74,-148 84,-158 98,-160M80,-148L78,-170M88,-156L104,-150"/></g>`:''}<path d="M30,-74L46,-118L72,-110L56,-66Z" fill="${C}"/><path d="M40,-82L62,-92" stroke="${ink}" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="-80" r="4.5" fill="${GR}"/><ellipse cx="60" cy="-112" rx="27" ry="21" fill="${C}"/><rect x="60" y="-118" width="30" height="20" rx="10" fill="${C}"/>${reno?`<circle cx="92" cy="-112" r="15" fill="#ff4b52" opacity=".25"/><circle cx="92" cy="-112" r="9.5" fill="#e8242f"/><circle cx="89" cy="-115" r="3" fill="#fff" opacity=".8"/>`:`<circle cx="90" cy="-112" r="7" fill="${ink}"/>`}<g data-k="pEye"><path d="M56,-118Q62,-113 68,-118" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/></g><g data-k="pEar"><path d="M40,-122C34,-140 44,-150 50,-146C54,-138 54,-128 48,-118Z" fill="${Dk}"/></g>${sprout(60,-130)}</g>`;
   }else{
    h+=`<g data-k="pTail"><path d="M34,-24C70,-40 70,-80 56,-112C50,-126 56,-140 66,-146" stroke="${C}" stroke-width="15" fill="none" stroke-linecap="round"/></g><path d="M-46,0C-62,0 -66,-22 -60,-42L-34,-128H34L60,-42C66,-22 62,0 46,0Z" fill="${C}"/><path d="M-24,-96C-22,-62 -16,-30 -10,-8M0,-96V-6M24,-96C22,-62 16,-30 10,-8" stroke="${L}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-20,-8C-26,-2 -14,4 -2,2M20,-8C26,-2 14,4 2,2" stroke="${L}" stroke-width="2.5" fill="none"/>`
     +`<g data-k="pHead"><path d="M-44,-160L-38,-206L-8,-184Z M44,-160L38,-206L8,-184Z" fill="${C}" stroke="${C}" stroke-width="8" stroke-linejoin="round"/><path d="M-34,-176L-33,-196L-18,-184Z M34,-176L33,-196L18,-184Z" fill="${L}"/><ellipse cx="0" cy="-152" rx="50" ry="44" fill="${C}"/><path d="M-40,-128C-38,-120 -34,-114 -30,-110M40,-128C38,-120 34,-114 30,-110" stroke="${L}" stroke-width="2.5" fill="none"/><g data-k="pEye"><ellipse cx="-16" cy="-158" rx="4.5" ry="6" fill="${ink}"/><ellipse cx="16" cy="-158" rx="4.5" ry="6" fill="${ink}"/></g><path d="M-6,-144Q0,-140 6,-144Q4,-137 0,-136Q-4,-137 -6,-144Z" fill="${ink}"/><path d="M-62,-150Q-44,-152 -28,-146M-58,-140Q-44,-142 -30,-140M62,-150Q44,-152 28,-146M58,-140Q44,-142 30,-140" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${sprout(0,-194)}</g>`}
@@ -540,12 +543,12 @@ class Polito{
   const pet=this.pet;if(!pet.kind||!this.pq)return;const q=this.pq,P_=this.petP,cur=this.cur;
   const dead=cur&&cur.mode==='dead',happy=cur&&['happy','diva','euphoric','fly','material'].includes(cur.mode);
   P_.react=Math.max(0,P_.react-dt);let walk=0;
-  if(pet.kind==='dog'&&!dead&&full){walk=1;P_.x+=P_.dir*(happy?70:42)*dt;if(P_.x<425){P_.x=425;P_.dir=1}if(P_.x>490){P_.x=490;P_.dir=-1}}
+  if((pet.kind==='dog'||pet.kind==='reno')&&!dead&&full){walk=1;P_.x+=P_.dir*(happy?70:42)*dt;if(P_.x<425){P_.x=425;P_.dir=1}if(P_.x>490){P_.x=490;P_.dir=-1}}
   P_.hop=Math.max(0,P_.hop-dt);const hy=P_.hop>0?-Math.sin((1-P_.hop/.45)*Math.PI)*45:0;
-  if(pet.kind==='cat')P_.x=505;const sc=pet.kind==='dog'?1.05:.95,face=pet.kind==='dog'?P_.dir:1;
+  if(pet.kind==='cat')P_.x=505;const sc=(pet.kind==='dog'||pet.kind==='reno')?1.05:.95,face=(pet.kind==='dog'||pet.kind==='reno')?P_.dir:1;
   this.el.pet.setAttribute('transform',`translate(${P_.x.toFixed(1)},${(this.feet[1]+2).toFixed(1)}) scale(${sc*face},${sc})`);
   const sp=happy?9:4;
-  if(pet.kind==='dog'){const a=walk?Math.sin(t*(happy?14:9))*22:0;
+  if((pet.kind==='dog'||pet.kind==='reno')){const a=walk?Math.sin(t*(happy?14:9))*22:0;
    q.pl1.setAttribute('transform',`rotate(${a},-36,-40)`);q.pl4.setAttribute('transform',`rotate(${a},34,-40)`);q.pl2.setAttribute('transform',`rotate(${-a},26,-40)`);q.pl3.setAttribute('transform',`rotate(${-a},-46,-40)`);
    q.pBody.setAttribute('transform',`translate(0,${(hy+(walk?-Math.abs(Math.sin(t*(happy?14:9)))*3:0)+(dead?8:0)).toFixed(1)})`);
    q.pTail.setAttribute('transform',`rotate(${(dead?20:Math.sin(t*(happy?22:12))*18).toFixed(1)},-50,-68)`);
@@ -583,7 +586,7 @@ class Polito{
 
 /* ================= 8. EXPORT ================= */
 window.Polito={
- version:'1.0',
+ version:'1.1',
  mount:(el,opt)=>new Polito(el,opt),
  stateFor,materialPara,estadoBase,eleccionesGanadas,mascotaDesbloqueada,
  STATES,EJES,CATALOG,PET_COLS:PET_COLS.map(c=>({id:c[0],nombre:c[1],color:c[2]})),
