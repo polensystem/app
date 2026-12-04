@@ -5699,7 +5699,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 632;
+const APP_VERSION = 633;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46934,6 +46934,10 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-crop .ed-ch{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.45) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.45) 66.6%,transparent 66.8%),linear-gradient(180deg,transparent 33.2%,rgba(255,255,255,.45) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.45) 66.6%,transparent 66.8%);opacity:0;transition:opacity .2s}
 .ed-crop:hover .ed-ch,.ed-crop.drag .ed-ch{opacity:1}
 .ed-crop .ed-vac{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5F6570;font-size:13px}
+.ed-mod.dz{outline:2px dashed #1C1F23;outline-offset:-10px}
+.ed-mod.dz::after{content:'Suelta el archivo aquí';position:absolute;inset:0;border-radius:34px;background:rgba(215,245,154,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:650;color:#1C1F23;pointer-events:none;z-index:5}
+.ed-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px dashed rgba(28,31,35,.22);background:rgba(255,255,255,.7);font-weight:400}
+.ed-file .ic{width:40px;height:48px;border-radius:8px;background:#1C1F23;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:650;letter-spacing:.04em;flex:none}
 .ed-zoom{display:flex;align-items:center;gap:10px;font-size:12px;color:#5F6570;font-weight:400}
 .ed-zoom input{flex:1;accent-color:#1C1F23;height:auto;padding:0;border:0}
 .ed-edit{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;z-index:2}
@@ -47059,7 +47063,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     if(c.error) throw c.error; if(l.error) throw l.error;
     ED.cursos=c.data||[]; ED.libros=l.data||[]; ED.sugs=s.data||[];
     ED.conClave=new Set((k.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_tiene_clave||x)));
-    const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path)].filter(p=>p && !ED.urls[p]);
+    const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path)].filter(p=>p && !ED.urls[p]);
     if(paths.length){ const r=await S().storage.from(BUCKET).createSignedUrls(paths, 60*60*6); (r.data||[]).forEach(x=>{ if(x.signedUrl) ED.urls[x.path]=x.signedUrl; }); }
     ED.listo=true;
   }
@@ -47159,7 +47163,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function genCover(l){ return `<div class="ed-gen"><b>${esc(l.titulo)}</b><i>${esc(l.autor||'')}</i></div>`; }
   function lomos(libros){
     const alt=l=>{ let h=0; for(const ch of String(l.id)) h=(h*31+ch.charCodeAt(0))>>>0; return 230+(h%50); };
-    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=url(l.url), H=alt(l);
+    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url), H=alt(l);
       return `<a class="ed-bk" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:'tabindex="0"'} title="${esc(l.titulo)}${l.autor?' — '+esc(l.autor):''}" style="--c:${t.a};--ink:${t.ink};--wc:${Math.round(H*0.7)}px;height:${H}px">
         <div class="sp"><span>${esc(l.titulo)}</span></div>
         <div class="cv">${img?pic(img,l):genCover(l)}</div>
@@ -47168,7 +47172,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function portadas(libros){
     const cats={}; libros.forEach(l=>{ const k=l.categoria||'Sin categoría'; (cats[k]=cats[k]||[]).push(l); });
     return Object.keys(cats).map(k=>`<div class="ed-cat"><div class="ed-catt">${esc(k)}</div>
-      <div class="ed-covers">${cats[k].map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=url(l.url);
+      <div class="ed-covers">${cats[k].map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
         return `<a class="ed-cover" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''} title="${esc(l.titulo)}" style="--c:${t.a};--ink:${t.ink}">${img?pic(img,l):genCover(l)}<span class="ed-tipo">${({libro:'Libro',articulo:'Artículo',material:'Material'})[l.tipo]||'Libro'}</span>${puede()?`<button class="ed-edit" data-el="${l.id}" aria-label="Editar" style="top:8px;right:8px;width:30px;height:30px">${ICO.edit}</button>`:''}</a>`; }).join('')}</div>
       <div class="ed-plank"></div></div>`).join('');
   }
@@ -47194,23 +47198,36 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function cerrarModal(){ const o=document.getElementById('ed-ov'); if(o){ document.removeEventListener('keydown',o._k); o.remove(); } }
   const val = (ov,id) => (ov.querySelector('#'+id)||{}).value||'';
 
+  // Arrastrar y soltar archivos sobre toda la ventana
+  function zonaArrastre(ov, manejar){
+    const mod=ov.querySelector('.ed-mod'); let n=0;
+    const tieneArchivos=e=>[...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files');
+    ov.addEventListener('dragenter',e=>{ if(!tieneArchivos(e)) return; e.preventDefault(); n++; mod.classList.add('dz'); });
+    ov.addEventListener('dragover',e=>{ if(!tieneArchivos(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+    ov.addEventListener('dragleave',()=>{ n=Math.max(0,n-1); if(!n) mod.classList.remove('dz'); });
+    ov.addEventListener('drop',e=>{ if(!tieneArchivos(e)) return; e.preventDefault(); n=0; mod.classList.remove('dz'); [...e.dataTransfer.files].forEach(f=>{ if(!manejar(f)) err('No reconozco «'+f.name+'». Usa una imagen'+(manejar.libro?', un PDF o un EPUB':'')); }); });
+  }
+  const esImagen=f=>/^image\//.test(f.type);
+  const esLibro=f=>/\.(pdf|epub)$/i.test(f.name)||/^application\/(pdf|epub\+zip)$/.test(f.type);
   async function subirImagen(file){
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
     const path=`${new Date().getFullYear()}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const r=await S().storage.from(BUCKET).upload(path, file, { contentType:file.type, upsert:false });
+    const tipo=file.type || (ext==='pdf'?'application/pdf':ext==='epub'?'application/epub+zip':undefined);
+    const r=await S().storage.from(BUCKET).upload(path, file, { contentType:tipo, upsert:false });
     if(r.error) throw r.error; return path;
   }
   function campoImagen(ov, actual, o, ratio){
     o=o||{}; const st={ file:null, color:o.color||null, x:+(o.img_x??50), y:+(o.img_y??50), z:+(o.img_zoom??1), src:actual||null };
     const inp=ov.querySelector('#ed-file'), box=ov.querySelector('.ed-crop'), sw=ov.querySelector('#ed-sw'), zr=ov.querySelector('#ed-z'), tx=ov.querySelector('#ed-ftx');
-    box.style.aspectRatio=ratio; if(ratio<1){ box.style.width='190px'; box.style.alignSelf='center'; }
+    box.style.aspectRatio=ratio; const rn=ratio.split('/').map(Number); if(rn[0]/rn[1]<1){ box.style.width='190px'; box.style.alignSelf='center'; }
     const pinta=()=>{ box.innerHTML = st.src ? `<img class="ed-pic" src="${esc(st.src)}" alt="" draggable="false" style="object-position:${st.x}% ${st.y}%;transform:scale(${st.z});transform-origin:${st.x}% ${st.y}%"><div class="ed-ch"></div>` : '<div class="ed-vac">Todavía no hay imagen</div>'; zr.value=st.z; zr.disabled=!st.src; tx.textContent = st.src ? 'Cambiar imagen' : 'Elegir imagen'; };
     if(st.color) sw.style.background=st.color;
     pinta();
     ov.querySelector('#ed-pick').onclick=()=>inp.click();
-    inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; if(f.size>8*1024*1024){ err('La imagen pesa más de 8 MB'); inp.value=''; return; }
+    st.setFile=async f=>{ if(!f) return; if(!/^image\//.test(f.type)){ err('Eso no es una imagen'); return; } if(f.size>8*1024*1024){ err('La imagen pesa más de 8 MB'); return; }
       st.file=f; st.src=URL.createObjectURL(f); st.x=50; st.y=50; st.z=1; pinta();
       st.color=await colorDeImagen(st.src); sw.style.background=st.color; };
+    inp.onchange=()=>{ st.setFile(inp.files[0]); inp.value=''; };
     zr.oninput=()=>{ st.z=+zr.value; const im=box.querySelector('img'); if(im) im.style.transform=`scale(${st.z})`; };
     let d=null;
     box.addEventListener('pointerdown',e=>{ if(!st.src) return; d={ px:e.clientX, py:e.clientY, x:st.x, y:st.y, w:box.clientWidth, h:box.clientHeight }; box.setPointerCapture(e.pointerId); box.classList.add('drag'); });
@@ -47222,7 +47239,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     st.campos=()=>({ img_x:Math.round(st.x*10)/10, img_y:Math.round(st.y*10)/10, img_zoom:Math.round(st.z*100)/100 });
     return st;
   }
-  const htmlImagen = (lbl) => `<div class="ed-f">${lbl} <small>Arrastra para moverla y usa el zoom para encuadrarla. La tarjeta toma el color que más se repite.</small>
+  const htmlImagen = (lbl) => `<div class="ed-f">${lbl} <small>Puedes soltar la imagen aquí. Arrástrala para moverla y usa el zoom para encuadrarla.</small>
       <div class="ed-crop"></div>
       <div class="ed-zoom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg><input id="ed-z" type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:400"><button type="button" class="ed-b gl sm" id="ed-pick"><span id="ed-ftx">Elegir imagen</span></button>
@@ -47250,6 +47267,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Mover a la papelera</button>':'<span></span>'}
         <div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar cambios':'Agregar curso'}</button></div></div>`);
     const img=campoImagen(ov, c.imagen_path&&ED.urls[c.imagen_path], c, '266 / 170');
+    zonaArrastre(ov, f=>{ if(esImagen(f)){ img.setFile(f); return true; } return false; });
     const modo=()=>{ const m=(ov.querySelector('[name=ed-acc]:checked')||{}).value; ov.querySelector('#ed-bg').style.display=m==='google'?'':'none'; ov.querySelector('#ed-bc').style.display=m==='clave'?'':'none'; };
     ov.querySelectorAll('[name=ed-acc]').forEach(r=>r.onchange=modo); modo();
     ov.querySelector('#ed-can').onclick=cerrarModal;
@@ -47283,12 +47301,23 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <label class="ed-f">Tipo<select id="ed-tp"><option value="libro">Libro</option><option value="articulo">Artículo</option><option value="material">Material</option></select></label></div>
       <div class="ed-2"><label class="ed-f">Tema<input id="ed-ca" value="${esc(l.categoria)}" placeholder="Branding, Estrategia…"></label>
       <label class="ed-f">Link<input id="ed-u" type="url" value="${esc(l.url)}" placeholder="https://…"></label></div>
+      <div class="ed-f">Archivo del libro <small>(opcional · PDF o EPUB hasta 100 MB · puedes soltarlo en esta ventana)</small>
+        <div class="ed-file"><span class="ic" id="ed-aic">${l.archivo_path?'✓':'PDF'}</span><div style="flex:1;min-width:0"><div id="ed-anom" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.archivo_path?esc(l.archivo_nombre||'Archivo subido'):'Arrastra el PDF o EPUB aquí'}</div><div style="font-size:12px;color:#5F6570">Si lo subes, al tocar el libro se abre este archivo.</div></div>
+        <button type="button" class="ed-b gl sm" id="ed-apick">${l.archivo_path?'Cambiar':'Elegir'}</button><input type="file" id="ed-af" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden></div></div>
       ${htmlImagen('Portada <small>(si no subes una, se genera con el título)</small>')}
       <label class="ed-f">Color de la portada generada <small>(si no hay imagen)</small><input id="ed-co" type="color" value="${esc(l.color||'#5B6CFF')}" style="height:46px;padding:4px 8px"></label>
       <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Mover a la papelera</button>':'<span></span>'}
         <div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar cambios':'Agregar'}</button></div></div>`);
     ov.querySelector('#ed-tp').value=l.tipo||'libro';
     const img=campoImagen(ov, l.portada_path&&ED.urls[l.portada_path], l.portada_path?l:{img_x:l.img_x,img_y:l.img_y,img_zoom:l.img_zoom}, '150 / 210');
+    const arch={ file:null };
+    const ponArchivo=f=>{ if(f.size>100*1024*1024){ err('El archivo pesa más de 100 MB'); return; } arch.file=f;
+      ov.querySelector('#ed-anom').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB'; ov.querySelector('#ed-aic').textContent=/\.epub$/i.test(f.name)?'EPUB':'PDF';
+      const ti=ov.querySelector('#ed-ti'); if(!ti.value.trim()) ti.value=f.name.replace(/\.(pdf|epub)$/i,'').replace(/[_-]+/g,' ').trim(); };
+    ov.querySelector('#ed-apick').onclick=()=>ov.querySelector('#ed-af').click();
+    ov.querySelector('#ed-af').onchange=e=>{ const f=e.target.files[0]; if(f) ponArchivo(f); e.target.value=''; };
+    const manejarLibro=f=>{ if(esImagen(f)){ img.setFile(f); return true; } if(esLibro(f)){ ponArchivo(f); return true; } return false; }; manejarLibro.libro=true;
+    zonaArrastre(ov, manejarLibro);
     ov.querySelector('#ed-can').onclick=cerrarModal;
     if(ed) ov.querySelector('#ed-borrar').onclick=()=>borrar('polen_edu_libros', l.id, l.titulo);
     ov.querySelector('#ed-ok').onclick=async e=>{
@@ -47296,6 +47325,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       b.disabled=true; b.textContent='Guardando…';
       try{
         const fila={ titulo, autor:val(ov,'ed-au').trim()||null, tipo:val(ov,'ed-tp')||'libro', categoria:val(ov,'ed-ca').trim()||null, url:val(ov,'ed-u').trim()||null, updated_at:new Date().toISOString() };
+        if(arch.file){ b.textContent='Subiendo archivo…'; fila.archivo_path=await subirImagen(arch.file); fila.archivo_nombre=arch.file.name; b.textContent='Guardando…'; }
         if(img.file){ fila.portada_path=await subirImagen(img.file); fila.color=img.color; }
         else if(!l.portada_path) fila.color=val(ov,'ed-co');
         Object.assign(fila, img.campos());
