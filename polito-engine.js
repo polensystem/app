@@ -267,7 +267,8 @@ let SEQ=0;
 class Polito{
  constructor(host,opt={}){
   injectCSS();
-  this.o=Object.assign({modo:'liviano',grano:true,gestoCada:20000,viewBox:'-70 -120 664 664',color:'#191919'},opt);
+  this.o=Object.assign({modo:'liviano',grano:false,gestoCada:20000,viewBox:'-70 -120 664 664',color:'#191919'},opt);
+   this.o.grano=false;   /* v1.3: Polito sin textura, en todo (pedido de Sebas). El grano era un filtro SVG que se recalculaba en cada cuadro: lo más caro del motor. */
   this.I=`p2d${++SEQ}_`;
   this.host=host;host.classList.add('polito2d');host.style.color=this.o.color;
   host.innerHTML=`<svg viewBox="${this.o.viewBox}" xmlns="${NS}" role="img" aria-label="Polito">${skeleton(this.I,this.o.grano)}</svg><div class="pflash"></div>`;
@@ -596,7 +597,7 @@ class Polito{
 
 /* ================= 8. EXPORT ================= */
 window.Polito={
- version:'1.2',
+ version:'1.3',
  mount:(el,opt)=>new Polito(el,opt),
  rendimiento:(o)=>{o=o||{};if(o.fps)CFG.ms=Math.max(16,Math.round(1000/o.fps));return {fps:Math.round(1000/CFG.ms)}},
  stateFor,materialPara,estadoBase,eleccionesGanadas,mascotaDesbloqueada,
