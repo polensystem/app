@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 627;
+const APP_VERSION = 628;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -35774,6 +35774,16 @@ function _usoIniciar(id){
     try{ sb.from('polen_accesos').insert({ miembro_id:id, nombre:s.nombre||s.usuario||'', tipo, dispositivo:disp }).then(r=>{ if(r && r.error) console.warn('[Uso] accesos:', r.error.message); }); }catch(e){}
     _usoLatido(id, 0, 1);
   }
+  // v628: interacciones reales (botones, enlaces, pestañas, campos, enviar). Máximo una por segundo. Se envían cada 30 s.
+  _uso.clics = 0; let _ultClic = 0;
+  const _esInter = el => !!(el && el.closest && el.closest('button,a,[role="button"],[role="tab"],input,select,textarea,label,summary,[onclick],.nav-item,[data-t],[data-acc],[data-id],.tab'));
+  const _sumar = ()=>{ const t=Date.now(); if(t-_ultClic < 1000) return; _ultClic=t; _uso.clics++; };
+  document.addEventListener('click', e=>{ if(e.isTrusted && _esInter(e.target)) _sumar(); }, true);
+  document.addEventListener('keydown', e=>{ if(e.isTrusted && e.key==='Enter' && e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) _sumar(); }, true);
+  const _enviarClics = ()=>{ const n=_uso.clics; if(!n || window._simUserId) return; _uso.clics=0; try{ sb.rpc('polen_uso_clics', { p_miembro:id, p_fecha:_usoHoyStr(), p_clics:n }).then(r=>{ if(r && r.error) _uso.clics += n; }); }catch(e){ _uso.clics += n; } };
+  setInterval(_enviarClics, 30000);
+  window.addEventListener('pagehide', _enviarClics);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) _enviarClics(); });
   _uso.timer = setInterval(()=>{
     if(document.hidden) return;
     if(Date.now() - _uso.ultimoInput > 5*60000) return;   // abierto pero sin usarse: no cuenta
@@ -46287,10 +46297,13 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     (D.labs||[]).forEach(x=>{ (labs[x.m]=labs[x.m]||{})[x.f]=x.min; });
     (D.comodines||[]).forEach(x=>{ (com[x.m]=com[x.m]||{})[x.f]=x.e; });
     const aus = D.ausencias||[];
-    const sys = (m,f)=> ((uso[m]||{})[f]||0) >= MIN_DIA;
-    const lab = (m,f)=> RACHA_LABS && ((labs[m]||{})[f]||0) >= MIN_DIA;
+    // v628: el servidor decide si cada día cuenta (s = System, l = Labs) y si es dorado (d). La regla no viaja al navegador.
+    const dia = {}; (D.dias||[]).forEach(x=>{ (dia[x.m]=dia[x.m]||{})[x.f]=x; });
+    const conDias = Array.isArray(D.dias);
+    const sys = (m,f)=> conDias ? !!((dia[m]||{})[f]||{}).s : ((uso[m]||{})[f]||0) >= MIN_DIA;
+    const lab = (m,f)=> RACHA_LABS && (conDias ? !!((dia[m]||{})[f]||{}).l : ((labs[m]||{})[f]||0) >= MIN_DIA);
     const entro = (m,f)=> sys(m,f) || lab(m,f);          // racha normal: System O Labs
-    const ambos = (m,f)=> sys(m,f) && lab(m,f);          // racha dorada: System Y Labs
+    const ambos = (m,f)=> RACHA_LABS && (conDias ? !!((dia[m]||{})[f]||{}).d : sys(m,f) && lab(m,f));   // racha dorada: los dos
     const congelado = (m,f)=> aus.some(a=>a.m===m && a.d<=f && a.h>=f) || !!(com[m]&&com[m][f]);
     const dias = diasHabiles(170);
     const cadena = (m, ok, desdeIdx)=>{ const seq=[]; for(let i=desdeIdx||0;i<dias.length;i++){ const f=dias[i]; if(ok(m,f)){ seq.push(f); continue; } if(congelado(m,f)) continue; if(f===hoy) continue; break; } return seq; };
@@ -46523,11 +46536,11 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   }
   // Textos del relevo (iguales en los dos sistemas, vistos desde Polen System)
   function lineaHoy(){
-    const s=ST, faltan=Math.max(1, MIN_DIA-(s.minSys|0));
+    const s=ST;
     if(s.hoyAmbos) return '¡Día dorado! Cumpliste en Polen System y en Polen Labs.';
-    if(s.hoySys && !s.hoyLab) return s.nd>0 ? 'Listo aquí. Pasa 5 minutos por Polen Labs para salvar tu día dorado.' : 'Listo aquí. Pasa 5 minutos por Polen Labs y hoy es dorado.';
-    if(s.hoyLab && !s.hoySys) return `Ya cumpliste en Polen Labs. ${faltan} ${faltan===1?'minuto':'minutos'} más aquí y hoy es dorado.`;
-    if(s.semana.some(d=>d.e==='hoy')) return 'Quédate 5 minutos y hoy cuenta.';
+    if(s.hoySys && !s.hoyAmbos) return s.nd>0 ? 'Listo aquí. Date una vuelta por Polen Labs para salvar tu día dorado.' : 'Listo aquí. Date una vuelta por Polen Labs y hoy es dorado.';
+    if(s.hoyLab && !s.hoySys) return 'Ya cumpliste en Polen Labs. Usa un poco más Polen System y hoy es dorado.';
+    if(s.semana.some(d=>d.e==='hoy')) return 'Usa un poco Polen System y hoy cuenta.';
     return s.sig ? `${s.sig[0]-s.n} ${s.sig[0]-s.n===1?'día':'días'} para ${s.sig[1].toLowerCase()}` : 'Sigue así: lo grande viene con la racha dorada.';
   }
   function pillDorada(nd, grande){
@@ -46549,7 +46562,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     slot.dataset.quien = D.yo;
     if(!pintarModulo._t){ pintarModulo._t = setInterval(()=>{ const el=document.querySelector('#rch-pol .rch-p2'); if(!el || !el.isConnected){ return; } try{ calcular(); el.__p && el.__p.set(entradaPolito()); }catch(e){} }, 60000); }
     mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
-    // Módulo compacto y de altura fija: solo lo esencial. El detalle («pasa 5 minutos por…») sale al darle clic.
+    // Módulo compacto y de altura fija: solo lo esencial. El detalle sale al darle clic.
     mod.title = lineaHoy() + ' · Toca para ver tu semana';
     mod.querySelector('#rch-info').innerHTML = `
   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem">
@@ -46580,7 +46593,7 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
   function abrirSemana(){
     if(!ST) return; const st=ST, sig=st.sig, dor = RACHA_LABS && st.nd>0;
     // Versión corta: número grande, la semana y una sola línea de qué sigue.
-    const sub = !st.hoyOk ? 'Quédate 5 minutos y hoy cuenta.' : (RACHA_LABS && !st.hoyAmbos ? `Falta ${st.hoySys?'Polen Labs':'Polen System'} para que hoy sea dorado.` : (st.hoyAmbos ? '¡Hoy es dorado!' : ''));
+    const sub = !st.hoyOk ? 'Usa un poco Polen System y hoy cuenta.' : (RACHA_LABS && !st.hoyAmbos ? `Falta ${st.hoySys?'Polen Labs':'Polen System'} para que hoy sea dorado.` : (st.hoyAmbos ? '¡Hoy es dorado!' : ''));
     const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`;
     const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C"><b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:150px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>`
       : st.sigD ? `<span style="font-size:12.5px;color:#4A505C"><b style="color:#1C1F23">${st.sigD[0]-st.nd} días dorados</b> para ${esc(st.sigD[1].toLowerCase())}</span>` : `<span style="font-size:12.5px;color:#4A505C">¡Eres leyenda!</span>`;
@@ -46591,7 +46604,7 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
   }
   function abrirSusto(){
     pop('susto', RACHA_LABS && ST.nd>0, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
-      ST.hoyOk ? `Salvaste tu racha de <b>${ST.n} ${ST.n===1?'día':'días'}</b>, pero Polito casi se desmaya.` : 'Se acaba el día. Quédate 5 minutos y tu racha sigue viva.', '',
+      ST.hoyOk ? `Salvaste tu racha de <b>${ST.n} ${ST.n===1?'día':'días'}</b>, pero Polito casi se desmaya.` : 'Se acaba el día. Usa un poco Polen System y tu racha sigue viva.', '',
       `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Mañana entra más temprano y Polito se queda tranquilo.</span><button class="rch-btn" onclick="RACHA.cerrar()">Prometido</button>`);
   }
   function abrirHito(t, h, premio){
@@ -46787,7 +46800,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     const d = await cargar(); if(!d) return;
     aplicarSim(); calcular(); css(); pintarModulo(); alAbrir();
   }
-  // Recalcula cada 2 minutos (para que "hoy" se marque al cumplir 5 minutos y para celebrar el día dorado)
+  // Recalcula cada 2 minutos (para que "hoy" se marque apenas cuente y para celebrar el día dorado)
   setInterval(async ()=>{
     if(D && D.juego && document.getElementById('racha-mod') && !document.hidden){
       const antes = ST && ST.hoyAmbos; await cargar(true); pintarModulo();
