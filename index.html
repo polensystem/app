@@ -2785,6 +2785,30 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 </style>
 <style>
 
+/* Píldora de vistas estilo Polen Labs v645 */
+.pl-seg{position:relative;display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 26px -20px rgba(28,31,35,.35)}
+.pl-seg>button{position:relative;z-index:1;height:36px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:#5F6570;font:400 13.5px var(--font);cursor:pointer;white-space:nowrap;transition:color .35s ease,background-color .25s ease}
+.pl-seg>button:hover:not(.on){background:rgba(28,31,35,.07);color:#1C1F23}
+.pl-seg>button.on{color:#fff}
+.pl-ball{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#1C1F23;box-shadow:0 8px 18px -10px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.34,1.25,.5,1),width .5s cubic-bezier(.34,1.25,.5,1),height .3s ease,opacity .2s}
+@media (prefers-reduced-motion:reduce){.pl-ball{transition:none}}
+/* Selector «Ver Polen System de…» v645 */
+.vc-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.78);color:#5F6570;font:400 13px var(--font);cursor:pointer;box-shadow:0 10px 26px -20px rgba(28,31,35,.35);transition:background .2s,transform .2s}
+.vc-btn:hover{background:#fff}.vc-btn b{font-weight:650;color:#1C1F23;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-btn.on{background:#1C1F23;color:rgba(255,255,255,.7);border-color:#1C1F23}.vc-btn.on b{color:#fff}
+.vc-btn .ch{opacity:.6}
+@media(max-width:700px){.vc-btn .t{display:none}}
+#vc-pop{position:fixed;z-index:10050;max-height:min(420px,70vh);display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:24px;background:rgba(246,247,242,.92);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 60px -28px rgba(0,0,0,.45);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.22,.8,.24,1);font-family:var(--font)}
+#vc-pop.arriba{transform-origin:bottom right;transform:translateY(6px) scale(.98)}
+#vc-pop.vis{opacity:1;transform:none}
+#vc-pop .vc-q{height:38px;border-radius:999px;border:0;background:#fff;padding:0 14px;font:400 13px var(--font);outline:none;color:#1C1F23}
+#vc-pop .vc-l{overflow:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin}
+#vc-pop .vc-l button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 7px;border-radius:999px;border:0;background:transparent;font:400 13.5px var(--font);color:#1C1F23;cursor:pointer;text-align:left;flex:none;transition:background .15s}
+#vc-pop .vc-l button:hover{background:rgba(28,31,35,.07)}
+#vc-pop .vc-l button.on{background:#1C1F23;color:#fff}
+#vc-pop .vc-l button span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-f{border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:650}
+.vc-f.yo{width:26px;height:26px;background:#E9EAE4;color:#1C1F23;font-size:10px}
 /* Tarjetas de etapa del dashboard: despliegue fluido v644 */
 .stage-tg{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0;transition:background .2s,transform .2s}
 .stage-tg:hover{transform:scale(1.06)}
@@ -5729,7 +5753,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 644;
+const APP_VERSION = 645;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -21061,18 +21085,42 @@ function _verComoBanner(){
   b.innerHTML = '<span>👁 Estás viendo Polen System como <b>'+escapeHtml(m.apodo||m.nombre||'')+'</b>. Lo que cambies se guarda de verdad.</span><button onclick="_mtSetVerComo(\'\')" style="padding:0.35rem 0.9rem;border-radius:999px;border:none;background:#fff;color:#1C1F23;font-weight:700;font-size:0.74rem;cursor:pointer;font-family:var(--font);white-space:nowrap">Volver a mi vista</button>';
 }
 function _mtSelectorHTML(){
+  const sel = window._simUserId || '';
+  const m = sel ? (appData.members||[]).find(x=>x.id===sel) : null;
+  const nombre = m ? (m.apodo||m.nombre||'') : 'Yo';
+  return `<button class="vc-btn${m?' on':''}" onclick="_mtAbrirVerComo(this)" aria-haspopup="listbox" title="Ver el panel personal de alguien del equipo">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span class="t">Ver Polen System de</span><b>${escapeHtml(nombre)}</b>
+    <svg class="ch" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+}
+function _vcFoto(m, s){
+  const f=(typeof m.photo==='string' && /^(https?:|data:image)/.test(m.photo)) ? m.photo : null;
+  let c='#9AA0A6'; try{ c = typeof _arColor==='function' ? _arColor(m) : (m.color||c); }catch(e){}
+  const n=(m.apodo||m.nombre||'?').trim();
+  return `<span class="vc-f" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px;background:${f?`url('${escapeHtml(f)}') center/cover`:`linear-gradient(160deg,${c}99,${c})`}">${f?'':escapeHtml(n.slice(0,1).toUpperCase())}</span>`;
+}
+function _mtAbrirVerComo(btn){
+  const viejo=document.getElementById('vc-pop'); if(viejo){ viejo._cerrar(); return; }
   const yo = _usuarioReal();
   const miembros = (appData.members||[]).filter(m=>m && m.active!==false && (!yo || m.id!==yo.id) && _mtPuedeVerA(m))
-    .sort((a,b)=>(a.apodo||a.nombre||'').localeCompare(b.apodo||b.nombre||''));
+    .sort((a,b)=>(a.apodo||a.nombre||'').localeCompare(b.apodo||b.nombre||'','es'));
   const sel = window._simUserId || '';
-  const viendo = !!sel;
-  return `<label title="Ver el panel personal de alguien del equipo" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.28rem 0.35rem 0.28rem 0.6rem;border-radius:99px;border:1px solid ${viendo?'var(--aire)':'var(--border)'};background:${viendo?'rgba(59,158,221,0.1)':'var(--bg-card)'};margin:0.3rem 0">
-    <span style="font-size:0.7rem;font-weight:700;color:${viendo?'var(--aire)':'var(--text3)'}">👁 Ver Polen System de</span>
-    <select onchange="_mtSetVerComo(this.value)" style="border:none;background:transparent;color:var(--text);font-size:0.74rem;font-weight:700;font-family:var(--font);cursor:pointer;outline:none;max-width:160px">
-      <option value="">Yo (mi vista)</option>
-      ${miembros.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${escapeHtml((m.emoji?m.emoji+' ':'')+(m.apodo||m.nombre||''))}</option>`).join('')}
-    </select>
-  </label>`;
+  const pop=document.createElement('div'); pop.id='vc-pop'; pop.setAttribute('role','listbox');
+  const item=(id,m,txt)=>`<button role="option" aria-selected="${id===sel}" class="${id===sel?'on':''}" data-id="${id}">${m?_vcFoto(m,26):'<span class="vc-f yo">Yo</span>'}<span>${escapeHtml(txt)}</span>${id===sel?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>':''}</button>`;
+  pop.innerHTML = `${miembros.length>8?'<input class="vc-q" placeholder="Buscar persona…" aria-label="Buscar persona">':''}<div class="vc-l">${item('',null,'Yo (mi vista)')}${miembros.map(m=>item(m.id,m,m.apodo||m.nombre||'')).join('')}</div>`;
+  document.body.appendChild(pop);
+  const r=btn.getBoundingClientRect(), W=Math.max(240,r.width);
+  pop.style.width=W+'px'; pop.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+'px';
+  const abajo = innerHeight-r.bottom > 320 || r.top < 320;
+  if(abajo) pop.style.top=(r.bottom+8)+'px'; else { pop.style.bottom=(innerHeight-r.top+8)+'px'; pop.classList.add('arriba'); }
+  requestAnimationFrame(()=>pop.classList.add('vis'));
+  const cerrar=()=>{ document.removeEventListener('mousedown',fuera,true); document.removeEventListener('keydown',tecla); pop.classList.remove('vis'); setTimeout(()=>pop.remove(),180); };
+  const fuera=e=>{ if(!pop.contains(e.target) && !btn.contains(e.target)) cerrar(); };
+  const tecla=e=>{ if(e.key==='Escape') cerrar(); };
+  pop._cerrar=cerrar;
+  setTimeout(()=>{ document.addEventListener('mousedown',fuera,true); document.addEventListener('keydown',tecla); },0);
+  pop.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ cerrar(); _mtSetVerComo(b.dataset.id); });
+  const q=pop.querySelector('.vc-q'); if(q){ q.focus(); q.oninput=()=>{ const t=q.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); pop.querySelectorAll('[data-id]').forEach(b=>{ b.style.display = !b.dataset.id || b.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(t) ? '' : 'none'; }); }; }
 }
 // El panel personal lee el cronograma en memoria. Si este dispositivo se perdió algún
 // cambio en vivo (conexión caída, Supabase saturado), mostraba fechas viejas. Ahora, al
@@ -21146,7 +21194,24 @@ function _renderMiTrabajoEnvuelto(){
   }
   const slot = document.getElementById('mt-vercomo-slot');
   if(slot) slot.innerHTML = puede ? _mtSelectorHTML() : '';
+  try{ _pillAnimar(document.getElementById('mi-trabajo-module')); }catch(e){}
 }
+// Píldora de vistas (estilo Polen Labs): la bola negra viaja desde la vista anterior hasta la elegida.
+window._pillPrev = window._pillPrev || {};
+function _pillAnimar(root){
+  (root||document).querySelectorAll('.pl-seg[data-pill]').forEach(seg=>{
+    const ball=seg.querySelector('.pl-ball'), on=seg.querySelector('button.on'); if(!ball) return;
+    if(!on){ ball.style.opacity='0'; return; }
+    const k=seg.dataset.pill, prev=window._pillPrev[k], to={l:on.offsetLeft, w:on.offsetWidth, t:on.offsetTop, h:on.offsetHeight};
+    const fija=(p)=>{ ball.style.transform=`translate(${p.l}px,${p.t}px)`; ball.style.width=p.w+'px'; ball.style.height=p.h+'px'; };
+    const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ball.style.transition='none'; fija(prev && !quieto ? prev : to); ball.style.opacity='1';
+    void ball.offsetWidth; ball.style.transition='';
+    if(prev && !quieto && (prev.l!==to.l||prev.w!==to.w)) requestAnimationFrame(()=>fija(to));
+    window._pillPrev[k]=to;
+  });
+}
+window.addEventListener('resize',()=>{ try{ window._pillPrev={}; _pillAnimar(document); }catch(e){} });
 function _renderMiTrabajoInterno(){
   const cont = document.getElementById('mi-trabajo-module');
   if(!cont) return;
@@ -21269,18 +21334,20 @@ function _renderMiTrabajoInterno(){
   } else {
     tabs = [['resumen','Resumen']];
     if(_tieneSuperv) tabs.push(['superviso','Superviso']);
-    tabs.push(['semana','Semana'],['mes','Mes'],['domos',_esPM()?'Domos':'Mis domos']);
+    tabs.push(['semana','Semana'],['mes','Mes'],['domos',_veDomosEquipo()?'Domos':'Mis domos']);
   }
-  h1 += `<div style="display:flex;align-items:center;gap:0.3rem;padding:0 1.4rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--glass);flex-wrap:wrap">`;
+  h1 += `<div style="display:flex;align-items:center;gap:0.6rem;padding:0.6rem 1.4rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--glass);flex-wrap:wrap">`;
+  h1 += `<div class="pl-seg" data-pill="mitrabajo" role="tablist"><span class="pl-ball" aria-hidden="true"></span>`;
   tabs.forEach(([key,label])=>{
     const on = _miTrabajoVista===key;
-    h1 += `<button onclick="setMiTrabajoVista('${key}')" style="padding:0.6rem 0.9rem;background:none;border:none;border-bottom:2px solid ${on?color:'transparent'};color:${on?'var(--text)':'var(--text3)'};font-size:0.76rem;font-weight:${on?'800':'600'};cursor:pointer;font-family:var(--font);transition:all 0.15s">${label}</button>`;
+    h1 += `<button role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="setMiTrabajoVista('${key}')">${label}</button>`;
   });
+  h1 += `</div>`;
   h1 += `<div id="mt-vercomo-slot" style="margin-left:auto"></div>`;
   h1 += `</div>`;
 
   // ── Contenido según la vista (tope de altura con scroll interno: el módulo NUNCA crece infinito) ──
-  const expandido = _miTrabajoVista==='domos' && _esPM() && window._domosExpandido;
+  const expandido = _miTrabajoVista==='domos' && _veDomosEquipo() && window._domosExpandido;
   try{ h1 += _pBloqueAprobacionesAdmin(); }catch(e){}
   h1 += `<div id="mi-trabajo-contenido" style="padding:0;${expandido?'':((_modoGeneral||_miTrabajoVista==='avance')?'max-height:720px;overflow-y:auto;':'max-height:400px;overflow-y:auto;')}scrollbar-width:thin">`;
   if(_miTrabajoVista==='p_hoy') h1 += _pVistaHoy();
@@ -23032,8 +23099,10 @@ function _miTrabajoMes(misMarcas, STAGE_COLOR){
 
 
 // ─── DOMOS en el dashboard (lectura + PM drag&drop) ───
+// Socios (admin) y PM ven la herramienta completa de domos en su dashboard.
+function _veDomosEquipo(){ try{ return _esPM() || _tieneRol('admin'); }catch(e){ return false; } }
 function _miTrabajoDomos(user){
-  if(_esPM()){
+  if(_veDomosEquipo()){
     // Contenedor destino; tras render, reubicamos el panel real de domos aquí.
     setTimeout(()=>{ try{ _montarDomosPMenDashboard(); }catch(e){ console.warn('domos PM:', e); } }, 0);
     const exp = !!window._domosExpandido;
