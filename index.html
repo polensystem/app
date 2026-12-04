@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 608;
+const APP_VERSION = 609;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11346,7 +11346,7 @@ function _bannerFondos(){
   try{
     document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(im=>{ if(im.complete && im.naturalWidth){ im.style.transition=''; im.style.opacity=''; } });
     const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
-    (appData.banners||[]).forEach((b,i)=>{ const el = slides[i]; if(el && b && b.image) el.style.backgroundImage = 'url("'+String(b.image).replace(/"/g,'%22')+'")'; });
+    /* v609: ya no se pinta la imagen de fondo en el slide (una sola capa) */
   }catch(e){}
 }
 function renderBanners(){
@@ -11363,9 +11363,9 @@ function renderBanners(){
   slidesEl.style.position = 'relative';
   slidesEl.innerHTML = banners.map((b,i) => {
     const isImg = b.image;
-    const enc = _bannerEncNorm(b.encuadre);
-    // v607: el fondo es la misma imagen con el MISMO encuadre, así nunca se ve una franja distinta mientras carga
-    const bgStyle = isImg ? `background:#1C1F23 ${enc.x}% ${enc.y}%/cover no-repeat` : `background:${b.bg}`;
+    // v609: UNA sola imagen. Sin "relleno" detrás (dos copias de la imagen generaban rayas en algunas compus).
+    // Mientras carga se ve un fondo oscuro liso; la imagen siempre cubre todo el banner (si no cabe, se recorta con zoom).
+    const bgStyle = isImg ? 'background:#121A16' : `background:${b.bg}`;
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
       ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" decoding="async" onload="var t=this;t.style.opacity=1;setTimeout(function(){t.style.transition='';t.style.opacity='';},450)" onerror="this.style.display='none'" style="opacity:0;transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
