@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 620;
+const APP_VERSION = 621;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20625,17 +20625,64 @@ const POLITO_FOTO_V = '2d1';
 window._politoFotos = window._politoFotos || {};
 function _tripMoneda(m, fotoInner, esYo){
   const estrellas = '<i class="est" style="left:22%;top:20%"></i><i class="est" style="left:74%;top:28%;opacity:.6"></i><i class="est" style="left:62%;top:12%;width:3px;height:3px"></i>';
-  return '<div class="trip-flip" data-polito="'+m.id+'" onclick="_tripVoltear(this)" title="'+(esYo?'Tu Polito':'Ver su Polito')+'"><div class="in">'
+  return '<div class="trip-flip" data-polito="'+m.id+'" onclick="_tripVoltear(this)" title="'+(esYo?'Tu Polito · clic para verlo en grande':'Clic para ver su Polito en grande')+'"><div class="in">'
     + '<div class="cara trip-ph">'+fotoInner+'</div>'
     + '<div class="cara atras">'+estrellas+'</div></div></div>'
     + '<span class="trip-rb" data-polito-rb="'+m.id+'"></span>';
 }
 function _tripVoltear(el){
   if(!el.classList.contains('listo')) return;
-  if(window.matchMedia && window.matchMedia('(hover:hover)').matches) return; // en compu basta el hover
+  // En compu el hover ya voltea: el clic abre su Polito en grande. En celular: 1er toque voltea, 2º toque lo abre.
+  if(window.matchMedia && window.matchMedia('(hover:hover)').matches){ _tripVerPolito(el); return; }
+  if(el.classList.contains('vuelta')){ _tripVerPolito(el); return; }
   const on = !el.classList.contains('vuelta');
   document.querySelectorAll('.trip-flip.vuelta').forEach(x=>x.classList.remove('vuelta'));
   if(on) el.classList.add('vuelta');
+}
+// Polito de un compañero en grande: completo, con todo su outfit (hasta zapatos) y su mascota.
+function _tripVerPolito(el){
+  const o = el.__o, r = el.__r; if(!o || !window.Polito) return;
+  const id = el.dataset.polito, m = (appData.members||[]).find(x=>x.id===id) || {};
+  const nombre = escapeHtml(m.apodo || m.nombre || ''), esYo = typeof _soyYo==='function' && _soyYo(id);
+  if(!document.getElementById('tpv-css')){
+    const st=document.createElement('style'); st.id='tpv-css';
+    st.textContent = '#tpv{position:fixed;inset:0;z-index:10055;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,24,40,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:tpvIn .25s ease}'
+      + '@keyframes tpvIn{from{opacity:0}to{opacity:1}}@keyframes tpvUp{from{transform:translateY(16px) scale(.96);opacity:0}to{transform:none;opacity:1}}'
+      + '#tpv .pop{position:relative;width:min(440px,100%);padding:22px 22px 20px;border-radius:36px;background:rgba(255,255,255,.72);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 24px 60px rgba(60,70,140,.22);animation:tpvUp .4s cubic-bezier(.22,.8,.24,1);font-family:var(--font);color:#1C1F23;text-align:center}'
+      + '#tpv .x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:999px;border:0;background:rgba(255,255,255,.85);font-size:14px;color:#5B6170;cursor:pointer;z-index:2}'
+      + '#tpv .stage{position:relative;width:100%;aspect-ratio:400/440;border-radius:28px;background:radial-gradient(80% 70% at 50% 35%,#fff,rgba(255,255,255,.35));border:1px solid rgba(255,255,255,.9)}'
+      + '#tpv .stage.dor{background:radial-gradient(80% 70% at 50% 35%,#FFF9E6,#F7E2A0)}'
+      + '#tpv .pol{position:absolute;inset:0}'
+      + '#tpv h3{margin:14px 0 4px;font-size:22px;font-weight:650;letter-spacing:-.02em}'
+      + '#tpv .dias{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:700;background:#1C1F23;color:#fff}'
+      + '#tpv .dias.dor{background:linear-gradient(135deg,#FFE27A,#FFB627);color:#5A3D00}'
+      + '#tpv .ropa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}'
+      + '#tpv .ropa span{font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(28,31,35,.08)}';
+    document.head.appendChild(st);
+  }
+  const cerrar = ()=>{ const v=document.getElementById('tpv'); if(v){ if(v.__p){ try{ v.__p.destroy(); }catch(e){} } v.remove(); } document.removeEventListener('keydown', esc); };
+  const esc = e=>{ if(e.key==='Escape') cerrar(); };
+  cerrar();
+  const nom = x => ((window.Polito.CATALOG||[]).find(i=>i.id===x)||{}).nombre || '';
+  const prendas = Object.values(o.outfit||{}).map(nom).filter(Boolean);
+  if(o.pet && o.pet.kind) prendas.push(o.pet.kind==='reno' ? 'Rodolfo' : (o.pet.kind==='dog'?'Perrito':'Gatito'));
+  const dias = o.dorado ? (r.nd+(r.nd===1?' día dorado':' días dorados')) : (r.n ? r.n+(r.n===1?' día':' días')+' de racha' : 'Sin racha aún');
+  const v = document.createElement('div'); v.id='tpv';
+  v.innerHTML = '<div class="pop"><button class="x" title="Cerrar">✕</button><div class="stage'+(o.dorado?' dor':'')+'"><div class="pol"></div></div>'
+    + '<h3>'+(esYo?'Tu Polito':'El Polito de '+nombre)+'</h3><span class="dias'+(o.dorado?' dor':'')+'">'+dias+'</span>'
+    + '<div class="ropa">'+(prendas.length ? prendas.map(p=>'<span>'+escapeHtml(p)+'</span>').join('') : '<span style="opacity:.6">Sin ropa todavía</span>')+'</div>'
+    + (esYo ? '<div style="margin-top:14px"><button class="rch-closet" style="height:38px;padding:0 20px;font-size:13px" onclick="document.getElementById(\'tpv\').querySelector(\'.x\').click();window.RACHA&&RACHA.closet()">Mi closet</button></div>' : '')
+    + '</div>';
+  v.addEventListener('click', e=>{ if(e.target===v) cerrar(); });
+  document.body.appendChild(v);
+  v.querySelector('.x').onclick = cerrar; document.addEventListener('keydown', esc);
+  try{
+    const p = window.Polito.mount(v.querySelector('.pol'), { modo:'completo', viewBox:'-20 -150 564 620' });
+    v.__p = p;
+    if(o.outfit) p.vestir(o.outfit, { probar:true });
+    if(o.pet && o.pet.kind) p.mascota(o.pet, { probar:true });
+    p.mostrar('contento');   // pose de pie: se ve el outfit completo, zapatos incluidos
+  }catch(e){ console.warn('[Polito grande]', e); }
 }
 function _politoFotoKey(o){ const w=o.outfit||{}, pt=o.pet||{}; return [POLITO_FOTO_V, (window.Polito && window.Polito.version) || '0', o.estado, w.hat||'-', w.eye||'-', w.neck||'-', w.bag||'-', w.shoe||'-', w.tat||'-', pt.kind ? pt.kind+'.'+(pt.color||'') : '-'].join('|'); }
 function _politoFoto(o){
@@ -20689,6 +20736,7 @@ async function _tripPolitos(cont){
       atras.appendChild(img);
     }
     el.classList.toggle('dor', o.dorado);
+    el.__o = o; el.__r = r;
     el.classList.add('listo');
     const rb = cont.querySelector('[data-polito-rb="'+id+'"]');
     if(rb){ rb.className = 'trip-rb'+(o.dorado?' dor':''); rb.textContent = o.dorado ? (r.nd+(r.nd===1?' día dorado':' días dorados')) : (r.n ? r.n+(r.n===1?' día':' días')+' de racha' : 'Sin racha aún'); }
