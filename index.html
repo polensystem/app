@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 629;
+const APP_VERSION = 630;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46816,7 +46816,9 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     if(a.error){ host.innerHTML=''; return; }
     const A = a.data||{premios:[],reportes:[]};
     // racha de cada persona
-    const filas = (D && D.miembros||[]).map(x=>{ const yo=D.yo; D.yo=x.id; const s=calcular(); D.yo=yo; return { nombre:x.nombre, n:s.n, nd:s.nd, hoy:s.hoyOk }; }).sort((p,q)=>q.n-p.n||q.nd-p.nd);
+    const dispDe = {}; (A.jugadores||[]).forEach(j=>{ dispDe[j.id]=j.disp||{}; });
+    const filas = (D && D.miembros||[]).map(x=>{ const yo=D.yo; D.yo=x.id; const s=calcular(); D.yo=yo; const d=dispDe[x.id]||{}; return { nombre:x.nombre, n:s.n, nd:s.nd, hoy:s.hoyOk, cn:(+d.mes||0)+(+d.ganados||0), dado:+d.ganados||0, cd:(+d.dorado_mes||0)+(+d.dorado_ganados||0) }; }).sort((p,q)=>q.n-p.n||q.nd-p.nd);
+    if(D) calcular();
     if(D) calcular();
     const pend = A.premios.filter(p=>p.e==='pendiente' && p.f>=INICIO);
     const card = 'background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.2rem;box-shadow:var(--shadow)';
@@ -46826,15 +46828,6 @@ ${pend.length? pend.map(p=>`<div style="display:flex;align-items:center;gap:0.6r
 </div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">❗ Preguntas reportadas · ${A.reportes.length}</div>
 ${A.reportes.length? A.reportes.map(r=>`<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.78rem"><b>${esc(r.nombre)}</b> · ${esc(r.motivo||'')}<div style="margin:0.3rem 0">${esc(r.pregunta)}</div><div style="font-size:0.72rem;color:var(--text3)">Respondió: <b style="color:var(--text)">${esc(r.respuesta||'—')}</b> · Oficial: <b style="color:var(--text)">${esc(r.oficial)}</b></div>${r.argumento?`<div style="font-size:0.72rem;margin-top:0.3rem;padding-left:0.5rem;border-left:2px solid #E8692F">«${esc(r.argumento)}»</div>`:''}<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem"><button onclick="RACHA.resolver('${r.id}','razon',false)" style="font-size:0.7rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:#1F9A52;color:#fff;cursor:pointer;font-family:var(--font)">Darle la razón</button><button onclick="RACHA.resolver('${r.id}','razon',true)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font)">Darle la razón y corregir</button><button onclick="RACHA.resolver('${r.id}','mantener',false)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font)">Mantener la oficial</button></div></div>`).join('') : '<div style="font-size:0.78rem;color:var(--text3)">No hay reportes pendientes.</div>'}
-</div>
-<div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">Comodines de cada uno</div>
-<div style="display:grid;grid-template-columns:1fr auto auto;gap:0.15rem 0.9rem;align-items:center;font-size:0.76rem">
-  <span></span><span style="font-size:0.62rem;color:var(--text3);font-weight:700">◈ Normales</span><span style="font-size:0.62rem;color:var(--text3);font-weight:700">★ Dorados</span>
-  ${(A.jugadores||[]).map(j=>{ const d=j.disp||{}; const n=(+d.mes||0)+(+d.ganados||0), g=(+d.dorado_mes||0)+(+d.dorado_ganados||0);
-    const extra = (+d.ganados||0) ? ` <span style="font-size:0.64rem;color:var(--text3)">(${d.ganados} dado${+d.ganados===1?'':'s'})</span>` : '';
-    return `<span style="padding:0.28rem 0;border-bottom:1px solid var(--border)">${esc(j.nombre)}</span><span style="padding:0.28rem 0;border-bottom:1px solid var(--border);font-weight:650;text-align:center;${n?'':'color:var(--text3)'}">${n}${extra}</span><span style="padding:0.28rem 0;border-bottom:1px solid var(--border);font-weight:650;text-align:center;${g?'color:#B8860B':'color:var(--text3)'}">${g}</span>`; }).join('')}
-</div>
-<div style="font-size:0.66rem;color:var(--text3);margin-top:0.5rem;line-height:1.4">Los del mes se renuevan el 1.º de cada mes. Los dados por admin o PM no vencen.</div>
 </div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🎁 Dar comodines</div>
 <div style="font-size:0.74rem;color:var(--text3);margin-bottom:0.6rem;line-height:1.4">Para quien se los ganó. Se suman a los suyos, no vencen y sirven para salvar la racha o en la tienda de Polito.</div>
@@ -46849,8 +46842,17 @@ ${A.reportes.length? A.reportes.map(r=>`<div style="padding:0.5rem 0;border-bott
 </div>
 ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)">Últimos</div>` + A.regalos.slice(0,8).map(g=>`<div style="font-size:0.74rem;padding:0.3rem 0;border-bottom:1px solid var(--border)"><b>${esc(g.nombre||'')}</b> · ${g.c} ${g.t==='dorado'?(g.c===1?'dorado':'dorados'):(g.c===1?'normal':'normales')}${g.motivo?` · <span style="color:var(--text3)">${esc(g.motivo)}</span>`:''}<div style="font-size:0.66rem;color:var(--text3)">por ${esc(g.por||'')} · ${new Date(g.f).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}</div></div>`).join('') : ''}
 </div>
-<div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🔥 Rachas del equipo</div>
-${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.25rem 0"><span>${esc(f.nombre)}${f.hoy?' ✓':''}</span><span><b>${f.n}</b>${RACHA_LABS?` <span style="color:#B8860B;font-size:0.72rem">★${f.nd}</span>`:''}</span></div>`).join('')}
+<div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🔥 Rachas y comodines del equipo</div>
+<div style="display:grid;grid-template-columns:1fr repeat(${RACHA_LABS?4:2},auto);gap:0 0.75rem;align-items:center;font-size:0.76rem">
+  <span></span><span title="Días de racha" style="font-size:0.6rem;color:var(--text3);font-weight:700;text-align:center">Racha</span>${RACHA_LABS?'<span title="Días dorados" style="font-size:0.6rem;color:#B8860B;font-weight:700;text-align:center">★ Dorada</span>':''}<span title="Comodines normales disponibles" style="font-size:0.6rem;color:var(--text3);font-weight:700;text-align:center">◈ Comod.</span>${RACHA_LABS?'<span title="Comodines dorados disponibles" style="font-size:0.6rem;color:#B8860B;font-weight:700;text-align:center">★ Comod.</span>':''}
+  ${filas.map(f=>{ const c='padding:0.3rem 0;border-bottom:1px solid var(--border);text-align:center;font-weight:650';
+    return `<span style="padding:0.3rem 0;border-bottom:1px solid var(--border)">${esc(f.nombre)}${f.hoy?' <span style="color:#1F7A45">✓</span>':''}</span>`
+      + `<span style="${c}">${f.n}</span>`
+      + (RACHA_LABS?`<span style="${c};color:#B8860B">${f.nd}</span>`:'')
+      + `<span style="${c};${f.cn?'':'color:var(--text3)'}" title="${f.dado?f.dado+' dado'+(f.dado===1?'':'s')+' por admin o PM':''}">${f.cn}${f.dado?'<sup style="font-size:0.55rem;color:var(--text3)">+</sup>':''}</span>`
+      + (RACHA_LABS?`<span style="${c};${f.cd?'color:#B8860B':'color:var(--text3)'}">${f.cd}</span>`:''); }).join('')}
+</div>
+<div style="font-size:0.64rem;color:var(--text3);margin-top:0.5rem;line-height:1.4">✓ = hoy ya cuenta · + = incluye comodines dados por admin o PM (no vencen). Los del mes se renuevan el 1.º de cada mes.</div>
 </div></div>`;
     window._rchRep = A.reportes;
   }
