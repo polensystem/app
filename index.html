@@ -1200,11 +1200,10 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
   opacity:0;transition:opacity 0.6s ease;pointer-events:none;
 }
 /* Medida estándar: 5:1 (diseñar a 2400×480 px). En celular 2.5:1 (recorta los lados). */
-#dash-banner-slides{aspect-ratio:5/1;min-height:0;width:100%}
-@supports not (aspect-ratio:1/1){ #dash-banner-slides{height:0;padding-top:20%} }
-@media (max-width:768px){ @supports not (aspect-ratio:1/1){ #dash-banner-slides{padding-top:40%!important} } }
-.dash-banner-slide{isolation:isolate;will-change:opacity}
-.dash-banner-img{backface-visibility:hidden}
+/* v613: sin aspect-ratio (Safari calculaba mal el alto de la imagen). El alto sale del ancho con padding-top: funciona igual en todos los navegadores y es responsive. */
+#dash-banner-slides{height:0!important;padding-top:20%;aspect-ratio:auto!important;min-height:0!important;width:100%}
+.dash-banner-img{position:absolute;top:0;left:0;right:0;bottom:0;background-repeat:no-repeat;background-size:cover;background-position:50% 50%;pointer-events:none}
+.dash-banner-slide{isolation:isolate}
 .dash-banner-slide.active{opacity:1;pointer-events:all;}
 .dash-banner-glass{
   position:absolute;inset:0;
@@ -1647,7 +1646,7 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
 
   /* --- Banner carrusel: más compacto, controles en una esquina --- */
   #dash-banner-wrap{border-radius:14px;}
-  #dash-banner-slides{aspect-ratio:5/2 !important;min-height:0 !important;}
+  #dash-banner-slides{padding-top:40% !important;}
   .dash-banner-title{font-size:1.05rem !important;line-height:1.25;}
   .dash-banner-sub{font-size:0.74rem !important;}
   .dash-banner-content{max-width:80%;padding:1rem;}
@@ -2160,8 +2159,9 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
 /* ── Banner de bienvenida (los de color se vuelven vidrio; los de foto se respetan) ── */
 .dash-banner-slide:not(:has(.dash-banner-img)){background:var(--g-bg)!important;color:var(--text)!important;border:1px solid var(--g-border);box-shadow:var(--g-shadow);backdrop-filter:blur(26px)}
 .dash-banner-slide{border-radius:32px!important}
-.dash-banner-title{font-weight:250!important;font-size:3rem!important;letter-spacing:-.04em!important;line-height:1.02!important}
-.dash-banner-sub{opacity:1!important;color:var(--text2)!important;font-size:1rem!important}
+.dash-banner-title{font-weight:250!important;font-size:clamp(1.35rem,3.1vw,3rem)!important;letter-spacing:-.04em!important;line-height:1.02!important}
+.dash-banner-sub{opacity:1!important;color:var(--text2)!important;font-size:clamp(.78rem,1.1vw,1rem)!important}
+.dash-banner-slide{padding:clamp(.9rem,2.4vw,2rem) clamp(3rem,4vw,4rem)!important}
 .dash-banner-slide:not(:has(.dash-banner-img)) .dash-banner-title{color:var(--text)!important}
 
 /* ── Modales ── */
@@ -2299,6 +2299,8 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
   .dash-banner-title{margin-top:2.4rem!important}
   .stat-value,.stat-num{font-size:2.4rem!important}
 }
+/* v613: banner en celular — texto más chico para que nunca se salga */
+@media (max-width:768px){ .dash-banner-title{font-size:1.15rem!important;line-height:1.12!important;margin-top:0!important} .dash-banner-sub{font-size:.72rem!important} .dash-banner-slide{padding:.9rem 2.6rem .9rem 1.1rem!important} .dash-banner-content{max-width:72%!important;padding:0!important} }
 </style>
 <style id="polen-crono-legible">
 /* ═══ v558 · Cronograma interno más legible: tarjetas opacas, texto y etiquetas con más contraste ═══ */
@@ -5683,7 +5685,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 612;
+const APP_VERSION = 613;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11311,7 +11313,7 @@ function polenLoader(texto, px){
 // ── Reencuadre del banner (no destructivo: se guarda zoom + punto focal) ──
 let _bannerEnc = { z:1, x:50, y:50 };
 function _bannerEncNorm(e){ e=e||{}; const c=(v,a,b,d)=>{ v=Number(v); return isFinite(v)?Math.max(a,Math.min(b,v)):d; }; return { z:c(e.z,1,3,1), x:c(e.x,0,100,50), y:c(e.y,0,100,50) }; }
-function _bannerEncCSS(e){ e=_bannerEncNorm(e); return 'object-position:'+e.x+'% '+e.y+'%;' + (e.z>1.001 ? 'transform-origin:'+e.x+'% '+e.y+'%;transform:scale('+e.z+')' : ''); }
+function _bannerEncCSS(e){ e=_bannerEncNorm(e); return 'background-position:'+e.x+'% '+e.y+'%;' + (e.z>1.001 ? 'transform-origin:'+e.x+'% '+e.y+'%;transform:scale('+e.z+')' : ''); }
 function _bannerEncAplicar(){
   const im=document.getElementById('banner-img-thumb'); if(!im) return;
   const e=_bannerEncNorm(_bannerEnc);
@@ -11346,14 +11348,14 @@ function _bannerEncSet(e){ _bannerEnc=_bannerEncNorm(e); _bannerEncAplicar(); }
 
 function _bannerFondos(){
   try{
-    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(im=>{ if(im.complete && im.naturalWidth){ im.style.transition=''; im.style.opacity=''; } });
+    const bs=appData.banners||[];
+    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(el=>{ const b=bs[+el.dataset.bi]; if(b && b.image) el.style.backgroundImage='url("'+b.image+'")'; });
     const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
     /* v609: ya no se pinta la imagen de fondo en el slide (una sola capa) */
   }catch(e){}
 }
 function renderBanners(){
   ensureBanners();
-  setTimeout(_bannerFondos, 0);
   const banners = appData.banners;
   const wrap = document.getElementById('dash-banner-wrap');
   const slidesEl = document.getElementById('dash-banner-slides');
@@ -11369,7 +11371,7 @@ function renderBanners(){
     // Mientras carga se ve un fondo oscuro liso; la imagen siempre cubre todo el banner (si no cabe, se recorta con zoom).
     const bgStyle = isImg ? 'background:#121A16' : `background:${b.bg}`;
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
-      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" decoding="async" onload="var t=this;t.style.opacity=1;setTimeout(function(){t.style.transition='';t.style.opacity='';},450)" onerror="this.style.display='none'" style="opacity:0;transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
+      ${isImg ? `<div class="dash-banner-img" data-bi="${i}" style="${_bannerEncCSS(b.encuadre)}"></div>` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
       ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-glass" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(90deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15) 45%,transparent 70%)"></div>` : ''}
       <div class="dash-banner-content">
@@ -11379,6 +11381,7 @@ function renderBanners(){
     </div>`;
   }).join('');
 
+  _bannerFondos();
   // Render dots
   dotsEl.style.display = banners.length > 1 ? 'flex' : 'none';
   dotsEl.innerHTML = banners.map((b,i) =>
@@ -44230,7 +44233,7 @@ window.diagnosePolen = function(){
         </label>
         <div id="banner-img-preview" style="margin-top:0.5rem;display:none">
           <div style="font-size:0.66rem;color:var(--text3);margin-bottom:0.25rem">Así se verá en el dashboard:</div>
-          <div id="banner-crop" title="Arrastra para mover la imagen" style="position:relative;width:100%;aspect-ratio:5/1;overflow:hidden;border-radius:10px;border:1px solid var(--border);cursor:grab;touch-action:none;background:#000">
+          <div id="banner-crop" title="Arrastra para mover la imagen" style="position:relative;width:100%;height:0;padding-top:20%;overflow:hidden;border-radius:10px;border:1px solid var(--border);cursor:grab;touch-action:none;background:#000">
             <img id="banner-img-thumb" draggable="false" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none">
           </div>
           <div style="display:flex;align-items:center;gap:0.55rem;margin-top:0.45rem">
