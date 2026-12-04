@@ -5699,7 +5699,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 635;
+const APP_VERSION = 636;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46990,6 +46990,9 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-covers{display:flex;gap:22px;align-items:flex-end;overflow-x:auto;padding:22px 26px 0;border-radius:30px 30px 0 0;scrollbar-width:thin}
 .ed-cover{position:relative;flex:none;width:150px;height:210px;border-radius:8px 14px 14px 8px;overflow:hidden;background:var(--c);color:var(--ink);box-shadow:0 24px 34px -20px rgba(20,24,60,.55),inset 4px 0 0 rgba(0,0,0,.1);transition:transform .45s cubic-bezier(.22,.8,.24,1);text-decoration:none;display:block}
 .ed-cover:hover{transform:translateY(-8px) rotate(-1deg)}
+.ed-cover[role=button]{cursor:pointer}.ed-bk[role=button]{outline-offset:3px}
+.ed-prevl{display:flex;gap:24px;align-items:stretch}@media(max-width:600px){.ed-prevl{flex-direction:column;align-items:center}}
+.ed-sw2{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:#3A3F47;cursor:pointer;position:relative}.ed-sw2 input{position:absolute;opacity:0;width:0;height:0}.ed-sw2 span{width:38px;height:22px;border-radius:999px;background:rgba(28,31,35,.18);position:relative;transition:background .25s}.ed-sw2 span::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.ed-sw2 input:checked+span{background:#1C1F23}.ed-sw2 input:checked+span::after{transform:translateX(16px)}.ed-sw2 input:focus-visible+span{outline:2px solid #1C1F23;outline-offset:2px}
 .ed-tipo{z-index:1;position:absolute;left:8px;bottom:8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.85);color:#1C1F23}
 .ed-sug{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:26px 30px;border-radius:32px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .ed-mis{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -47032,7 +47035,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 (function(){
   const CUENTA_DEF = 'info@pausa.com.ec';
   const BUCKET = 'polen-educacion';
-  const ED = window._ED = { cursos:[], libros:[], sugs:[], urls:{}, conClave:new Set(), vista:'lomos', q:'', listo:false };
+  const ED = window._ED = { cursos:[], libros:[], sugs:[], urls:{}, conClave:new Set(), vista:'lomos', porTema:false, q:'', listo:false };
   const S = () => window.sbAuth;
   const aviso = m => { try{ (window._polenAviso||showStatus)(m); }catch(e){} };
   const err = m => { try{ showStatus(m, true); }catch(e){} };
@@ -47123,7 +47126,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     const adm=puede();
     const nuevas=ED.sugs.filter(s=>s.estado==='nueva').length;
     const cursos=ED.cursos.filter(c=>coincide(c,['titulo','plataforma','categoria','descripcion']));
-    const libros=ED.libros.filter(l=>coincide(l,['titulo','autor','categoria']));
+    const libros=ED.libros.filter(l=>coincide(l,['titulo','autor','categoria','sinopsis']));
     const mias=ED.sugs.filter(s=>s.miembro===yo());
     root.innerHTML = `
       <div class="ed-top">
@@ -47140,7 +47143,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       </section>
       <section class="ed-sec">
         <div class="ed-sech"><h2 class="ed-h2">Tu librería<span class="ed-cnt">${libros.length}</span></h2>
-          <div class="ed-tog" role="tablist"><button class="${ED.vista==='lomos'?'on':''}" data-v="lomos">Lomos</button><button class="${ED.vista==='portadas'?'on':''}" data-v="portadas">Portadas</button></div></div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${ED.vista==='portadas'?`<label class="ed-sw2"><input type="checkbox" id="ed-portema" ${ED.porTema?'checked':''}><span></span>Separar por tema</label>`:''}<div class="ed-tog" role="tablist"><button class="${ED.vista==='lomos'?'on':''}" data-v="lomos">Lomos</button><button class="${ED.vista==='portadas'?'on':''}" data-v="portadas">Portadas</button></div></div></div>
         ${libros.length ? (ED.vista==='lomos' ? lomos(libros) : portadas(libros)) : `<div class="ed-vacio">${ED.q?'No hay libros con esa búsqueda.':'La librería está vacía por ahora.'}</div>`}
       </section>
       <section class="ed-sec">
@@ -47156,6 +47159,8 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a==='curso') formCurso(); if(a==='libro') formLibro(); if(a==='sugerir') formSugerir(); if(a==='sugs') verSugerencias(); });
     root.querySelectorAll('[data-ec]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formCurso(ED.cursos.find(c=>c.id===b.dataset.ec)); });
     root.querySelectorAll('[data-el]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formLibro(ED.libros.find(c=>c.id===b.dataset.el)); });
+    root.querySelectorAll('[data-lb]').forEach(b=>{ const abre=()=>vistaLibro(ED.libros.find(c=>c.id===b.dataset.lb)); b.onclick=abre; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abre(); } }; });
+    { const pt=root.querySelector('#ed-portema'); if(pt) pt.onchange=()=>{ ED.porTema=pt.checked; pintar(); }; }
     root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copiar(b));
   }
   const EST = { nueva:'En revisión', comprado:'Comprado', ahora_no:'Ahora no', ya_tenemos:'Ya lo tenemos' };
@@ -47192,18 +47197,36 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function genCover(l){ return `<div class="ed-gen"><b>${esc(l.titulo)}</b><i>${esc(l.autor||'')}</i></div>`; }
   function lomos(libros){
     const alt=l=>{ let h=0; for(const ch of String(l.id)) h=(h*31+ch.charCodeAt(0))>>>0; return 230+(h%50); };
-    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url), H=alt(l);
-      return `<a class="ed-bk" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:'tabindex="0"'} title="${esc(l.titulo)}${l.autor?' — '+esc(l.autor):''}" style="--c:${t.a};--ink:${t.ink};--wc:${Math.round(H*0.7)}px;height:${H}px">
+    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], H=alt(l);
+      return `<div class="ed-bk" role="button" tabindex="0" data-lb="${l.id}" title="${esc(l.titulo)}${l.autor?' — '+esc(l.autor):''}" style="--c:${t.a};--ink:${t.ink};--wc:${Math.round(H*0.7)}px;height:${H}px">
         <div class="sp"><span>${esc(l.titulo)}</span></div>
         <div class="cv">${img?pic(img,l):genCover(l)}</div>
-        ${puede()?`<button class="ed-edit" style="top:8px;right:8px;width:28px;height:28px" data-el="${l.id}" aria-label="Editar">${ICO.edit}</button>`:''}</a>`; }).join('')}</div><div class="ed-plank"></div>`;
+        ${puede()?`<button class="ed-edit" style="top:8px;right:8px;width:28px;height:28px" data-el="${l.id}" aria-label="Editar">${ICO.edit}</button>`:''}</div>`; }).join('')}</div><div class="ed-plank"></div>`;
+  }
+  function portada(l){
+    const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path];
+    return `<div class="ed-cover" role="button" tabindex="0" data-lb="${l.id}" title="${esc(l.titulo)}" style="--c:${t.a};--ink:${t.ink}">${img?pic(img,l):genCover(l)}<span class="ed-tipo">${({libro:'Libro',articulo:'Artículo',material:'Material'})[l.tipo]||'Libro'}</span>${puede()?`<button class="ed-edit" data-el="${l.id}" aria-label="Editar" style="top:8px;right:8px;width:30px;height:30px">${ICO.edit}</button>`:''}</div>`;
   }
   function portadas(libros){
-    const cats={}; libros.forEach(l=>{ const k=l.categoria||'Sin categoría'; (cats[k]=cats[k]||[]).push(l); });
-    return Object.keys(cats).map(k=>`<div class="ed-cat"><div class="ed-catt">${esc(k)}</div>
-      <div class="ed-covers">${cats[k].map(l=>{ const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
-        return `<a class="ed-cover" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''} title="${esc(l.titulo)}" style="--c:${t.a};--ink:${t.ink}">${img?pic(img,l):genCover(l)}<span class="ed-tipo">${({libro:'Libro',articulo:'Artículo',material:'Material'})[l.tipo]||'Libro'}</span>${puede()?`<button class="ed-edit" data-el="${l.id}" aria-label="Editar" style="top:8px;right:8px;width:30px;height:30px">${ICO.edit}</button>`:''}</a>`; }).join('')}</div>
-      <div class="ed-plank"></div></div>`).join('');
+    if(!ED.porTema) return `<div class="ed-cat"><div class="ed-covers" style="flex-wrap:wrap;row-gap:30px">${libros.map(portada).join('')}</div><div class="ed-plank"></div></div>`;
+    const cats={}; libros.forEach(l=>{ const k=l.categoria||'Sin tema'; (cats[k]=cats[k]||[]).push(l); });
+    return Object.keys(cats).sort((a,b)=>a==='Sin tema'?1:b==='Sin tema'?-1:a.localeCompare(b)).map(k=>`<div class="ed-cat"><div class="ed-catt">${esc(k)}</div>
+      <div class="ed-covers">${cats[k].map(portada).join('')}</div><div class="ed-plank"></div></div>`).join('');
+  }
+  // Vista previa de un libro: portada, sinopsis y botón para abrirlo
+  function vistaLibro(l){
+    if(!l) return; const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
+    const ov=modal(`<div class="ed-prevl">
+      <div class="ed-cover" style="--c:${t.a};--ink:${t.ink};width:180px;height:252px;flex:none;cursor:default;transform:none">${img?pic(img,l):genCover(l)}</div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1">
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="ed-est">${({libro:'Libro',articulo:'Artículo',material:'Material'})[l.tipo]||'Libro'}</span>${l.categoria?`<span class="ed-est" style="background:#D7F59A">${esc(l.categoria)}</span>`:''}</div>
+        <h3 style="padding:0">${esc(l.titulo)}</h3>
+        ${l.autor?`<div style="font-size:14px;color:#4A505C;margin-top:-6px">${esc(l.autor)}</div>`:''}
+        <div style="font-size:14.5px;line-height:1.6;color:#2A2E35;white-space:pre-wrap;max-height:300px;overflow:auto">${l.sinopsis?esc(l.sinopsis):'<span style="color:#5F6570">Todavía no tiene sinopsis.</span>'}</div>
+        <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap">${u?`<a class="ed-b" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${l.archivo_path?'Abrir libro':'Ir al enlace'} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`:'<span style="font-size:13px;color:#5F6570">Sin archivo ni enlace todavía.</span>'}
+        ${puede()?`<button class="ed-b gl" id="ed-ed">Editar</button>`:''}</div>
+      </div></div>`, true);
+    const e=ov.querySelector('#ed-ed'); if(e) e.onclick=()=>formLibro(l);
   }
 
   async function copiar(b){
@@ -47296,7 +47319,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <div class="ed-2"><label class="ed-f">Plataforma<input id="ed-pl" value="${esc(c.plataforma)}" placeholder="Domestika, Skillshare…"></label>
       <label class="ed-f">Tema<input id="ed-ca" value="${esc(c.categoria)}" placeholder="Branding, Motion…"></label></div>
       <label class="ed-f">Link del curso<input id="ed-u" type="url" value="${esc(c.url)}" placeholder="https://…"></label>
-      <label class="ed-f">Descripción corta <small>(opcional)</small><textarea id="ed-de" rows="2">${esc(c.descripcion)}</textarea></label>
+      <label class="ed-f">Sinopsis <small>(opcional · de qué trata el curso)</small><textarea id="ed-de" rows="3" placeholder="Qué vas a aprender y para qué te sirve">${esc(c.descripcion)}</textarea></label>
       ${htmlImagen('Imagen del curso','Color de la tarjeta')}
       <div class="ed-f">¿Cómo se entra?
         <div class="ed-seg">
@@ -47342,8 +47365,9 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <label class="ed-f">Título<input id="ed-ti" value="${esc(l.titulo)}"></label>
       <div class="ed-2"><label class="ed-f">Autor<input id="ed-au" value="${esc(l.autor)}"></label>
       <label class="ed-f">Tipo<select id="ed-tp"><option value="libro">Libro</option><option value="articulo">Artículo</option><option value="material">Material</option></select></label></div>
-      <div class="ed-2"><label class="ed-f">Tema<input id="ed-ca" value="${esc(l.categoria)}" placeholder="Branding, Estrategia…"></label>
+      <div class="ed-2"><label class="ed-f">Tema <small>(clasifica la librería)</small><input id="ed-ca" value="${esc(l.categoria)}" placeholder="Branding, Estrategia…" list="ed-temas"><datalist id="ed-temas">${[...new Set(ED.libros.map(x=>x.categoria).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
       <label class="ed-f">Link<input id="ed-u" type="url" value="${esc(l.url)}" placeholder="https://…"></label></div>
+      <label class="ed-f">Sinopsis <small>(los chicos la ven antes de abrirlo)</small><textarea id="ed-sn" rows="4" placeholder="De qué trata y por qué vale la pena leerlo">${esc(l.sinopsis)}</textarea></label>
       <div class="ed-f">Archivo del libro <small>(opcional · PDF o EPUB hasta 100 MB · puedes soltarlo en esta ventana)</small>
         <div class="ed-file"><span class="ic" id="ed-aic">${l.archivo_path?'✓':'PDF'}</span><div style="flex:1;min-width:0"><div id="ed-anom" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.archivo_path?esc(l.archivo_nombre||'Archivo subido'):'Arrastra el PDF o EPUB aquí'}</div><div style="font-size:12px;color:#5F6570">Si lo subes, al tocar el libro se abre este archivo.</div></div>
         <button type="button" class="ed-b gl sm" id="ed-apick">${l.archivo_path?'Cambiar':'Elegir'}</button><input type="file" id="ed-af" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden></div></div>
@@ -47366,7 +47390,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       const b=e.currentTarget, titulo=val(ov,'ed-ti').trim(); if(!titulo){ err('Ponle título'); return; }
       b.disabled=true; b.textContent='Guardando…';
       try{
-        const fila={ titulo, autor:val(ov,'ed-au').trim()||null, tipo:val(ov,'ed-tp')||'libro', categoria:val(ov,'ed-ca').trim()||null, url:val(ov,'ed-u').trim()||null, updated_at:new Date().toISOString() };
+        const fila={ titulo, autor:val(ov,'ed-au').trim()||null, tipo:val(ov,'ed-tp')||'libro', categoria:val(ov,'ed-ca').trim()||null, url:val(ov,'ed-u').trim()||null, sinopsis:val(ov,'ed-sn').trim()||null, updated_at:new Date().toISOString() };
         if(arch.file){ b.textContent='Subiendo archivo…'; fila.archivo_path=await subirImagen(arch.file); fila.archivo_nombre=arch.file.name; b.textContent='Guardando…'; }
         if(img.file){ fila.portada_path=await subirImagen(img.file); }
         if(img.color){ fila.color=img.color; fila.color_fijo=!!img.fijo; }
