@@ -79,7 +79,8 @@ ${R}.tab small{font-size:10.5px;opacity:.7;font-weight:700}
 ${R}.tab.nav{border-color:#f3c4c9;background:linear-gradient(180deg,#fff,#fff1f2);color:#B4202F}
 ${R}.tab.nav.on{background:#B4202F;border-color:#B4202F;color:#fff}
 ${R}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-${R}.scroll{max-height:380px;overflow:auto;padding:2px 4px 6px 2px;display:flex;flex-direction:column;gap:10px}
+${R}.scroll > *{flex:none}
+${R}.scroll{height:340px;flex:none;overflow:auto;align-content:start;padding:2px 4px 6px 2px;display:flex;flex-direction:column;gap:10px}
 ${R}.it{position:relative;border-radius:18px;background:rgba(255,255,255,.82);border:1.5px solid rgba(28,31,35,.06);padding:6px 6px 8px;text-align:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1),border-color .2s,box-shadow .2s}
 ${R}.it:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(40,50,110,.35)}
 ${R}.it.sel{border-color:#1C1F23;box-shadow:0 0 0 3px rgba(28,31,35,.1)}
@@ -114,7 +115,7 @@ ${R}.wals{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 ${R}.wal{font-weight:600;font-size:11.5px;padding:5px 10px;border-radius:999px;background:#F1EEFF;color:#5B4BC4;display:flex;gap:4px;align-items:center}
 ${R}.wal.oro{background:linear-gradient(180deg,#FFF1BD,#FFE08A);color:#6A4A00}
 ${R}.wal small{font-size:10px;opacity:.75}
-${R}.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;flex-wrap:wrap}
+${R}.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;flex-wrap:wrap;min-height:48px}
 ${R}.foot .info{font-size:12.5px;color:#4A505C;flex:1 1 220px;min-width:0;line-height:1.4}
 ${R}.foot > span:last-child{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 ${R}.btn{height:44px;padding:0 22px;border-radius:999px;border:0;background:#1C1F23;color:#fff;font-family:var(--font);font-weight:650;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -236,7 +237,7 @@ ${R}.opc{display:flex;gap:8px;justify-content:center;margin:10px 0}
       + ZONAS.map(([z,n])=>`<button class="tab ${S.zona===z?'on':''}" data-z="${z}">${n} <small>${cuenta(z)}</small></button>`).join('')
       + (prem ? '' : `<button class="tab ${S.zona==='pet'?'on':''}" data-z="pet">Mascota</button>`);
     let grid;
-    if(S.zona==='pet') grid = mascotaHTML();
+    if(S.zona==='pet') grid = `<div class="scroll">${mascotaHTML()}</div>`;
     else if(S.zona==='nav'){
       const cards = NAV().map(i=>{
         const tuya = YO.duenio.includes(i.id), sel = S.probando===i.id, puesta = i.slot==='pet' ? S.pet==='reno' : S.look[i.slot]===i.id;
