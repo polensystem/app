@@ -2786,6 +2786,14 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 <style>
 
 /* Asignación por rol v638 */
+.ar-hd{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.ar-hd>div:first-child{flex:1;min-width:280px}
+.ar-disp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ar-tg{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 6px 0 5px;border-radius:999px;border:1px solid rgba(28,31,35,.1);background:rgba(255,255,255,.6);font:650 12.5px var(--font);color:#9AA0A6;cursor:pointer;transition:all .2s}
+.ar-tg .ar-foto{box-shadow:none!important;filter:grayscale(1);opacity:.55;transition:all .2s}
+.ar-tg i{width:28px;height:16px;border-radius:999px;background:#D9DBD6;position:relative;transition:background .2s}
+.ar-tg i::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.ar-tg.on{background:#fff;color:#1C1F23}.ar-tg.on .ar-foto{filter:none;opacity:1}
+.ar-tg.on i{background:#1C1F23}.ar-tg.on i::after{transform:translateX(12px)}
 #ar-root{display:flex;flex-direction:column;gap:12px}
 #ar-root .k{font-size:11.5px;font-weight:650;letter-spacing:.08em;color:#5F6570;text-transform:uppercase}
 .ar-hd h2{margin:0;font-size:30px;font-weight:250;letter-spacing:-.03em;color:var(--text)}
@@ -5709,7 +5717,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 640;
+const APP_VERSION = 641;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -35050,14 +35058,24 @@ function _arOcupacion(mId, brands){
   let t=0; brands.forEach(b=>{ if(b.paused) return; const et=_arEtapaActual(b); _arAsig(b).forEach(x=>{ if(x.m===mId && x.etapas.includes(et)) t+=_arPesoMarca(b); }); });
   return Math.round(t/3*100);
 }
+const AR_OPCIONALES=['suopcw44ozmp','h0untxaiozmp','0pu4pgzzozmp']; // Sebas, Pachi, Kath: Titi decide si aparecen
+async function arToggleDisponible(id){
+  const m=(appData.members||[]).find(x=>x.id===id); if(!m) return;
+  if(m.asigFuera===true) delete m.asigFuera; else m.asigFuera=true;
+  markLocalChange('members'); renderRoleAssignment();
+  try{ if(window.MembersDB){ const idx=appData.members.indexOf(m); await MembersDB.saveMember(m, idx<0?0:idx); } }catch(e){ console.error(e); }
+}
 function renderRoleAssignment(){
   const root=document.getElementById('ar-root'); if(!root) return;
   const brands=(appData.brands||[]).filter(b=>!b.archivedAt&&!b.deletedAt&&!b.isDemo);
   if(_arSincronizar(brands)){ try{ markLocalChange('brands'); upsert(); }catch(e){} }
   const members=_miembrosPresentes();
   const dirs=members.filter(m=>getMemberRoleTypes(m).includes('dir'));
-  const reds=members.filter(m=>getMemberRoleTypes(m).includes('red'));
-  const diss=members.filter(m=>getMemberRoleTypes(m).includes('dis'));
+  const fuera=m=>AR_OPCIONALES.includes(m.id)&&m.asigFuera===true;
+  const reds=members.filter(m=>!fuera(m)&&getMemberRoleTypes(m).includes('red'));
+  const diss=members.filter(m=>!fuera(m)&&getMemberRoleTypes(m).includes('dis'));
+  const opc=AR_OPCIONALES.map(id=>members.find(m=>m.id===id)).filter(Boolean);
+  const toggles=opc.length?`<div class="ar-disp"><span class="k">Disponibles</span>${opc.map(m=>{ const on=m.asigFuera!==true; const n=_arEsc(m.apodo||String(m.nombre||'').split(' ')[0]); return `<button class="ar-tg${on?' on':''}" onclick="arToggleDisponible('${m.id}')" title="${on?'Ocultar a '+n+' de la asignación':'Mostrar a '+n+' en la asignación'}">${_arFoto(m,22)}<span>${n}</span><i></i></button>`; }).join('')}</div>`:'';
   const tiene=(b,rol)=>_arAsig(b).some(x=>x.rol===rol);
   const sin=brands.filter(b=>!tiene(b,'red')||!tiene(b,'dis'));
   const pillMarca=(b,x,from,compartida,extra)=>{
@@ -35081,7 +35099,7 @@ function renderRoleAssignment(){
   const dirTxt = dirs.length===1 ? `${_arFoto(dirs[0],34)}<span><b>Dirección creativa:</b> ${_arEsc(dirs[0].apodo||dirs[0].nombre)} · todas las marcas</span>`
     : dirs.length ? `<span><b>Dirección creativa:</b> ${dirs.map(d=>_arEsc(d.apodo||d.nombre)).join(', ')}</span>` : '';
   root.innerHTML = `
-    <div class="ar-hd"><div><h2>Asignación por rol</h2><p>Arrastra cada marca a una persona. Una marca puede estar con dos personas a la vez, y puedes asignarla solo a algunas etapas.</p></div></div>
+    <div class="ar-hd"><div><h2>Asignación por rol</h2><p>Arrastra cada marca a una persona. Una marca puede estar con dos personas a la vez, y puedes asignarla solo a algunas etapas.</p></div>${toggles}</div>
     <section class="ar-sin" id="ar-sin">
       <div class="t"><span class="k">Sin domo</span><span>${sin.length} ${sin.length===1?'marca':'marcas'}</span><span style="margin-left:auto">Suelta aquí una marca para quitarle a esa persona</span></div>
       <div class="l">${sin.map(b=>{ const falta=[!tiene(b,'red')&&'redacción',!tiene(b,'dis')&&'diseño'].filter(Boolean).join(' y '); return pillMarca(b,null,'unassigned',false,`<span class="cmp" style="background:#F7E8A6;color:#5A4A10">falta ${falta}</span>`); }).join('') || '<span class="vac">Todas las marcas tienen domo</span>'}</div>
