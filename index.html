@@ -5788,7 +5788,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 652;
+const APP_VERSION = 653;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -47239,6 +47239,31 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-cover:hover{transform:translateY(-8px) rotate(-1deg)}
 .ed-cover[role=button]{cursor:pointer}.ed-bk[role=button]{outline-offset:3px}
 .ed-prevl{display:flex;gap:24px;align-items:stretch}@media(max-width:600px){.ed-prevl{flex-direction:column;align-items:center}}
+.ed-gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 4px;padding:6px 4px 24px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 0,#000 calc(100% - 0px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 0,#000 calc(100% - 0px),transparent 100%)}
+.ed-gal::-webkit-scrollbar{display:none}
+.ed-gal.fr{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 70px),transparent 100%)}
+.ed-gal.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}
+.ed-gal.fl:not(.fr){-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px);mask-image:linear-gradient(90deg,transparent 0,#000 70px)}
+.ed-gal.drag{cursor:grabbing;scroll-snap-type:none}.ed-gal.drag .ed-ref{pointer-events:none}
+.ed-ref{position:relative;flex:none;width:300px;aspect-ratio:3/4;border-radius:32px;overflow:hidden;scroll-snap-align:start;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));color:#fff;text-decoration:none;isolation:isolate;
+  box-shadow:0 24px 44px -30px rgba(0,0,0,.55);animation:edIn .6s cubic-bezier(.22,.8,.24,1) both;transition:transform .45s cubic-bezier(.22,.8,.24,1),box-shadow .45s}
+.ed-ref:hover{transform:translateY(-6px);box-shadow:0 34px 54px -30px rgba(0,0,0,.6)}
+.ed-ref>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;user-select:none;-webkit-user-drag:none;transition:scale .8s cubic-bezier(.22,.8,.24,1)}
+.ed-ref:hover>img{scale:1.04}
+.ed-ref-ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:650;opacity:.25;z-index:-2}
+.ed-ref-bl{position:absolute;left:0;right:0;bottom:0;height:52%;z-index:-1;backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-mask-image:linear-gradient(to top,#000 38%,transparent 100%);mask-image:linear-gradient(to top,#000 38%,transparent 100%);background:linear-gradient(to top,rgba(0,0,0,.55) 0%,rgba(0,0,0,.28) 45%,transparent 100%)}
+.ed-ref-k{position:absolute;top:20px;left:20px;max-width:calc(100% - 80px);font-size:11.5px;font-weight:650;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.88);color:#1C1F23;backdrop-filter:blur(10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-ref-t{position:absolute;left:24px;right:24px;bottom:22px;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.ed-ref-t b{font-size:32px;font-weight:650;letter-spacing:-.035em;line-height:1}
+.ed-ref-t span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:400;opacity:.92}
+.ed-ref-t i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#1C1F23;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.ed-ref:hover .ed-ref-t i{transform:rotate(45deg)}
+.ed-ref:hover .ed-edit{opacity:1}
+.ed-gar{width:38px;height:38px;border-radius:50%;border:1px solid rgba(28,31,35,.12);background:#fff;color:#1C1F23;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .25s,transform .25s}
+.ed-gar:hover{transform:scale(1.06)}.ed-gar:disabled{opacity:.3;cursor:default;transform:none}
+@media(max-width:600px){.ed-ref{width:240px;border-radius:26px}.ed-ref-t b{font-size:26px}}
 .ed-tpp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ed-tp{height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:#fff;color:#1C1F23;font:inherit;font-size:13.5px;font-weight:400;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s cubic-bezier(.3,1.4,.5,1)}
 .ed-tp:hover{border-color:rgba(28,31,35,.35)}.ed-tp:active{transform:scale(.95)}.ed-tp.on{background:#1C1F23;color:#fff;border-color:#1C1F23;font-weight:650}.ed-tp:focus-visible{outline:2px solid #1C1F23;outline-offset:2px}
@@ -47373,20 +47398,21 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 
   // ── Datos
   async function cargar(){
-    const [c,l,s,k,fu,ff] = await Promise.all([
+    const [c,l,s,k,fu,ff,rf] = await Promise.all([
       S().from('polen_edu_cursos').select('*').is('deleted_at',null).order('orden').order('created_at'),
       S().from('polen_edu_libros').select('*').is('deleted_at',null).order('orden').order('created_at'),
       S().from('polen_edu_sugerencias').select('*').order('created_at',{ascending:false}),
       S().rpc('polen_edu_tiene_clave'),
       S().from('polen_edu_fuentes').select('id,nombre,editor,descripcion,sitio,color,orden,cache,cache_at').is('deleted_at',null).order('orden'),
-      S().rpc('polen_edu_fuentes_con_feed')
+      S().rpc('polen_edu_fuentes_con_feed'),
+      S().from('polen_edu_referentes').select('*').is('deleted_at',null).order('orden').order('created_at')
     ]);
     if(c.error) throw c.error; if(l.error) throw l.error;
     ED.fuentes=fu.data||[]; ED.conFeed=new Set((ff.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_fuentes_con_feed||x)));
     ED.fuentes.forEach(f=>{ if(!ED.radar[f.id] && f.cache && (f.cache.items||[]).length) ED.radar[f.id]=f.cache.items; });
-    ED.cursos=c.data||[]; ED.libros=l.data||[]; ED.sugs=s.data||[];
+    ED.cursos=c.data||[]; ED.libros=l.data||[]; ED.sugs=s.data||[]; ED.refs=(rf&&rf.data)||[];
     ED.conClave=new Set((k.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_tiene_clave||x)));
-    const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path),...ED.libros.map(x=>x.archivo_en_path)].filter(p=>p && !ED.urls[p]);
+    const paths=[...ED.cursos.map(x=>x.imagen_path),...(ED.refs||[]).map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path),...ED.libros.map(x=>x.archivo_en_path)].filter(p=>p && !ED.urls[p]);
     if(paths.length){ const r=await S().storage.from(BUCKET).createSignedUrls(paths, 60*60*6); (r.data||[]).forEach(x=>{ if(x.signedUrl) ED.urls[x.path]=x.signedUrl; }); }
     ED.listo=true;
   }
@@ -47530,7 +47556,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
         <div class="ed-acc">
           <input class="ed-search" id="ed-q" type="search" placeholder="Buscar curso, libro o tema" value="${esc(ED.q)}" aria-label="Buscar">
           ${adm?`<button class="ed-b gl" data-a="sugs">Sugerencias ${nuevas?`<span class="ed-badge">${nuevas}</span>`:''}</button>
-          <button class="ed-b gl" data-a="libro">+ Libro</button><button class="ed-b" data-a="curso">+ Curso</button>`:''}
+          <button class="ed-b gl" data-a="ref">+ Referente</button><button class="ed-b gl" data-a="libro">+ Libro</button><button class="ed-b" data-a="curso">+ Curso</button>`:''}
         </div>
       </div>
       <section class="ed-sec" id="ed-radar" style="margin-top:6px"></section>
@@ -47543,6 +47569,12 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${ED.vista==='portadas'?`<label class="ed-sw2"><input type="checkbox" id="ed-portema" ${ED.porTema?'checked':''}><span></span>Separar por tema</label>`:''}<div class="ed-tog" role="tablist"><button class="${ED.vista==='lomos'?'on':''}" data-v="lomos">Lomos</button><button class="${ED.vista==='portadas'?'on':''}" data-v="portadas">Portadas</button></div></div></div>
         ${libros.length ? (ED.vista==='lomos' ? lomos(libros) : portadas(libros)) : `<div class="ed-vacio">${ED.q?'No hay libros con esa búsqueda.':'La librería está vacía por ahora.'}</div>`}
       </section>
+      ${(()=>{ const R=(ED.refs||[]).filter(r=>coincide(r,['nombre','disciplina','pais'])); if(!R.length && (ED.q||!adm)) return '';
+        const fl=d=>`<button class="ed-gar" data-gs="${d}" aria-label="${d<0?'Anteriores':'Siguientes'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></button>`;
+        return `<section class="ed-sec">
+        <div class="ed-sech"><h2 class="ed-h2">Referentes<span class="ed-cnt">los que nos inspiran afuera</span></h2>${R.length>1?`<div style="display:flex;gap:8px">${fl(-1)}${fl(1)}</div>`:''}</div>
+        ${R.length?`<div class="ed-gal" id="ed-gal">${R.map(refCard).join('')}</div>`:`<div class="ed-vacio">Agrega el primer referente con «+ Referente».</div>`}
+      </section>`; })()}
       <section class="ed-sec">
         <div class="ed-sug">
           <div style="display:flex;flex-direction:column;gap:6px;max-width:560px"><h2 class="ed-h2">¿Te falta algo para aprender?</h2>
@@ -47553,9 +47585,19 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       </section>`;
     const q=root.querySelector('#ed-q'); q.oninput=()=>{ ED.q=q.value; const p=q.selectionStart; pintar(); const n=document.getElementById('ed-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
     root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ ED.vista=b.dataset.v; pintar(); });
-    root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a==='curso') formCurso(); if(a==='libro') formLibro(); if(a==='sugerir') formSugerir(); if(a==='sugs') verSugerencias(); });
+    root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a==='curso') formCurso(); if(a==='libro') formLibro(); if(a==='sugerir') formSugerir(); if(a==='ref') formRef(); if(a==='sugs') verSugerencias(); });
     pintarRadar();
     root.querySelectorAll('[data-ec]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formCurso(ED.cursos.find(c=>c.id===b.dataset.ec)); });
+    root.querySelectorAll('[data-er]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formRef(ED.refs.find(c=>c.id===b.dataset.er)); });
+    { const g=root.querySelector('#ed-gal'); if(g){
+      const btn=[...root.querySelectorAll('[data-gs]')], est=()=>{ const m=g.scrollWidth-g.clientWidth-2; btn.forEach(b=>{ b.disabled=b.dataset.gs<0?g.scrollLeft<=2:g.scrollLeft>=m; }); g.classList.toggle('fl',g.scrollLeft>4); g.classList.toggle('fr',g.scrollLeft<m); };
+      btn.forEach(b=>b.onclick=()=>{ const w=(g.querySelector('.ed-ref')||{}).offsetWidth||300; g.scrollBy({left:(+b.dataset.gs)*(w+16)*2,behavior:'smooth'}); });
+      g.addEventListener('scroll',est,{passive:true}); requestAnimationFrame(est);
+      let dn=null, mov=false; g.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; dn={x:e.clientX,s:g.scrollLeft}; mov=false; });
+      window.addEventListener('pointermove',e=>{ if(!dn) return; const dx=e.clientX-dn.x; if(Math.abs(dx)>5){ mov=true; g.classList.add('drag'); } if(mov) g.scrollLeft=dn.s-dx; });
+      window.addEventListener('pointerup',()=>{ if(!dn) return; dn=null; setTimeout(()=>g.classList.remove('drag'),0); });
+      g.addEventListener('click',e=>{ if(mov){ e.preventDefault(); e.stopPropagation(); mov=false; } },true);
+    } }
     root.querySelectorAll('[data-el]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formLibro(ED.libros.find(c=>c.id===b.dataset.el)); });
     root.querySelectorAll('[data-lb]').forEach(b=>{ const abre=()=>vistaLibro(ED.libros.find(c=>c.id===b.dataset.lb)); b.onclick=abre; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abre(); } }; });
     { const pt=root.querySelector('#ed-portema'); if(pt) pt.onchange=()=>{ ED.porTema=pt.checked; pintar(); }; }
@@ -47563,6 +47605,44 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   }
   const EST = { nueva:'En revisión', comprado:'Comprado', ahora_no:'Ahora no', ya_tenemos:'Ya lo tenemos' };
 
+  function refCard(r,i){
+    const img=r.imagen_path&&ED.urls[r.imagen_path], u=url(r.url), x=+(r.img_x??50), y=+(r.img_y??50), z=+(r.img_zoom??1);
+    const tag=u?'a':'div', attrs=u?`href="${esc(u)}" target="_blank" rel="noopener"`:'';
+    return `<${tag} class="ed-ref" ${attrs} style="--c:${esc(r.color||'#1C1F23')};animation-delay:${Math.min(i,8)*60}ms">
+      ${img?`<img src="${esc(img)}" alt="" loading="lazy" draggable="false" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`:`<span class="ed-ref-ini">${esc((r.nombre||'').slice(0,1))}</span>`}
+      <span class="ed-ref-bl"></span>
+      ${r.disciplina?`<span class="ed-ref-k">${esc(r.disciplina)}</span>`:''}
+      <span class="ed-ref-t"><b>${esc(r.nombre)}</b>${r.pais||u?`<span>${esc(r.pais||'')}${u?`<i aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></i>`:''}</span>`:''}</span>
+      ${puede()?`<button class="ed-edit" data-er="${r.id}" aria-label="Editar referente" title="Editar referente">${ICO.edit}</button>`:''}
+    </${tag}>`;
+  }
+  function formRef(r){
+    const ed=!!r; r=r||{ color:'#1C1F23' };
+    const ov=modal(`<h3>${ed?'Editar referente':'Nuevo referente'}</h3>
+      <label class="ed-f">Nombre<input id="ed-rn" value="${esc(r.nombre)}" placeholder="Ej. Pentagram"></label>
+      <div class="ed-2"><label class="ed-f">Qué hace <small>(opcional)</small><input id="ed-rd" value="${esc(r.disciplina)}" placeholder="Estudio de branding, diseñador…"></label>
+      <label class="ed-f">País o ciudad <small>(opcional)</small><input id="ed-rp" value="${esc(r.pais)}" placeholder="Londres"></label></div>
+      <label class="ed-f">Link <small>(web, Instagram, Behance…)</small><input id="ed-ru" type="url" value="${esc(r.url)}" placeholder="https://…"></label>
+      ${htmlImagen('Imagen de fondo','Color si no hay imagen')}
+      <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Mover a la papelera</button>':'<span></span>'}
+        <div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar cambios':'Agregar referente'}</button></div></div>`);
+    const img=campoImagen(ov, r.imagen_path&&ED.urls[r.imagen_path], r, '3 / 4');
+    zonaArrastre(ov, f=>{ if(esImagen(f)){ img.setFile(f); return true; } return false; });
+    ov.querySelector('#ed-can').onclick=cerrarModal;
+    if(ed) ov.querySelector('#ed-borrar').onclick=()=>borrar('polen_edu_referentes', r.id, r.nombre);
+    ov.querySelector('#ed-ok').onclick=async e=>{
+      const b=e.currentTarget, nombre=val(ov,'ed-rn').trim(), u=val(ov,'ed-ru').trim(); if(!nombre){ err('Ponle nombre al referente'); return; }
+      b.disabled=true; b.textContent='Guardando…';
+      try{
+        const fila={ nombre, disciplina:val(ov,'ed-rd').trim()||null, pais:val(ov,'ed-rp').trim()||null, url:u?(url(u)||u):null };
+        if(img.file){ fila.imagen_path=await subirImagen(img.file); }
+        Object.assign(fila, img.campos()); if(img.color) fila.color=img.color;
+        if(ed){ const q=await S().from('polen_edu_referentes').update(fila).eq('id',r.id); if(q.error) throw q.error; }
+        else { fila.orden=(ED.refs||[]).length; const q=await S().from('polen_edu_referentes').insert(fila); if(q.error) throw q.error; }
+        cerrarModal(); aviso(ed?'Referente actualizado':'Referente agregado'); await cargar(); pintar();
+      }catch(x){ console.error(x); err('No se pudo guardar: '+(x.message||x)); b.disabled=false; b.textContent=ed?'Guardar cambios':'Agregar referente'; }
+    };
+  }
   function tarjeta(c,i){
     const t=tono(c.color||'#8A94A6', c.color_fijo), img=c.imagen_path&&ED.urls[c.imagen_path], u=url(c.url);
     let acc='';
