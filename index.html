@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 600;
+const APP_VERSION = 601;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46031,7 +46031,9 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
      aprobados congelan; comodín con quiz salva un día perdido).
    · Dorada y equipo necesitan Polen Labs: quedan listas y se encienden con RACHA_LABS.
    · Datos: RPC polen_racha_datos / polen_racha_registrar / polen_quiz_* (sbAuth).
-   · Los admins no juegan: no ven el módulo ni los pop-ups.
+   · Juegan todos los miembros activos, admins incluidos (desde el 3 dic 2026).
+   · Racha v2 (v601): comodín dorado (3 preguntas + ejercicio flash con IA de Polen Labs) y «el relevo»:
+     cada pop-up sale una sola vez entre System y Labs (polen_racha_capitulo). Labs tiene una copia del cálculo: avisar si cambia.
    ══════════════════════════════════════════════════════════════════════════════ */
 (function(){
   const RACHA_LABS = true;   // Polen Labs reporta minutos a polen_labs_dia (dic 2026)
@@ -46039,7 +46041,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   const MIN_DIA = 5;
   const HITOS = {
     racha:  [[5,'Un heladito'],[15,'Un snack'],[30,'Un desayuno']],
-    dorada: [[10,'Un comodín extra'],[30,'Un almuerzo'],[50,'Una giftcard'],[80,'Medio día libre']],
+    dorada: [[10,'Un comodín dorado'],[30,'Un almuerzo'],[50,'Una giftcard'],[80,'Medio día libre']],
     equipo: [[15,'Helado para todos'],[30,'Desayuno para todos'],[50,'Almuerzo juntos'],[80,'Excursión por la ciudad']]
   };
   let D = null, ST = null, cargando = null, popupHecho = false;
@@ -46159,6 +46161,8 @@ ${cara}${delante}</g></g></svg>`;
     const iPrev = dias.findIndex(f=>f<hoy), prev = dias[iPrev];
     const perdioAyer = !!prev && prev>=INICIO && !entro(me,prev) && !congelado(me,prev);
     const antes = perdioAyer ? racha(me, iPrev+1).length : 0;
+    const perdioDoradaAyer = RACHA_LABS && !!prev && prev>=INICIO && entro(me,prev) && !ambos(me,prev) && !congelado(me,prev);
+    const antesD = perdioDoradaAyer ? cadena(me, ambos, iPrev+1).length : 0;
     // semana (lun–vie)
     const lun = new Date(); lun.setHours(0,0,0,0); lun.setDate(lun.getDate() - ((lun.getDay()+6)%7));
     const semana = []; const nombres=['Lun','Mar','Mié','Jue','Vie'];
@@ -46184,7 +46188,7 @@ ${cara}${delante}</g></g></svg>`;
       if(!hoyOk){ if(h>=17) cara='susto'; else if(h>=16.5) cara='enojado'; else if(h>=15.5) cara='cansado'; }
       else if(doradaRiesgo && h>=16.5) cara='enojado';
     }
-    ST = { hoy, n, seq, nd, seqD, prev, perdioAyer, antes, semana, sig, sigD, equipo, hoyOk, hoyAmbos, hoySys, hoyLab, doradaRiesgo, cara, moodHoy:cara, hora:h };
+    ST = { hoy, n, seq, nd, seqD, prev, perdioAyer, antes, perdioDoradaAyer, antesD, semana, sig, sigD, equipo, hoyOk, hoyAmbos, hoySys, hoyLab, doradaRiesgo, cara, moodHoy:cara, hora:h, minSys:(uso[me]||{})[hoy]||0, minLab:(labs[me]||{})[hoy]||0 };
     return ST;
   }
 
@@ -46211,7 +46215,9 @@ ${cara}${delante}</g></g></svg>`;
   function hitosAlcanzados(){
     const ascR = ST.seq.slice().reverse(), ascD = (ST.seqD||[]).slice().reverse(), ascE = ST.equipo ? ST.equipo.seq.slice().reverse() : [];
     const out = [];
-    HITOS.dorada.forEach(([h,p])=>{ const f=ascD[h-1]; if(f) out.push({t:'dorada',h,p,f}); });
+    // El comodín dorado de los 10 días dorados se gana una sola vez en la vida.
+    const dorado10 = (D.premios||[]).find(x=>x.t==='dorada' && x.h===10 && x.m===D.yo);
+    HITOS.dorada.forEach(([h,p])=>{ const f=ascD[h-1]; if(f && !(h===10 && dorado10 && dorado10.f!==f)) out.push({t:'dorada',h,p,f}); });
     HITOS.equipo.forEach(([h,p])=>{ const f=ascE[h-1]; if(f) out.push({t:'equipo',h,p,f}); });
     const fechasD = new Set(out.filter(x=>x.t==='dorada').map(x=>x.f));
     HITOS.racha.forEach(([h,p])=>{ const f=ascR[h-1]; if(f && !fechasD.has(f)) out.push({t:'racha',h,p,f}); });
@@ -46270,6 +46276,21 @@ ${cara}${delante}</g></g></svg>`;
 .rch-bang{width:26px;height:26px;border-radius:999px;border:1.5px solid #E8692F;background:#FFF3E9;color:#E8692F;font-weight:800;cursor:pointer;padding:0;font-family:var(--font)}
 .rch-chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:rgba(255,255,255,.85);font-family:var(--font);font-size:12px;cursor:pointer;margin:0 6px 6px 0}
 .rch-chip.sel{background:#1C1F23;color:#fff;border-color:#1C1F23}
+.rch-sys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rch-sys span{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:0.66rem;font-weight:650;background:rgba(28,31,35,.06);color:var(--text3)}
+.rch-sys span.ok{background:linear-gradient(135deg,#5B8DEF,#BBA8FF);color:#fff}
+.rch-sys span.eq{background:transparent;padding:0 2px;font-weight:600}
+.rch-pop .rch-sys span{height:28px;font-size:12px;padding:0 12px}
+#racha-mod.calma #rch-pol{transform:scale(.84);opacity:.92;transition:transform .4s,opacity .4s}
+#racha-mod.relevo{animation:rchRelevo 1.2s ease 2}
+@keyframes rchRelevo{50%{box-shadow:0 0 0 4px rgba(255,194,26,.45),var(--shadow)}}
+.rch-flash textarea{box-sizing:border-box;width:100%;min-height:64px;border-radius:16px;border:1px solid rgba(28,31,35,.14);background:rgba(255,255,255,.85);padding:10px 12px;font-family:var(--font);font-size:15px;resize:vertical}
+.rch-timer{display:block;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;margin-top:10px}
+.rch-timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FFB627,#FFE27A);transform-origin:left;animation:rchTimer 60s linear forwards}
+@keyframes rchTimer{to{transform:scaleX(0)}}
+.rch-muro{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}
+.rch-mi{border-radius:16px;background:rgba(255,255,255,.7);padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.rch-mi small{color:#7C828D;font-size:11px}.rch-mi em{color:#4A505C;font-size:12px}
 @media (max-width:900px){.rch-card{grid-column:span 2}}
 `;
     document.head.appendChild(st);
@@ -46286,6 +46307,19 @@ ${cara}${delante}</g></g></svg>`;
     return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="rch-dot" style="width:${s}px;height:${s}px;background:${bg};${ring}">${ic}</div><span style="font-size:0.6rem;color:var(--text3);font-weight:${d.hoy?800:600}">${esc(d.l)}</span></div>`;
   }
   const faltaSistema = ()=> ST.hoySys ? 'Polen Labs' : 'Polen System';
+  const CHECK = '<svg width="10" height="10" viewBox="0 0 20 20"><path d="M4 10.5 L8.5 15 L16 6" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg>';
+  function chipsSys(eq){
+    const s=ST; return `<div class="rch-sys"><span class="${s.hoySys?'ok':''}">${s.hoySys?CHECK:''}Polen System</span><span class="${s.hoyLab?'ok':''}">${s.hoyLab?CHECK:''}Polen Labs</span>${eq && s.equipo?`<span class="eq">Equipo: ${s.equipo.n} ${s.equipo.n===1?'día':'días'}</span>`:''}</div>`;
+  }
+  // Textos del relevo (iguales en los dos sistemas, vistos desde Polen System)
+  function lineaHoy(){
+    const s=ST, faltan=Math.max(1, MIN_DIA-(s.minSys|0));
+    if(s.hoyAmbos) return '¡Día dorado! Cumpliste en Polen System y en Polen Labs.';
+    if(s.hoySys && !s.hoyLab) return s.nd>0 ? 'Listo aquí. Pasa 5 minutos por Polen Labs para salvar tu día dorado.' : 'Listo aquí. Pasa 5 minutos por Polen Labs y hoy es dorado.';
+    if(s.hoyLab && !s.hoySys) return `Ya cumpliste en Polen Labs. ${faltan} ${faltan===1?'minuto':'minutos'} más aquí y hoy es dorado.`;
+    if(s.semana.some(d=>d.e==='hoy')) return 'Quédate 5 minutos y hoy cuenta.';
+    return s.sig ? `${s.sig[0]-s.n} ${s.sig[0]-s.n===1?'día':'días'} para ${s.sig[1].toLowerCase()}` : 'Sigue así: lo grande viene con la racha dorada.';
+  }
   function pillDorada(nd, grande){
     return `<span class="rch-pill" style="background:${G};color:#5A3D00;${grande?'height:26px;font-size:12px':''}">★ ${nd} ${nd===1?'día dorado':'días dorados'}</span>`;
   }
@@ -46300,17 +46334,15 @@ ${cara}${delante}</g></g></svg>`;
     const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
     const slot = mod.querySelector('#rch-pol'), clave = st.cara+'|'+(dor?1:0);
     if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 112, dor); montar(slot); }
-    const linea = !st.hoyOk && st.semana.some(d=>d.e==='hoy') ? 'Quédate 5 minutos y hoy cuenta'
-      : st.doradaRiesgo ? `Entra a ${faltaSistema()} y salva tu racha dorada`
-      : sig ? `${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'} para ${sig[1].toLowerCase()}` : 'Sigue así: lo grande viene con la racha dorada';
-    const eq = st.equipo ? ` · Equipo: ${st.equipo.n} ${st.equipo.n===1?'día':'días'}` : '';
+    mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
     mod.querySelector('#rch-info').innerHTML = `
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.6rem">
     <div style="display:flex;align-items:flex-end;gap:0.5rem"><span class="rch-num">${st.n}</span><span style="font-size:0.78rem;color:var(--text2);line-height:1.1;padding-bottom:2px">${st.n===1?'día de':'días de'}<br>racha</span></div>
     ${RACHA_LABS ? pillDorada(st.nd) : '<div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Tu racha</div>'}
   </div>
   <div class="rch-dots">${st.semana.map(d=>dotHTML(d,24)).join('')}</div>
-  <div style="font-size:0.72rem;color:var(--text3)">${esc(linea)}${esc(eq)}</div>`;
+  ${chipsSys(true)}
+  <div style="font-size:0.72rem;color:var(--text3)">${esc(lineaHoy())}</div>`;
   }
 
   /* ───────────── Pop-ups ───────────── */
@@ -46331,14 +46363,15 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
   function abrirSemana(){
     if(!ST) return; const st=ST, sig=st.sig, dor = RACHA_LABS && st.nd>0;
     const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`
+      + `<div style="margin-top:14px;display:flex;justify-content:center">${chipsSys(false).replace('>Polen System<','>Polen System hoy<').replace('>Polen Labs<','>Polen Labs hoy<')}</div>`
       + (st.equipo ? `<div style="margin-top:14px;font-size:12.5px;color:#4A505C;text-align:center">Racha del equipo: <b style="color:#1C1F23">${st.equipo.n} ${st.equipo.n===1?'día':'días'}</b>${st.equipo.sig?` · faltan ${st.equipo.sig[0]-st.equipo.n} para ${esc(st.equipo.sig[1].toLowerCase())}`:''}</div>` : '');
     const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:170px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>`
       : st.sigD ? `<span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${st.sigD[0]-st.nd} días dorados</b> para ${esc(st.sigD[1].toLowerCase())}</span>` : `<span style="font-size:12.5px;color:#4A505C">¡Eres leyenda!</span>`;
-    const sub = !st.hoyOk ? 'Quédate 5 minutos y hoy cuenta.' : st.doradaRiesgo ? `Entra hoy a ${faltaSistema()} para sumar tu día dorado.` : '';
+    const sub = esc(lineaHoy());
     pop(st.cara, dor, RACHA_LABS ? pillDorada(st.nd, true) : '',
       `<span style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:96px;font-weight:200;letter-spacing:-0.06em;line-height:.8">${st.n}</span><span style="font-size:17px;font-weight:600;color:#4A505C;line-height:1.05;margin-bottom:-3px">${st.n===1?'día de':'días de'}<br>racha</span></span>`,
       sub, medio,
-      izq + `<button class="rch-btn" style="padding:0 40px" onclick="RACHA.cerrar()">¡Vamos!</button>`);
+      izq + `<span style="display:flex;gap:6px;align-items:center">${RACHA_LABS?'<button class="rch-btn2" onclick="RACHA.muro()">Muro flash</button>':''}<button class="rch-btn" style="padding:0 32px" onclick="RACHA.cerrar()">¡Vamos!</button></span>`);
   }
   function abrirSusto(){
     pop('susto', RACHA_LABS && ST.nd>0, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
@@ -46353,6 +46386,11 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
     pop(cara, t==='dorada', `<span class="rch-pill" style="background:${t==='racha'?'#1C1F23':G};color:${t==='racha'?'#FFD34D':'#5A3D00'}">✦ Nuevo hito</span>`, `¡${h} días de ${T[0]}!`,
       txt, '', `<span style="font-size:12.5px;color:#4A505C;max-width:220px">${pie}</span><button class="rch-btn" onclick="RACHA.cerrar()">¡Genial!</button>`, cara);
   }
+  function abrirDorado(){
+    pop('galactico', true, pillDorada(ST.nd, true), '¡Día dorado!',
+      `Llegaste a Polen System y completaste el día en los dos sistemas. Vas <b>${ST.nd} ${ST.nd===1?'día dorado':'días dorados'}</b> seguidos.`, '',
+      `<span style="font-size:12.5px;color:#4A505C;max-width:220px">${ST.sigD?`Faltan ${ST.sigD[0]-ST.nd} para ${esc(ST.sigD[1].toLowerCase())}.`:'¡Leyenda dorada!'}</span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`, 'galactico');
+  }
   function abrirRiesgo(){
     pop('enojado', true, pillDorada(ST.nd, true), 'Tu racha dorada está en riesgo',
       `Hoy ya entraste a ${ST.hoySys?'Polen System':'Polen Labs'}. Entra también a <b>${faltaSistema()}</b> antes de que termine el día.`, '',
@@ -46365,48 +46403,116 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
       `<span style="font-size:12.5px;color:#4A505C;max-width:220px">Un empujoncito por el chat del equipo nunca sobra.</span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`);
   }
 
-  /* ── Comodín con quiz ── */
+  /* ── Comodines (normal: 2 preguntas · dorado: 3 preguntas + ejercicio flash) ── */
   let Q = null;
+  const disp = ()=> (D && D.disp) || { mes:0, dorado_mes:0, dorado_ganados:0 };
+  const pillC = (bg,color,t)=> `<span class="rch-pill" style="background:${bg};color:${color}">${t}</span>`;
+  async function refrescarDisp(){ try{ const r=await S().rpc('polen_racha_comodines_disp'); if(!r.error && r.data) D.disp=r.data; }catch(e){} }
   async function abrirComodin(){
-    const disp = await S().rpc('polen_racha_comodines_disp'); const d = disp.data||{mes:0,ganados:0};
-    const total = (d.mes||0)+(d.ganados||0);
+    await refrescarDisp();
+    const total = disp().mes||0;
     if(!total){
-      pop('furia', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Se cortó tu racha',
-        'Ya usaste tus comodines de este mes. Hoy empiezas de nuevo: ¡Polito te acompaña!', '',
+      pop('furia', false, pillC('#DCEFFF','#2E5C85','Ayer no entraste'), 'Se cortó tu racha',
+        'Ya usaste tus 2 comodines de este mes. Hoy empiezas de nuevo: ¡Polito te acompaña!', '',
         `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Empezar de nuevo</button>`); return;
     }
-    pop('agotado', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Ayer no entraste</span>`, 'Salva tu racha con un comodín',
-      `Tenías <b>${ST.antes} ${ST.antes===1?'día':'días'}</b>. Responde bien 2 preguntas del Cerebro Polen y sigue como si nada. Te quedan <b>${total}</b> ${total===1?'comodín':'comodines'}.`, '',
-      `<button class="rch-btn2" onclick="RACHA.cerrar()">Ahora no</button><button class="rch-btn" onclick="RACHA.quiz()">Salvar mi racha</button>`);
+    pop('agotado', false, pillC('#DCEFFF','#2E5C85','Ayer no entraste'), 'Salva tu racha con un comodín',
+      `Tenías <b>${ST.antes} ${ST.antes===1?'día':'días'}</b>. Responde bien 2 preguntas del Cerebro Polen y sigue como si nada. Te ${total===1?'queda':'quedan'} <b>${total}</b> ${total===1?'comodín':'comodines'} este mes.`, '',
+      `<button class="rch-btn2" onclick="RACHA.cerrar()">Ahora no</button><button class="rch-btn" onclick="RACHA.quiz('normal')">Salvar mi racha</button>`);
   }
-  async function quiz(){
-    const r = await S().rpc('polen_quiz_sacar'); if(r.error || !r.data || r.data.length<2){ showStatus('No se pudieron cargar las preguntas', true); return; }
-    Q = { preguntas:r.data, i:0, resp:[] }; pintarPregunta();
+  async function abrirComodinDorado(){
+    await refrescarDisp();
+    const d = disp(), total = (d.dorado_mes||0)+(d.dorado_ganados||0);
+    if(!total){
+      pop('cansado', false, pillC(G,'#5A3D00','Ayer te faltó un sistema'), 'Se cortó tu racha dorada',
+        `Tu racha normal sigue (${ST.n} ${ST.n===1?'día':'días'}), pero no te quedan comodines dorados. Hoy la dorada empieza de nuevo.`, '',
+        `<span style="font-size:12.5px;color:#4A505C;max-width:240px">Tienes 1 comodín dorado al mes, y uno extra la primera vez que llegas a 10 días dorados.</span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`); return;
+    }
+    pop('enfocado', true, pillC(G,'#5A3D00','★ Comodín dorado'), 'Salva tu racha dorada',
+      `Ayer entraste solo a un sistema y tu dorada de <b>${ST.antesD} ${ST.antesD===1?'día':'días'}</b> se cortó. Con un comodín dorado la recuperas: <b>3 preguntas</b> del Cerebro Polen y un <b>ejercicio creativo flash</b> de 1 minuto. Te ${total===1?'queda':'quedan'} <b>${total}</b>.`, '',
+      `<button class="rch-btn2" onclick="RACHA.cerrar()">Ahora no</button><button class="rch-btn" onclick="RACHA.quiz('dorado')">Acepto el reto</button>`);
+  }
+  async function quiz(tipo){
+    tipo = tipo==='dorado' ? 'dorado' : 'normal';
+    const n = tipo==='dorado' ? 3 : 2;
+    const r = await S().rpc('polen_quiz_sacar_n', { p_n:n });
+    if(r.error || !Array.isArray(r.data) || r.data.length<n){ showStatus('No se pudieron cargar las preguntas', true); return; }
+    Q = { tipo, n, preguntas:r.data, i:0, resp:[], fecha: tipo==='dorado' ? ST.prev : ST.prev }; pintarPregunta();
   }
   function pintarPregunta(sel){
-    const p = Q.preguntas[Q.i];
-    const medio = `<div class="rch-panel"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#3A86C8">PREGUNTA ${Q.i+1} DE 2 · ${esc((p.tema||'').toUpperCase())}</span><button class="rch-bang" title="¿Crees que esta pregunta está mal? Repórtala" aria-label="Reportar pregunta" onclick="RACHA.reportar(${Q.i})">!</button></div>
+    const p = Q.preguntas[Q.i], dor = Q.tipo==='dorado', ultima = Q.i===Q.n-1;
+    const medio = `<div class="rch-panel"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#3A86C8">PREGUNTA ${Q.i+1} DE ${Q.n} · ${esc((p.tema||'').toUpperCase())}</span><button class="rch-bang" title="¿Crees que esta pregunta está mal? Repórtala" aria-label="Reportar pregunta" onclick="RACHA.reportar(${Q.i})">!</button></div>
 <div style="font-size:15px;font-weight:650;line-height:1.3;margin-top:8px">${esc(p.pregunta)}</div>
 ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RACHA.elegir(${k})">${esc(o)}</button>`).join('')}</div>`;
-    pop('motivado', false, `<span class="rch-pill" style="background:#DCEFFF;color:#2E5C85">Comodín</span>`, 'Salva tu racha', 'Necesitas las 2 correctas.', medio,
-      `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" ${sel==null?'disabled style="opacity:.4"':''} onclick="RACHA.siguiente(${sel==null?-1:sel})">${Q.i===0?'Siguiente':'Responder'}</button>`);
+    pop('motivado', dor, dor ? pillC(G,'#5A3D00','★ Comodín dorado') : pillC('#DCEFFF','#2E5C85','Comodín'), dor ? 'Salva tu racha dorada' : 'Salva tu racha',
+      dor ? 'Necesitas las 3 correctas y después el ejercicio flash.' : 'Necesitas las 2 correctas.', medio,
+      `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" ${sel==null?'disabled style="opacity:.4"':''} onclick="RACHA.siguiente(${sel==null?-1:sel})">${ultima ? (dor?'Al ejercicio flash':'Responder') : 'Siguiente'}</button>`);
   }
   async function siguiente(k){
     if(k<0) return; const p=Q.preguntas[Q.i]; Q.resp[Q.i] = { id:p.id, texto:p.opciones[k] };
-    if(Q.i===0){ Q.i=1; pintarPregunta(); return; }
-    const r = await S().rpc('polen_quiz_responder', { p_fecha: ST.prev, p_respuestas: Q.resp });
+    if(Q.i < Q.n-1){ Q.i++; pintarPregunta(); return; }
+    if(Q.tipo==='dorado'){ Q.intento=0; return flash(); }
+    const r = await S().rpc('polen_quiz_responder', { p_fecha: Q.fecha, p_respuestas: Q.resp });
     if(r.error){ showStatus('No se pudo guardar: '+r.error.message, true); return; }
-    Q.res = r.data;
-    if(r.data.ok){
-      await cargar(true); pintarModulo();
-      pop('felicidad', false, `<span class="rch-pill" style="background:#EAF8EF;color:#1F7A45">Comodín usado</span>`, '¡Racha salvada!', `Sigues con <b>${ST.n} ${ST.n===1?'día':'días'}</b>. Polito está feliz.`, '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`, 'felicidad');
+    resultado(r.data);
+  }
+  // Ejercicio creativo flash: lo crea y lo califica la IA en el servidor de Polen Labs (la clave de la IA vive allá).
+  async function llamarFlash(body){
+    const ses = await S().auth.getSession(); const tok = ses && ses.data && ses.data.session && ses.data.session.access_token;
+    if(!tok) throw new Error('Tu sesión venció. Recarga Polen System.');
+    const r = await fetch('https://polen-labs.vercel.app/api/racha', { method:'POST', headers:{ 'Content-Type':'application/json', 'X-System-Token': tok }, body: JSON.stringify(body) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || j.error) throw new Error(j.error || 'Polen Labs no respondió.');
+    return j;
+  }
+  let flashTimer = null;
+  async function flash(){
+    pop('locura', true, pillC(G,'#5A3D00','⚡ Ejercicio flash'), 'Preparando tu reto…', 'La IA está pensando un micro reto creativo para ti.', '', '<span></span>');
+    let f; try{ f = await llamarFlash({ action:'flash_reto', fecha:Q.fecha }); }catch(e){ showStatus(e.message, true); cerrar(); return; }
+    Q.flash = f; Q.intento = (Q.intento||0)+1;
+    const tipoL = String(f.tipo||'').replace(/^./, c=>c.toUpperCase());
+    pop('locura', true, pillC(G,'#5A3D00',`⚡ Ejercicio flash${tipoL?' · '+esc(tipoL):''}`), esc(f.reto||''),
+      'Tienes 1 minuto. Responde corto: una palabra, un nombre o una frase.',
+      `<div class="rch-flash"><textarea id="rch-flash" rows="2" maxlength="300" placeholder="Tu respuesta…" aria-label="Tu respuesta"></textarea><span class="rch-timer"><b></b></span><span id="rch-secs" style="display:block;margin-top:6px;font-size:12px;color:#5B6170">60 s</span></div>`,
+      `<span style="font-size:12.5px;color:#4A505C;max-width:220px">${Q.intento>1?'Segundo intento: otro reto, mismas reglas.':'No buscamos perfección: una idea pensada basta.'}</span><button class="rch-btn" id="rch-send" onclick="RACHA.flashEnviar()">Enviar</button>`);
+    setTimeout(()=>{ const t=document.getElementById('rch-flash'); if(t) t.focus(); }, 60);
+    let left = 60; clearInterval(flashTimer);
+    flashTimer = setInterval(()=>{ left--; const el=document.getElementById('rch-secs'); if(!el){ clearInterval(flashTimer); return; } el.textContent = left>0 ? `${left} s` : 'Se acabó el tiempo: envía lo que tengas'; if(left<=0) clearInterval(flashTimer); }, 1000);
+  }
+  async function flashEnviar(){
+    const ta = document.getElementById('rch-flash'), bt = document.getElementById('rch-send'); if(!ta) return;
+    const resp = ta.value.trim(); if(!resp){ ta.focus(); return; }
+    clearInterval(flashTimer); if(bt){ bt.disabled=true; bt.textContent='Calificando…'; }
+    let j; try{ j = await llamarFlash({ action:'flash_responder', id:Q.flash.id, respuesta:resp }); }catch(e){ showStatus(e.message, true); if(bt){ bt.disabled=false; bt.textContent='Enviar'; } return; }
+    if(j.aprobado){
+      const r = await S().rpc('polen_racha_dorado_responder', { p_fecha:Q.fecha, p_respuestas:Q.resp, p_flash:Q.flash.id });
+      if(r.error){ showStatus('No se pudo guardar: '+r.error.message, true); return; }
+      resultado(r.data, j);
+    } else if(Q.intento < 2){
+      pop('cansado', true, pillC(G,'#5A3D00','⚡ Ejercicio flash'), 'Casi', esc(j.feedback || 'A tu respuesta le faltó intención.'), '',
+        `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" onclick="RACHA.otroReto()">Otro reto</button>`);
     } else {
-      const det = (r.data.detalle||[]);
-      const medio = det.map((x,i)=>`<div class="rch-panel" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13px;font-weight:650">${esc(Q.preguntas[i]?Q.preguntas[i].pregunta:'')}</span>${x.ok?'':`<button class="rch-bang" title="Creo que tengo la razón" aria-label="Reportar" onclick="RACHA.reportar(${i})">!</button>`}</div><button class="rch-opt ${x.ok?'ok':'mal'}" style="cursor:default">${esc(x.tu||'—')}</button>${x.ok?'':`<div style="font-size:12px;color:#4A505C;margin-top:6px">Oficial: <b>${esc(x.correcta)}</b></div>`}</div>`).join('');
-      pop(r.data.sinComodines ? 'furia' : 'agotado', false, `<span class="rch-pill" style="background:#F6D8D3;color:#A33A2A">No fue esta vez</span>`, r.data.sinComodines ? 'Te quedaste sin comodines' : 'Se cortó tu racha',
-        '¿Crees que tenías la razón? Toca «!» y el equipo lo revisa. Mientras tanto, tu racha queda en pausa.', medio,
-        `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`);
+      const r = await S().rpc('polen_racha_dorado_responder', { p_fecha:Q.fecha, p_respuestas:Q.resp, p_flash:Q.flash.id });
+      resultado(Object.assign({}, (r && r.data) || { detalle:[] }, { ok:false }), j);
     }
+  }
+  function resultado(r, flashJ){
+    const dor = Q.tipo==='dorado';
+    Q.res = r;
+    if(r && r.ok){
+      cargar(true).then(()=>pintarModulo());
+      pop('felicidad', dor, pillC('#EAF8EF','#1F7A45', dor?'Comodín dorado usado':'Comodín usado'), dor ? '¡Racha dorada salvada!' : '¡Racha salvada!',
+        dor ? `${flashJ && flashJ.feedback ? esc(flashJ.feedback)+' ' : ''}Tu respuesta quedó en el <b>Muro flash</b> del equipo.` : 'Polito está feliz. Sigue como si nada.', '',
+        `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`, dor ? 'galactico' : 'felicidad');
+      return;
+    }
+    const det = (r && r.detalle) || [];
+    const medio = det.map((x,i)=>`<div class="rch-panel" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:13px;font-weight:650">${esc(Q.preguntas[i]?Q.preguntas[i].pregunta:'')}</span>${x.ok?'':`<button class="rch-bang" title="Creo que tengo la razón" aria-label="Reportar" onclick="RACHA.reportar(${i})">!</button>`}</div><button class="rch-opt ${x.ok?'ok':'mal'}" style="cursor:default">${esc(x.tu||'—')}</button>${x.ok?'':`<div style="font-size:12px;color:#4A505C;margin-top:6px">Oficial: <b>${esc(x.correcta)}</b></div>`}</div>`).join('')
+      + (dor && flashJ && !flashJ.aprobado ? `<div class="rch-panel"><b>Ejercicio flash:</b> ${esc(flashJ.feedback || 'no pasó esta vez')}</div>` : '');
+    pop(r && r.sinComodines ? 'furia' : 'agotado', false, pillC('#F6D8D3','#A33A2A','No fue esta vez'),
+      r && r.sinComodines ? 'Te quedaste sin comodines' : dor ? 'Se cortó tu racha dorada' : 'Se cortó tu racha',
+      '¿Crees que tenías la razón en una pregunta? Toca «!» y el equipo lo revisa. Mientras tanto, tu racha queda en pausa.', medio,
+      `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Entendido</button>`);
   }
   let RP = null;
   function reportar(i){
@@ -46415,42 +46521,63 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     const motivos = ['Mi respuesta también es correcta','La oficial está mal','La pregunta es confusa'];
     const medio = `<div style="font-size:13px;font-weight:650;margin-bottom:8px">${esc(p.pregunta)}</div><div>${motivos.map((mo,k)=>`<button class="rch-chip${k===0?' sel':''}" onclick="RACHA.motivo(this,${k})">${mo}</button>`).join('')}</div>
 <label style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><span style="font-size:12.5px;font-weight:650">Tu argumento</span><input id="rch-arg" type="text" maxlength="400" placeholder="Cuéntanos por qué" style="box-sizing:border-box;width:100%;height:40px;border-radius:14px;border:1px solid rgba(28,31,35,.14);background:rgba(255,255,255,.8);padding:0 12px;font-family:var(--font);font-size:13px"></label>`;
-    pop('enfocado', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">Racha en pausa</span>`, '¿Crees que tienes la razón?', 'Si el equipo te da la razón, tu racha se salva.', medio,
+    pop('enfocado', false, pillC('#E6E9FF','#4B56A8','Racha en pausa'), '¿Crees que tienes la razón?', 'Si el equipo te da la razón, tu racha se salva.', medio,
       `<button class="rch-btn2" onclick="RACHA.cerrar()">Cancelar</button><button class="rch-btn" style="background:#E8692F" onclick="RACHA.enviarReporte()">Enviar a revisión</button>`);
   }
   function motivo(el,k){ RP.motivo=['Mi respuesta también es correcta','La oficial está mal','La pregunta es confusa'][k]; el.parentElement.querySelectorAll('.rch-chip').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
   async function enviarReporte(){
     const arg = (document.getElementById('rch-arg')||{}).value||'';
-    const r = await S().rpc('polen_quiz_reportar', { p_pregunta:RP.pregunta, p_respuesta:RP.respuesta, p_motivo:RP.motivo, p_argumento:arg, p_fecha: ST.perdioAyer ? ST.prev : null });
+    const fn = Q && Q.tipo==='dorado' ? 'polen_quiz_reportar_dorado' : 'polen_quiz_reportar';
+    const r = await S().rpc(fn, { p_pregunta:RP.pregunta, p_respuesta:RP.respuesta, p_motivo:RP.motivo, p_argumento:arg, p_fecha: (Q && Q.fecha) || null });
     if(r.error){ showStatus('No se pudo enviar: '+r.error.message, true); return; }
     await cargar(true); pintarModulo();
-    pop('enfocado', false, `<span class="rch-pill" style="background:#E6E9FF;color:#4B56A8">En revisión</span>`, '¡Gracias! Lo revisamos', 'Tu racha queda en pausa mientras el equipo decide. Te avisamos.', '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Listo</button>`);
+    pop('enfocado', false, pillC('#E6E9FF','#4B56A8','En revisión'), '¡Gracias! Lo revisamos', 'Tu racha queda en pausa mientras el equipo decide. Te avisamos.', '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Listo</button>`);
+  }
+  async function abrirMuro(){
+    pop('locura', false, pillC(G,'#5A3D00','⚡ Muro flash'), 'Lo mejor del ejercicio flash', 'Las respuestas que salvaron rachas doradas en las últimas dos semanas.', '<div class="rch-muro" id="rch-muro">Cargando…</div>', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Cerrar</button>`);
+    let m = []; try{ const r = await S().rpc('polen_racha_flash_muro', { p_dias:14 }); m = (r && r.data) || []; }catch(e){}
+    const box = document.getElementById('rch-muro'); if(!box) return;
+    box.innerHTML = Array.isArray(m) && m.length ? m.map(x=>`<div class="rch-mi"><small>${esc(x.nombre)} · ${esc(x.tipo||'')}</small><span>${esc(x.reto)}</span><b>«${esc(x.respuesta)}»</b>${x.feedback?`<em>${esc(x.feedback)}</em>`:''}</div>`).join('') : '<span style="font-size:12.5px;color:#4A505C">Todavía no hay respuestas. La primera puede ser la tuya.</span>';
   }
 
-  /* ── Cuál pop-up mostrar al abrir ── */
-  function alAbrir(){
+  /* ── El relevo: cada pop-up pasa una sola vez entre Polen System y Polen Labs ── */
+  const yaPaso = (clave)=> (D.capitulos||[]).some(c=>c.f===ST.hoy && c.k===clave);
+  const sistemaDe = (clave)=> ((D.capitulos||[]).find(c=>c.f===ST.hoy && c.k===clave)||{}).s;
+  async function capitulo(clave){
+    if(window._simUserId || yaPaso(clave)) return false;
+    try{ const r = await S().rpc('polen_racha_capitulo', { p_clave: clave }); (D.capitulos = D.capitulos||[]).push({ f:ST.hoy, k:clave, s:'system' }); return r.data === true; }catch(e){ return false; }
+  }
+  async function alAbrir(){
     if(window._simUserId || popupHecho || !D || !D.juego || !ST) return; popupHecho = true;
-    const me=D.yo, hoy=ST.hoy; const k = (s)=>'polen-racha-'+s+'-'+me;
-    let visto={}; try{ visto = JSON.parse(localStorage.getItem(k('visto'))||'{}'); }catch(e){}
-    const marcar = (s)=>{ visto[s]=1; try{ localStorage.setItem(k('visto'), JSON.stringify(visto)); }catch(e){} };
     if(esDiaNoHabil(new Date())) return;
-    const pendienteCom = ST.perdioAyer && ST.antes>0;
-    if(pendienteCom && !visto['com-'+ST.prev]){ marcar('com-'+ST.prev); setTimeout(abrirComodin, 900); return; }
+    const espera = (fn)=> setTimeout(fn, 900);
+    if(ST.perdioAyer && ST.antes>0 && await capitulo('com-'+ST.prev)) return espera(abrirComodin);
+    if(ST.perdioDoradaAyer && ST.antesD>0 && await capitulo('comd-'+ST.prev)) return espera(abrirComodinDorado);
     const orden = { equipo:0, dorada:1, racha:2 };
     const hitos = hitosAlcanzados().filter(x=>x.f>=ST.prev).sort((a,b)=> b.f.localeCompare(a.f) || orden[a.t]-orden[b.t]);
-    for(const x of hitos){ const key='hito-'+x.t+'-'+x.h+'-'+x.f; if(!visto[key]){ marcar(key); setTimeout(()=>abrirHito(x.t,x.h,x.p), 900); return; } }
-    if(ST.doradaRiesgo && ST.hora>=15.5 && !visto['riesgo-'+hoy]){ marcar('riesgo-'+hoy); setTimeout(abrirRiesgo, 900); return; }
-    if(ST.equipo && ST.equipo.n>0 && ST.equipo.faltan.length && ST.hora>=15.5 && !visto['eq-'+hoy]){ marcar('eq-'+hoy); setTimeout(abrirEquipo, 900); return; }
-    if(!visto['dia-'+hoy]){ marcar('dia-'+hoy); setTimeout(()=> ST.hora>=17 ? abrirSusto() : abrirSemana(), 900); }
+    for(const x of hitos){ if(await capitulo(`hito-${x.t}-${x.h}-${x.f}`)) return espera(()=>abrirHito(x.t,x.h,x.p)); }
+    if(ST.hoyAmbos && await capitulo('dorado-hoy')) return espera(abrirDorado);
+    if(ST.doradaRiesgo && ST.hoySys && !ST.hoyLab && ST.hora>=15.5 && await capitulo('riesgo')) return espera(abrirRiesgo);
+    if(ST.equipo && ST.equipo.n>0 && ST.equipo.faltan.length && ST.hora>=15.5 && await capitulo('eq')) return espera(abrirEquipo);
+    if(await capitulo('dia')) return espera(()=> ST.hora>=17 ? abrirSusto() : abrirSemana());
+    // El pop-up del día ya salió en Polen Labs: aquí solo la tarjeta cuenta cómo sigue la historia.
+    if(sistemaDe('dia')==='labs'){ const m=document.getElementById('racha-mod'); if(m){ m.classList.add('relevo'); setTimeout(()=>m.classList.remove('relevo'), 2600); } }
   }
+  // Cuando el día se vuelve dorado mientras estás aquí: Polito «llega» a celebrarlo (una sola vez, en un solo sistema).
+  async function llegada(){ if(await capitulo('dorado-hoy')) abrirDorado(); }
 
   async function dashboard(){
     if(!S()) return;
     const d = await cargar(); if(!d) return;
     aplicarSim(); calcular(); css(); pintarModulo(); alAbrir();
   }
-  // Recalcula cada 2 minutos (para que "hoy" se marque al cumplir 5 minutos)
-  setInterval(()=>{ if(D && D.juego && document.getElementById('racha-mod') && !document.hidden){ cargar(true).then(()=>pintarModulo()); } }, 120000);
+  // Recalcula cada 2 minutos (para que "hoy" se marque al cumplir 5 minutos y para celebrar el día dorado)
+  setInterval(async ()=>{
+    if(D && D.juego && document.getElementById('racha-mod') && !document.hidden){
+      const antes = ST && ST.hoyAmbos; await cargar(true); pintarModulo();
+      if(!antes && ST && ST.hoyAmbos && !window._simUserId && popupHecho && !document.getElementById('rch-ov')) llegada();
+    }
+  }, 120000);
 
   /* ───────────── Reportes: premios y preguntas (admin / PM) ───────────── */
   async function admin(){
@@ -46484,8 +46611,8 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
     if(r.error){ showStatus(r.error.message,true); return; } showStatus(dec==='razon'?'Le diste la razón ✓':'Se mantiene la oficial ✓'); admin();
   }
 
-  window.RACHA = { dashboard, admin, cerrar, quiz, elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
-    semana:abrirSemana, _test:{ abrirSusto, abrirHito, abrirComodin, abrirRiesgo, abrirEquipo, calcular:()=>ST } };
+  window.RACHA = { dashboard, admin, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
+    semana:abrirSemana, _test:{ abrirSusto, abrirHito, abrirComodin, abrirComodinDorado, abrirDorado, abrirMuro, abrirRiesgo, abrirEquipo, flash:()=>{ Q={ tipo:'dorado', n:3, preguntas:[], i:0, resp:[], fecha:ST&&ST.prev }; return flash(); }, calcular:()=>ST } };
 })();
 
 </script>
