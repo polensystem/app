@@ -251,11 +251,11 @@ function skeleton(I,grain){return defs(I)+`
 <g data-k="parts"></g>`}
 
 /* ================= 6. BUCLE COMPARTIDO (30 fps máx., se pausa fuera de pantalla) ================= */
-const LIVE=new Set();let loopOn=false,lastF=0;
+const LIVE=new Set();let loopOn=false,lastF=0;const CFG={ms:33};   /* v1.2.1: el sistema puede bajar los fps en equipos lentos (Polito.rendimiento) */
 function loop(now){
   if(!LIVE.size){loopOn=false;return}
   requestAnimationFrame(loop);
-  if(now-lastF<33)return;const dt=Math.min(.06,(now-lastF)/1000);lastF=now;
+  if(now-lastF<CFG.ms)return;const dt=Math.min(.06,(now-lastF)/1000);lastF=now;
   for(const p of LIVE){p._tweensStep(now);if(p._visible)p._frame(now,dt)}
 }
 function ensureLoop(){if(!loopOn){loopOn=true;lastF=performance.now();requestAnimationFrame(loop)}}
@@ -598,6 +598,7 @@ class Polito{
 window.Polito={
  version:'1.2',
  mount:(el,opt)=>new Polito(el,opt),
+ rendimiento:(o)=>{o=o||{};if(o.fps)CFG.ms=Math.max(16,Math.round(1000/o.fps));return {fps:Math.round(1000/CFG.ms)}},
  stateFor,materialPara,estadoBase,eleccionesGanadas,mascotaDesbloqueada,
  STATES,EJES,CATALOG,PET_COLS:PET_COLS.map(c=>({id:c[0],nombre:c[1],color:c[2]})),
  item:id=>{const d=getItem(id);if(!d)return null;const [s]=id.split('.');return {id,slot:s,nombre:d.n,svg:d.svg||null,img:d.img||null}},

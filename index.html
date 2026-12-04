@@ -2,8 +2,8 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<script id="polito-engine" src="polito-engine.js?v=1.2.0" defer></script>
-<script id="polito-closet" src="polito-closet.js?v=1.0.3" defer></script>
+<script id="polito-engine" src="polito-engine.js?v=1.2.1" async></script>
+<script id="polito-closet" src="polito-closet.js?v=1.0.3" async></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 625;
+const APP_VERSION = 626;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -44773,7 +44773,9 @@ window.diagnosePolen = function(){
     }catch(e){}
   }
   let pend=false;
-  const obs=new MutationObserver(()=>{ if(pend) return; pend=true; setTimeout(()=>{ pend=false; limpiar(document.body); },180); });
+  // v626: ignora los cambios dentro de Polito y otros SVG animados (antes cada partícula hacía revisar toda la página)
+  const esAnim = n => { const e = n && (n.nodeType===1 ? n : n.parentElement); return !!(e && e.closest && e.closest('svg,.polito2d,.rch-p2,#pc-ov .stage,#tpv .stage,.trip-flip')); };
+  const obs=new MutationObserver(ms=>{ if(pend) return; if(ms.every(m=>esAnim(m.target))) return; pend=true; setTimeout(()=>{ pend=false; limpiar(document.body); },180); });
   function iniciar(){ try{ setTheme('light'); }catch(e){} _aplicarFondo(); _tituloBienvenida(); limpiar(document.body); obs.observe(document.body,{childList:true,subtree:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
 })();
@@ -46392,10 +46394,13 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     try{ D.yo = id; calcular(); return entradaPolito(); }
     finally{ D.yo = yo; calcular(); }
   }
+  // v626: en celular o equipos modestos Polito anima a 15 fps y sin grano en el dashboard (se ve igual, gasta la mitad)
+  const POLITO_LIVIANO = (()=>{ try{ return matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 || matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; } })();
+  function rendimientoPolito(){ try{ if(POLITO_LIVIANO && window.Polito && window.Polito.rendimiento) window.Polito.rendimiento({ fps: 15 }); }catch(e){} }
   function conPolito(fn){
-    if(window.Polito) return fn();
+    if(window.Polito){ rendimientoPolito(); return fn(); }
     const sc = document.getElementById('polito-engine');
-    if(sc) sc.addEventListener('load', ()=>{ try{ fn(); }catch(e){ console.warn('[Polito 2D]', e); } }, { once:true });
+    if(sc) sc.addEventListener('load', ()=>{ try{ rendimientoPolito(); fn(); }catch(e){ console.warn('[Polito 2D]', e); } }, { once:true });
   }
   // Qué hace Polito en cada pop-up: un evento del relevo (se pasa una sola vez), un estado fijo o la regla del día.
   const P2D_EVENTO = { galactico:'diaDorado', hitoDorado:'hitoDorado', equipo:'equipo', felicidad:'comodin', hito:'hito', locura:'flash' };
@@ -46439,7 +46444,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
       el.dataset.on = '1';
       conPolito(()=>{
         if(!el.isConnected || el.__p) return;
-        const p = window.Polito.mount(el, { modo: el.dataset.modo || 'liviano', grano: (el.clientWidth||0) >= 120, viewBox: '15 -45 540 540' });
+        const p = window.Polito.mount(el, { modo: el.dataset.modo || 'liviano', grano: !POLITO_LIVIANO && (el.clientWidth||0) >= 120, viewBox: '15 -45 540 540' });
         el.__p = p; vestirPolito(p); aplicarCara(p, el.dataset.cara);
       });
     });
@@ -46538,7 +46543,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
       mod.innerHTML = '<div id="rch-pol" style="flex:none;width:148px;height:148px;margin:-22px -6px -22px -16px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
     const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
     const slot = mod.querySelector('#rch-pol');
-    if(!slot.firstElementChild){ slot.innerHTML = politoHTML('regla', 148, 'liviano'); montar(slot); slot.title='Mi closet: viste a tu Polito'; slot.style.cursor='pointer'; slot.onclick = ev=>{ ev.stopPropagation(); abrirCloset(); }; }
+    if(!slot.firstElementChild){ slot.innerHTML = politoHTML('regla', 148, 'liviano'); const _m=()=>montar(slot); (window.requestIdleCallback ? requestIdleCallback(_m, { timeout: 1200 }) : setTimeout(_m, 300)); slot.title='Mi closet: viste a tu Polito'; slot.style.cursor='pointer'; slot.onclick = ev=>{ ev.stopPropagation(); abrirCloset(); }; }
     if(!pintarModulo._premio && !window._simUserId){ pintarModulo._premio = true; setTimeout(()=>closetListo(PC=>{ configCloset(); PC.revisarPremio(); }), 2500); }
     else { const el = slot.firstElementChild; if(el.__p){ el.__p.set(entradaPolito()); if(slot.dataset.quien !== D.yo) vestirPolito(el.__p); } }
     slot.dataset.quien = D.yo;
