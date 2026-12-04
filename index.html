@@ -2785,6 +2785,15 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 </style>
 <style>
 
+/* Tarjetas de etapa del dashboard: despliegue fluido v644 */
+.stage-tg{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0;transition:background .2s,transform .2s}
+.stage-tg:hover{transform:scale(1.06)}
+.stage-tg svg{transition:transform .45s cubic-bezier(.22,.8,.24,1)}
+.stage-card-v2[data-open="true"] .stage-tg svg{transform:rotate(180deg)}
+.stage-brand-list{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s cubic-bezier(.22,.8,.24,1),opacity .35s ease}
+.stage-brand-list>.sbl-in{overflow:hidden;min-height:0}
+.stage-card-v2[data-open="true"] .stage-brand-list{grid-template-rows:1fr;opacity:1}
+@media (prefers-reduced-motion:reduce){.stage-brand-list,.stage-tg svg{transition:none}}
 /* Asignación por rol v638 */
 .ar-mas{display:flex;justify-content:center;padding:6px 0 2px}
 .ar-mas button{height:40px;padding:0 20px;border-radius:999px;border:0;background:#1C1F23;color:#fff;font:650 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .2s}
@@ -5720,7 +5729,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 643;
+const APP_VERSION = 644;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -19189,37 +19198,31 @@ function renderStageCards(brands){
           <div style="font-size:2rem;font-weight:800;color:${st.col};line-height:1">${count}</div>
           <div style="font-size:0.82rem;font-weight:600;color:var(--text);margin-top:0.15rem">${st.emoji} ${st.label}</div>
         </div>
-        <button onclick="toggleStageCard('${st.id}')" style="background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.7rem;color:var(--text2);transition:all var(--transition);flex-shrink:0">${isOpen?'▲':'▲'}</button>
+        ${count?`<button class="stage-tg" onclick="toggleStageCard('${st.id}')" aria-expanded="${isOpen}" aria-label="${isOpen?'Ocultar':'Ver'} marcas en ${st.label}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:''}
       </div>
       <!-- Progress bar -->
       <div style="height:4px;background:rgba(0,0,0,0.08);border-radius:99px;overflow:hidden;margin-bottom:0.55rem">
         <div style="height:100%;width:${avgProg}%;background:${st.col};border-radius:99px;transition:width 0.4s"></div>
       </div>
       <!-- Summary row -->
-      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:${isOpen&&count?'0.8rem':'0'}">
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3)">
         <span>del total</span>
         <span style="font-weight:700;color:${st.col}">${pct}%</span>
       </div>
       <!-- Brand list (collapsible) -->
-      ${count?`<div class="stage-brand-list" style="display:${isOpen?'block':'none'};border-top:1px solid rgba(0,0,0,0.06);padding-top:0.5rem">${brandRows}</div>`:''}
+      ${count?`<div class="stage-brand-list"><div class="sbl-in"><div style="margin-top:0.8rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:0.5rem">${brandRows}</div></div></div>`:''}
     </div>`;
   }).join('');
 }
 
 function toggleStageCard(stageId){
+  // Despliegue fluido: la caja crece/encoge con transición y la flecha gira (abajo = cerrado, arriba = abierto).
   const el = document.querySelector(`.stage-card-v2[data-stage="${stageId}"]`);
   if(!el) return;
-  const isOpen = el.dataset.open === 'true';
-  el.dataset.open = !isOpen;
-  const list = el.querySelector('.stage-brand-list');
-  if(list) list.style.display = isOpen ? 'none' : 'block';
-  const btn = el.querySelector('button');
-  if(btn) btn.textContent = isOpen ? '▲' : '▼';
-  // Update summary margin
-  const summary = el.querySelectorAll('[style*="margin-bottom"]')[2];
-  // re-render is cleaner
-  const brands = appData.brands || [];
-  renderStageCards(brands);
+  const abrir = el.dataset.open !== 'true';
+  el.dataset.open = String(abrir);
+  const btn = el.querySelector('.stage-tg');
+  if(btn){ btn.setAttribute('aria-expanded', String(abrir)); btn.setAttribute('aria-label', (abrir?'Ocultar':'Ver')+' marcas'); }
 }
 
 // ── Sabores de torta (lista editable SOLO por admins; el sabor lo elige SOLO el cumpleañero) ──
