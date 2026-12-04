@@ -33,7 +33,7 @@
   const NAV = () => catalogo().filter(i => i.coleccion==='navidad');
   const ganadas = () => window.Polito ? window.Polito.eleccionesGanadas(YO.max_dorados) : 0;
   const porUsar = () => YO && YO.ilimitado ? 0 : Math.max(0, ganadas() - (YO.usadas|0));
-  const normales = () => (YO.disp && YO.disp.mes)|0;
+  const normales = () => ((YO.disp && YO.disp.mes)|0) + ((YO.disp && YO.disp.ganados)|0);   // del mes + regalados por admin/PM
   const dorados = () => ((YO.disp && YO.disp.dorado_mes)|0) + ((YO.disp && YO.disp.dorado_ganados)|0);
   const saldo = () => normales() + (YO.media|0) + 2*dorados();
   const maxD = () => (YO && YO.max_dorados)|0;

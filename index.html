@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script id="polito-engine" src="polito-engine.js?v=1.2.0" defer></script>
-<script id="polito-closet" src="polito-closet.js?v=1.0.2" defer></script>
+<script id="polito-closet" src="polito-closet.js?v=1.0.3" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 624;
+const APP_VERSION = 625;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46377,7 +46377,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     const s = ST || {}; const ah = new Date();
     return { dias: s.n|0, diasDorados: RACHA_LABS ? (s.nd|0) : 0, contadoHoy: !!s.hoyOk, doradaHoy: !!s.hoyAmbos,
       hora: String(ah.getHours()).padStart(2,'0')+':'+String(ah.getMinutes()).padStart(2,'0'),
-      comodines: (D && D.disp && D.disp.mes!=null) ? +D.disp.mes : 1, congelada: !!s.congHoy,
+      comodines: (D && D.disp && D.disp.mes!=null) ? (+D.disp.mes + (+D.disp.ganados||0)) : 1, congelada: !!s.congHoy,
       cortada: !!s.cortada, diasSinRacha: s.diasSinRacha|0, evento: evento || null,
       // v624: llegar tarde a Polen System (8:30–9:30) y volver a lo largo del día (mañana / mediodía / tarde)
       sistemaHoy: !!s.hoySys, diaHabil: !esDiaNoHabil(ah), franjas: franjasHoy(D && D.yo) };
@@ -46621,14 +46621,14 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
   async function refrescarDisp(){ try{ const r=await S().rpc('polen_racha_comodines_disp'); if(!r.error && r.data) D.disp=r.data; }catch(e){} }
   async function abrirComodin(){
     await refrescarDisp();
-    const total = disp().mes||0;
+    const total = (disp().mes||0) + (disp().ganados||0);
     if(!total){
       pop('furia', false, pillC('#DCEFFF','#2E5C85','Ayer no entraste'), 'Se cortó tu racha',
         'Ya usaste tus 2 comodines de este mes. Hoy empiezas de nuevo: ¡Polito te acompaña!', '',
         `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Empezar de nuevo</button>`); return;
     }
     pop('agotado', false, pillC('#DCEFFF','#2E5C85','Ayer no entraste'), 'Salva tu racha con un comodín',
-      `Tenías <b>${ST.antes} ${ST.antes===1?'día':'días'}</b>. Responde bien 2 preguntas del Cerebro Polen y sigue como si nada. Te ${total===1?'queda':'quedan'} <b>${total}</b> ${total===1?'comodín':'comodines'} este mes.`, '',
+      `Tenías <b>${ST.antes} ${ST.antes===1?'día':'días'}</b>. Responde bien 2 preguntas del Cerebro Polen y sigue como si nada. Te ${total===1?'queda':'quedan'} <b>${total}</b> ${total===1?'comodín':'comodines'}.`, '',
       `<button class="rch-btn2" onclick="RACHA.cerrar()">Ahora no</button><button class="rch-btn" onclick="RACHA.quiz('normal')">Salvar mi racha</button>`);
   }
   async function abrirComodinDorado(){
@@ -46809,10 +46809,30 @@ ${pend.length? pend.map(p=>`<div style="display:flex;align-items:center;gap:0.6r
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">❗ Preguntas reportadas · ${A.reportes.length}</div>
 ${A.reportes.length? A.reportes.map(r=>`<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.78rem"><b>${esc(r.nombre)}</b> · ${esc(r.motivo||'')}<div style="margin:0.3rem 0">${esc(r.pregunta)}</div><div style="font-size:0.72rem;color:var(--text3)">Respondió: <b style="color:var(--text)">${esc(r.respuesta||'—')}</b> · Oficial: <b style="color:var(--text)">${esc(r.oficial)}</b></div>${r.argumento?`<div style="font-size:0.72rem;margin-top:0.3rem;padding-left:0.5rem;border-left:2px solid #E8692F">«${esc(r.argumento)}»</div>`:''}<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.45rem"><button onclick="RACHA.resolver('${r.id}','razon',false)" style="font-size:0.7rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:#1F9A52;color:#fff;cursor:pointer;font-family:var(--font)">Darle la razón</button><button onclick="RACHA.resolver('${r.id}','razon',true)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-family:var(--font)">Darle la razón y corregir</button><button onclick="RACHA.resolver('${r.id}','mantener',false)" style="font-size:0.7rem;padding:0.3rem 0.7rem;border-radius:999px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font)">Mantener la oficial</button></div></div>`).join('') : '<div style="font-size:0.78rem;color:var(--text3)">No hay reportes pendientes.</div>'}
 </div>
+<div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🎁 Dar comodines</div>
+<div style="font-size:0.74rem;color:var(--text3);margin-bottom:0.6rem;line-height:1.4">Para quien se los ganó. Se suman a los suyos, no vencen y sirven para salvar la racha o en la tienda de Polito.</div>
+<div style="display:flex;flex-direction:column;gap:0.45rem">
+  <select id="rch-reg-m" style="height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card2);padding:0 0.6rem;font-family:var(--font);font-size:0.8rem;color:var(--text)"><option value="">Elige a la persona…</option>${(A.jugadores||[]).map(j=>`<option value="${esc(j.id)}">${esc(j.nombre)}</option>`).join('')}</select>
+  <div style="display:flex;gap:0.45rem">
+    <select id="rch-reg-t" style="flex:1;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card2);padding:0 0.6rem;font-family:var(--font);font-size:0.8rem;color:var(--text)"><option value="normal">◈ Comodín normal</option><option value="dorado">★ Comodín dorado</option></select>
+    <select id="rch-reg-c" style="width:70px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card2);padding:0 0.5rem;font-family:var(--font);font-size:0.8rem;color:var(--text)">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select>
+  </div>
+  <input id="rch-reg-mo" maxlength="120" placeholder="¿Por qué se lo ganó? (opcional)" style="height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card2);padding:0 0.7rem;font-family:var(--font);font-size:0.8rem;color:var(--text)">
+  <button onclick="RACHA.regalar()" style="height:36px;border-radius:999px;border:none;background:#1C1F23;color:#fff;font-family:var(--font);font-size:0.8rem;font-weight:650;cursor:pointer">Dar comodín</button>
+</div>
+${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)">Últimos</div>` + A.regalos.slice(0,8).map(g=>`<div style="font-size:0.74rem;padding:0.3rem 0;border-bottom:1px solid var(--border)"><b>${esc(g.nombre||'')}</b> · ${g.c} ${g.t==='dorado'?(g.c===1?'dorado':'dorados'):(g.c===1?'normal':'normales')}${g.motivo?` · <span style="color:var(--text3)">${esc(g.motivo)}</span>`:''}<div style="font-size:0.66rem;color:var(--text3)">por ${esc(g.por||'')} · ${new Date(g.f).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}</div></div>`).join('') : ''}
+</div>
 <div style="${card}"><div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem">🔥 Rachas del equipo</div>
 ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.25rem 0"><span>${esc(f.nombre)}${f.hoy?' ✓':''}</span><span><b>${f.n}</b>${RACHA_LABS?` <span style="color:#B8860B;font-size:0.72rem">★${f.nd}</span>`:''}</span></div>`).join('')}
 </div></div>`;
     window._rchRep = A.reportes;
+  }
+  async function regalar(){
+    const m=(document.getElementById('rch-reg-m')||{}).value, t=(document.getElementById('rch-reg-t')||{}).value, c=+((document.getElementById('rch-reg-c')||{}).value||1), mo=(document.getElementById('rch-reg-mo')||{}).value||'';
+    if(!m){ showStatus('Elige a la persona',true); return; }
+    const r=await S().rpc('polen_racha_regalar',{ p_miembro:m, p_tipo:t, p_cantidad:c, p_motivo:mo });
+    if(r.error){ showStatus(r.error.message,true); return; }
+    showStatus(`Listo: ${c} ${t==='dorado'?(c===1?'comodín dorado':'comodines dorados'):(c===1?'comodín':'comodines')} entregado${c===1?'':'s'} ✓`); admin();
   }
   async function entregar(id){ const r=await S().rpc('polen_racha_entregar',{p_id:id}); if(r.error){ showStatus(r.error.message,true); return; } showStatus('Premio marcado como entregado ✓'); admin(); }
   async function resolver(id, dec, corregir){
@@ -46822,7 +46842,7 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
     if(r.error){ showStatus(r.error.message,true); return; } showStatus(dec==='razon'?'Le diste la razón ✓':'Se mantiene la oficial ✓'); admin();
   }
 
-  window.RACHA = { dashboard, admin, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
+  window.RACHA = { dashboard, admin, regalar, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
     semana:abrirSemana, closet:(v)=>abrirCloset(v),
     // Para la Tripulación: racha de cualquier miembro (carga los datos si hace falta)
     de: async (id)=>{ if(!D) await cargar(); if(!D || !rachaDe) return null; const r = rachaDe(id); r.estado = window.Polito ? window.Polito.stateFor(entradaDe(id) || { dias: r.n, diasDorados: r.nd }).estado : null; r.juega = (D.miembros||[]).some(x=>x.id===id); return r; },
