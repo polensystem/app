@@ -2786,6 +2786,9 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 <style>
 
 /* Asignación por rol v638 */
+.ar-mas{display:flex;justify-content:center;padding:6px 0 2px}
+.ar-mas button{height:40px;padding:0 20px;border-radius:999px;border:0;background:#1C1F23;color:#fff;font:650 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .2s}
+.ar-mas button:hover{transform:translateY(-1px)}
 .ar-hd{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.ar-hd>div:first-child{flex:1;min-width:280px}
 .ar-disp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ar-tg{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 5px;border-radius:999px;border:1px solid rgba(28,31,35,.1);background:rgba(255,255,255,.6);font:650 12.5px var(--font);color:#9AA0A6;cursor:pointer;transition:all .2s}
@@ -4568,8 +4571,8 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
             <div id="domos-unassigned-zone" style="display:none"><div id="domos-unassigned-label"></div><div id="domos-unassigned-list"></div></div>
             <div id="domos-dir-row" style="display:none"></div><div id="domos-red-row" style="display:none"></div><div id="domos-dis-row" style="display:none"></div>
 
-            <!-- Domos creativos -->
-            <div>
+            <!-- Domos creativos: oculto desde v643 (las parejas se ven en Reportes → Match de domos) -->
+            <div style="display:none" aria-hidden="true">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem">
                 <div style="display:flex;align-items:center;gap:0.6rem">
                   <span style="font-size:1rem;font-weight:800;letter-spacing:-0.3px;color:var(--text)">🏠 Domos creativos</span>
@@ -5717,7 +5720,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 642;
+const APP_VERSION = 643;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -35067,6 +35070,7 @@ async function arToggleDisponible(id){
   markLocalChange('members'); renderRoleAssignment();
   try{ if(window.MembersDB){ const idx=appData.members.indexOf(m); await MembersDB.saveMember(m, idx<0?0:idx); } }catch(e){ console.error(e); }
 }
+function arVerMasDomos(){ window._rpIrA='match'; window._rpVistaPM=false; goTo('reportes'); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){} }
 function renderRoleAssignment(){
   const root=document.getElementById('ar-root'); if(!root) return;
   const brands=(appData.brands||[]).filter(b=>!b.archivedAt&&!b.deletedAt&&!b.isDemo);
@@ -35111,7 +35115,8 @@ function renderRoleAssignment(){
       <div class="ar-col red"><div class="ch"><span style="background:#1E9C8F"></span><h3>Redacción</h3><em>${reds.length} ${reds.length===1?'persona':'personas'}</em></div>${reds.map(m=>tarjeta(m,'red')).join('')||'<div class="vac">Nadie con rol de redacción</div>'}</div>
       <div class="ar-col dis"><div class="ch"><span style="background:#D68A1E"></span><h3>Diseño</h3><em>${diss.length} ${diss.length===1?'persona':'personas'}</em></div>${diss.map(m=>tarjeta(m,'dis')).join('')||'<div class="vac">Nadie con rol de diseño</div>'}</div>
     </div>
-    <div class="ar-ley">${AR_ETAPAS.map(e=>`<span><i style="background:${AR_ET[e][1]}"></i>${AR_ET[e][0]}</span>`).join('')}<span>Los puntitos indican las etapas de esa persona (sin puntitos = todas). «Después» = todavía no le toca.</span></div>`;
+    <div class="ar-ley">${AR_ETAPAS.map(e=>`<span><i style="background:${AR_ET[e][1]}"></i>${AR_ET[e][0]}</span>`).join('')}<span>Los puntitos indican las etapas de esa persona (sin puntitos = todas). «Después» = todavía no le toca.</span></div>
+    ${(_tieneRol('admin')||_tieneRol('pm'))?`<div class="ar-mas"><button onclick="arVerMasDomos()">Ver más información de domos <span aria-hidden="true">→</span></button></div>`:''}`;
 }
 function _renderRoleColumn(){ /* reemplazado por renderRoleAssignment (v638) */ }
 
@@ -46218,7 +46223,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular,datos
   function construir(){ const D=preparar(RAW); M=motor(D); M.render(); }
   function shell(){
     return `<style>${CSS}</style><div class="wrap"><div class="top"><div class="tabs" id="tabs">
-      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="domos">Domos</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button><button data-t="racha">Racha</button><button data-t="match">Match de domos</button></div>
+      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button><button data-t="racha">Racha</button><button data-t="match">Match de domos</button></div>
       <button class="btn ghost vpm" onclick="RP.vistaPM()">Vista PM ↗</button></div><div id="view"><div class="cargando">Cargando reportes…</div></div></div>`;
   }
   async function abrir(){
@@ -46233,6 +46238,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular,datos
       if(error) throw error;
       RAW = data || {}; RAW.ajustes = RAW.ajustes || {};
       construir();
+      if(window._rpIrA){ const t=window._rpIrA; window._rpIrA=null; irTab(t); }
     }catch(e){
       console.error('[Reportes]', e);
       const v=root.querySelector('#view'); if(v) v.innerHTML=`<div class="cargando">No se pudieron cargar los reportes. ${/permiso/.test(String(e&&e.message))?'Solo admin y PM pueden verlos.':'Recarga la página e intenta de nuevo.'}</div>`;
@@ -47575,6 +47581,49 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .mt-b{position:absolute;pointer-events:none;animation:mtBurst 1.9s cubic-bezier(.22,.8,.24,1) forwards;filter:blur(1px)}
 .mt-tile{transition:transform .4s cubic-bezier(.22,.8,.24,1),box-shadow .4s}.mt-tile:hover{transform:translateY(-3px);box-shadow:0 26px 50px -30px rgba(40,50,30,.4)}
 @media (prefers-reduced-motion:reduce){#match-host *,#mt-chat *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.mt-filtro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-radius:26px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);margin-bottom:14px}
+.mt-tg{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 4px;border-radius:999px;border:1px solid rgba(28,31,35,.16);background:transparent;font:650 12.5px var(--font);color:#8A9099;cursor:pointer;transition:all .2s}
+.mt-tg .mt-pill{filter:grayscale(1);opacity:.55}.mt-tg.on{background:#fff;color:#1C1F23;border-color:rgba(28,31,35,.1)}.mt-tg.on .mt-pill{filter:none;opacity:1}
+.mt-tg i{width:28px;height:16px;border-radius:999px;background:#D9DBD6;position:relative;transition:background .2s}.mt-tg i::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s}
+.mt-tg.on i{background:#1C1F23}.mt-tg.on i::after{transform:translateX(12px)}
+.mt-sep{width:1px;height:24px;background:rgba(28,31,35,.12);margin:0 4px}.mt-nota{margin-left:auto;font-size:12px;color:#5F6570}
+.mt-hoys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:10px;margin-bottom:20px}
+.mt-hoy{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 14px;border-radius:26px;background:#fff;box-shadow:0 14px 34px -28px rgba(28,31,35,.35)}
+.mt-hoy .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mt-hoy .tx b{font-size:14px;font-weight:650;line-height:1.3}
+.mt-hoy.vacio{background:rgba(255,255,255,.6)}.mt-pp{display:flex;flex:none;padding-left:4px}
+.mt-hoy-pie{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:12px;color:#5F6570}.mt-hoy-pie button{margin-left:auto}
+.mt-mh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.mt-mh h2{margin:0;font-size:24px;font-weight:650;letter-spacing:-.02em}.mt-mh p{margin:6px 0 0;font-size:13px;color:#5F6570;max-width:760px;line-height:1.5}
+.mt-seg{display:inline-flex;padding:4px;border-radius:999px;background:#F1F2EC;gap:2px}.mt-seg button{height:32px;padding:0 14px;border-radius:999px;border:0;background:none;font:650 12.5px var(--font);color:#5F6570;cursor:pointer}.mt-seg button.on{background:#1C1F23;color:#fff}
+.mt-mapa,.mt-carga{margin-top:20px;padding:26px 28px}
+.mt-hscroll{overflow-x:auto;padding-bottom:4px}
+.mt-hgrid{display:grid;gap:6px;align-items:stretch;min-width:min-content}
+.mt-hcol{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:650;padding-bottom:4px}
+.mt-hrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;padding-right:6px}
+.mt-hc{min-height:64px;border-radius:16px;border:0;background:radial-gradient(120% 120% at 30% 20%,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:#1C1F23;cursor:pointer;padding:6px;transition:transform .2s,box-shadow .2s}
+.mt-hc:hover{transform:scale(1.04);box-shadow:0 12px 24px -14px rgba(0,0,0,.4)}.mt-hc.sel{box-shadow:0 0 0 2.5px #1C1F23}
+.mt-hc b{font-size:20px;font-weight:650;letter-spacing:-.02em}.mt-hc small{font-size:10.5px;opacity:.7}
+.mt-hc.vac{background:#F1F2EC;cursor:default}.mt-hc.vac:hover{transform:none;box-shadow:none}
+.mt-hc.lista{position:relative;align-items:stretch;justify-content:flex-start;padding:8px 38px 8px 8px}.mt-hc .nt{position:absolute;top:7px;right:9px;font-style:normal;font-size:12px;font-weight:650;opacity:.75}
+.mt-hc .mk{display:flex;flex-wrap:wrap;gap:4px}.mt-hc .mk span{padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.75);font-size:11px;font-weight:650;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mt-hc .mk span.cur{background:#fff;box-shadow:inset 0 0 0 1.5px #1C1F23}
+.mt-ley{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:#5F6570;margin-top:12px}.mt-ley span{display:inline-flex;align-items:center;gap:6px}
+.mt-ley i{width:22px;height:11px;border-radius:5px;display:block}.mt-ley i.cur{width:22px;background:#fff;box-shadow:inset 0 0 0 1.5px #1C1F23}
+.mt-ley i.et{border:1px dashed #9AA0A6}.mt-ley i.bl{background:linear-gradient(135deg,#3B6FD838,#3B6FD820);border:1px solid #3B6FD866}.mt-ley i.hi{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:#1C1F23}
+.mt-gantt{position:relative;display:grid;grid-template-columns:190px 1fr;row-gap:8px;margin-top:10px}
+.mt-sem{position:relative;height:26px;border-bottom:1px solid rgba(28,31,35,.07)}.mt-sem span{position:absolute;top:4px;font-size:11.5px;color:#5F6570}
+.mt-sem .hoy{top:0;transform:translateX(-50%);font-size:11px;font-weight:650;background:#1C1F23;color:#fff;padding:2px 8px;border-radius:999px}
+.mt-hoyl{position:absolute;top:26px;bottom:0;width:2px;background:#1C1F23;opacity:.8;pointer-events:none}
+.mt-gk{grid-column:1/-1;font-size:11.5px;font-weight:650;letter-spacing:.08em;color:#5F6570;text-transform:uppercase;padding-top:6px}
+.mt-cp{display:flex;align-items:center;gap:10px}.mt-cp>div{display:flex;flex-direction:column;gap:3px}.mt-cp b{font-size:13.5px;font-weight:650}
+.mt-cp span{font-size:10.5px;padding:2px 8px;border-radius:999px;align-self:flex-start}
+.mt-cl{position:relative;border-radius:12px;background:#FAFAF8}.mt-cl .fin{position:absolute;top:0;bottom:0;background:rgba(28,31,35,.035)}
+.mt-cl .libre{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#9AA0A6}
+.mt-et{position:absolute;height:40px;margin-top:4px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 6%,transparent);box-sizing:border-box}
+.mt-et .lb{position:absolute;left:8px;top:2px;font-size:10.5px;font-weight:650;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 12px)}
+.mt-et .bl{position:absolute;top:17px;height:19px;border-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,#fff),color-mix(in srgb,var(--c) 12%,#fff));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-sizing:border-box;font-size:10.5px;font-weight:650;line-height:17px;text-align:center;overflow:hidden;white-space:nowrap}
+.mt-et .hi{position:absolute;top:21px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);border-radius:3px;background:#1C1F23;box-shadow:0 0 0 2px #fff}
+@media(max-width:700px){.mt-gantt{grid-template-columns:110px 1fr}.mt-hoyl{display:none}}
 .mt-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
 .mt-h1{margin:0;font-size:44px;font-weight:250;letter-spacing:-.04em}
 .mt-sub{font-size:13.5px;color:#5F6570;max-width:640px;line-height:1.5;margin:6px 0 0}
@@ -47730,6 +47779,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       const otra = p.marcas.map(b=>porMarca[b.id]&&porMarca[b.id].otra_vez).filter(Boolean);
       return Object.assign({}, p, { cierre, nota, otra });
     }).sort((a,b)=>(b.nota??-1)-(a.nota??-1) || b.n-a.n);
+    MT.todos = MT.pares; filtrarPares();
     MT.dm = dm;
     if(MT.sel >= MT.pares.length) MT.sel = 0;
   }
@@ -47749,12 +47799,110 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     host.innerHTML = `
       <div class="mt-hd"><div><h1 class="mt-h1">Match de domos</h1><p class="mt-sub">Qué parejas de redacción y diseño funcionan, cuáles pueden mejorar y por qué. Directoria cruza la rúbrica, el ritmo, las calificaciones de cierre, tus notas y el chat de desahogo, y tiene en cuenta las circunstancias.</p></div>
       <span style="display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.7);font-size:12.5px;color:#3A3F47">${ICO.lock} Solo socios y PM</span></div>
+      <div id="mt-filtro"></div>
       <div id="mt-cierres"></div>
       <div class="mt-g2"><section id="mt-top"></section><section id="mt-rev"></section></div>
+      <div id="mt-mapa"></div>
       <div id="mt-lupa"></div>
+      <div id="mt-carga"></div>
       <div id="mt-vent"></div>
       <div id="mt-diario"></div>`;
-    pintarCierres(); pintarTop(); pintarRev(); pintarLupa(); pintarVentanas(); pintarDiario();
+    pintarFiltro(); pintarCierres(); pintarTop(); pintarRev(); pintarMapa(); pintarLupa(); pintarCarga(); pintarVentanas(); pintarDiario();
+  }
+
+  // ── Filtro: quién entra al análisis (socios y PM se pueden sacar uno por uno) ──
+  function excluidos(){ try{ return new Set(JSON.parse(localStorage.getItem('polen_mt_excl')||'[]')); }catch(e){ return new Set(); } }
+  function guardarExcl(set){ try{ localStorage.setItem('polen_mt_excl', JSON.stringify([...set])); }catch(e){} }
+  function candidatosFiltro(){ return (appData.members||[]).filter(m=>m&&m.active!==false&&typeof _arEsOpcional==='function'&&_arEsOpcional(m)&&getMemberRoleTypes(m).some(t=>t==='red'||t==='dis')); }
+  function filtrarPares(){ const ex=excluidos(); MT.pares=(MT.todos||[]).filter(p=>!ex.has(p.redId)&&!ex.has(p.disId)); if(MT.sel>=MT.pares.length) MT.sel=0; }
+  function pintarFiltro(){
+    const el=document.getElementById('mt-filtro'); if(!el) return; const C=candidatosFiltro(); if(!C.length){ el.innerHTML=''; return; }
+    const ex=excluidos();
+    el.innerHTML=`<section class="mt-filtro"><span class="mt-k">Incluir en el análisis</span>${C.map(m=>{ const on=!ex.has(m.id); return `<button class="mt-tg${on?' on':''}" data-id="${m.id}" aria-pressed="${on}">${avatar(m.id,26,26)}<span>${esc(nom(m.id))}</span><i></i></button>`; }).join('')}
+      <span class="mt-sep"></span><button class="mt-btn sm gl" data-todos="0">Solo miembros regulares</button><button class="mt-btn sm gl" data-todos="1">Incluir a todos</button>
+      <span class="mt-nota">Aplica al ranking, al mapa de calor y a la carga del equipo</span></section>`;
+    const aplicar=set=>{ guardarExcl(set); filtrarPares(); MT.k++; pintarFiltro(); pintarTop(); pintarRev(); pintarMapa(); pintarLupa(); pintarCarga(); };
+    el.querySelectorAll('.mt-tg').forEach(b=>b.onclick=()=>{ const set=excluidos(); set.has(b.dataset.id)?set.delete(b.dataset.id):set.add(b.dataset.id); aplicar(set); });
+    el.querySelectorAll('[data-todos]').forEach(b=>b.onclick=()=>aplicar(b.dataset.todos==='1'?new Set():new Set(C.map(m=>m.id))));
+  }
+
+  // ── Mapa de calor: todas las combinaciones redacción × diseño ──
+  function personasRol(rol){ const ex=excluidos(); const ids=new Set((MT.pares||[]).map(p=>rol==='red'?p.redId:p.disId));
+    (appData.members||[]).filter(m=>m&&m.active!==false&&!ex.has(m.id)&&getMemberRoleTypes(m).includes(rol)).forEach(m=>ids.add(m.id));
+    return [...ids].filter(Boolean).sort((a,b)=>nom(a).localeCompare(nom(b),'es')); }
+  function colorNota(v){ if(v==null) return ['#E9E2FF','#D9CEFF'];
+    const P=[[2.4,[247,169,142]],[3.2,[246,215,116]],[4,[181,242,122]],[4.8,[110,214,150]]]; const c=t=>{ if(t<=P[0][0]) return P[0][1]; for(let i=1;i<P.length;i++) if(t<=P[i][0]){ const [a,ca]=P[i-1],[b,cb]=P[i],k=(t-a)/(b-a); return ca.map((x,j)=>Math.round(x+(cb[j]-x)*k)); } return P[P.length-1][1]; };
+    const a=c(v), b=c(Math.max(1,v-.5)); return [`rgb(${a})`,`rgb(${b})`]; }
+  function pintarMapa(){
+    const el=document.getElementById('mt-mapa'); if(!el) return;
+    const reds=personasRol('red'), diss=personasRol('dis'); MT.vistaMapa=MT.vistaMapa||'nota';
+    const idx={}; (MT.pares||[]).forEach((p,i)=>{ idx[p.redId+'|'+p.disId]=i; });
+    const marcaEnCurso=b=>!b.entregada;
+    const celda=(r,d)=>{ const i=idx[r+'|'+d]; if(i==null) return `<div class="mt-hc vac" title="${esc(nom(r))} + ${esc(nom(d))}: todavía no han trabajado juntos"></div>`;
+      const p=MT.pares[i], [c1,c2]=colorNota(p.nota), sel=i===MT.sel?' sel':'';
+      const tit=`${nom(r)} + ${nom(d)} · ${p.nota!=null?p.nota.toFixed(1)+' de 5':'sin nota todavía'} · ${p.n} ${p.n===1?'marca':'marcas'}${p.n<3?' · poca muestra':''}`;
+      const cuerpo = MT.vistaMapa==='marcas'
+        ? `${p.nota!=null?`<em class="nt">${p.nota.toFixed(1)}</em>`:''}<div class="mk">${p.marcas.map(b=>`<span class="${marcaEnCurso(b)?'cur':''}">${esc(b.name)}</span>`).join('')}</div>`
+        : `<b>${p.nota!=null?p.nota.toFixed(1):'—'}</b><small>${p.n} ${p.n===1?'marca':'marcas'}</small>`;
+      return `<button class="mt-hc${sel}${MT.vistaMapa==='marcas'?' lista':''}" data-i="${i}" title="${esc(tit)}" style="--c1:${c1};--c2:${c2}">${cuerpo}</button>`; };
+    el.innerHTML=`<section class="mt-white mt-mapa">
+      <div class="mt-mh"><div><h2>Todas las combinaciones</h2><p>Filas: redacción. Columnas: diseño. Toca un cuadro para verlo con lupa.</p></div>
+        <div class="mt-seg" role="tablist"><button class="${MT.vistaMapa==='nota'?'on':''}" data-v="nota">Puntaje</button><button class="${MT.vistaMapa==='marcas'?'on':''}" data-v="marcas">Marcas juntos</button></div></div>
+      ${reds.length&&diss.length?`<div class="mt-hscroll"><div class="mt-hgrid" style="grid-template-columns:110px repeat(${diss.length},minmax(${MT.vistaMapa==='marcas'?150:96}px,1fr))">
+        <span></span>${diss.map(d=>`<span class="mt-hcol">${avatar(d,26,26)}${esc(nom(d))}</span>`).join('')}
+        ${reds.map(r=>`<span class="mt-hrow">${avatar(r,26,26)}${esc(nom(r))}</span>${diss.map(d=>celda(r,d)).join('')}`).join('')}
+      </div></div>`:'<div class="mt-vacio">Todavía no hay personas de redacción y diseño para cruzar.</div>'}
+      <div class="mt-ley"><span><i style="background:linear-gradient(90deg,#F7A98E,#F6D774,#B5F27A,#6ED696)"></i>de 2.4 a 4.8</span><span><i style="background:#E9E2FF"></i>sin nota todavía</span><span><i style="background:#F1F2EC"></i>nunca juntos</span>${MT.vistaMapa==='marcas'?'<span><i class="cur"></i>en curso</span>':''}</div>
+    </section>`;
+    el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ MT.vistaMapa=b.dataset.v; pintarMapa(); });
+    el.querySelectorAll('.mt-hc[data-i]').forEach(b=>b.onclick=()=>{ MT.sel=+b.dataset.i; MT.k++; pintarTop(); pintarRev(); pintarMapa(); pintarLupa(); const l=document.getElementById('mt-lupa'); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); });
+  }
+
+  // ── Carga del equipo: etapas de cada marca + días reales de trabajo según su rol ──
+  const ET_C={aire:['#3B6FD8','Aire'],agua:['#1E9C8F','Agua'],tierra:['#9A6A1E','Tierra'],fuego:['#E2613F','Fuego']};
+  function actDeRol(nombre, rol){ const n=String(nombre||'').toLowerCase();
+    if(/insights|ajustes, correcciones|empaquetado/.test(n)) return true;
+    if(rol==='red') return /verbal|naming|descriptivo|arquitectura/.test(n);
+    return /visual|logotipo|empaque madre|aplicaciones|artes finales/.test(n); }
+  const dISO=d=>{ const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); };
+  const pDate=s=>{ const [y,m,d]=String(s).slice(0,10).split('-').map(Number); return new Date(y,(m||1)-1,d||1); };
+  function pintarCarga(){
+    const el=document.getElementById('mt-carga'); if(!el) return;
+    const ex=excluidos(); MT.cargaRol=MT.cargaRol||'todos';
+    const hoy=new Date(); hoy.setHours(0,0,0,0); const lun=new Date(hoy); lun.setDate(hoy.getDate()-((hoy.getDay()+6)%7));
+    const DIAS=42, ini=lun, fin=new Date(lun); fin.setDate(lun.getDate()+DIAS);
+    const dIdx=d=>Math.round((pDate(d)-ini)/864e5);
+    const finSem=new Date(lun); finSem.setDate(lun.getDate()+5);
+    const brands=(appData.brands||[]).filter(b=>!b.archivedAt&&!b.deletedAt&&!b.isDemo&&!b.paused);
+    const filas={};
+    brands.forEach(b=>{ let A=[]; try{ A=_arAsig(b)||[]; }catch(e){} const cr=b.cronograma||{};
+      A.forEach(x=>{ if(!x||!x.m) return; (x.etapas||[]).forEach(et=>{ const acts=(cr[et]||[]).filter(a=>a&&a.startDate);
+        if(!acts.length) return; const s=acts.map(a=>a.startDate).sort()[0], e=acts.map(a=>a.endDate||a.startDate).sort().slice(-1)[0];
+        if(pDate(e)<ini||pDate(s)>=fin) return;
+        const bloques=acts.filter(a=>actDeRol(a.name,x.rol)).map(a=>({s:a.startDate,e:a.endDate||a.startDate,n:a.name}));
+        const hitos=acts.filter(a=>a.isHito&&/presentaci[oó]n/i.test(a.name||'')&&!/interna/i.test(a.name||'')).map(a=>({d:a.startDate,n:a.name}));
+        (filas[x.m] ||= []).push({b, et, s, e, bloques, hitos, rol:x.rol}); }); }); });
+    const gente=rol=>(appData.members||[]).filter(m=>m&&m.active!==false&&!ex.has(m.id)&&getMemberRoleTypes(m).includes(rol)).sort((a,b)=>nom(a.id).localeCompare(nom(b.id),'es'));
+    const grupos=[['red','Redacción'],['dis','Diseño']].filter(g=>MT.cargaRol==='todos'||MT.cargaRol===g[0]);
+    const ocup=id=>{ const dias=new Set(); let n=0; (filas[id]||[]).forEach(f=>f.bloques.forEach(k=>{ for(let d=pDate(k.s); d<=pDate(k.e); d.setDate(d.getDate()+1)){ if(d>=lun&&d<finSem&&d.getDay()%6!==0){ n++; dias.add(dISO(d)); } } })); return Math.round(n/5*100); };
+    const pc=x=>`${(x/DIAS*100).toFixed(3)}%`;
+    let fondo=''; for(let i=0;i<DIAS;i++){ const d=new Date(ini); d.setDate(ini.getDate()+i); if(d.getDay()%6===0) fondo+=`<span class="fin" style="left:${pc(i)};width:${pc(1)}"></span>`; }
+    let sem=''; for(let w=0;w<6;w++){ const d=new Date(ini); d.setDate(ini.getDate()+w*7); sem+=`<span style="left:${pc(w*7)}">${d.getDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]}</span>`; }
+    const hoyX=pc(Math.round((hoy-ini)/864e5)+.5);
+    const filaPersona=(m,rol)=>{ const F=(filas[m.id]||[]).filter(f=>f.rol===rol).sort((a,b)=>a.s.localeCompare(b.s)); const lanes=[];
+      const piezas=F.map(f=>{ const a=Math.max(0,dIdx(f.s)), z=Math.min(DIAS,dIdx(f.e)+1); let l=0; while(lanes.some(q=>q.l===l&&!(z<=q.a||a>=q.z))) l++; lanes.push({l,a,z}); const c=ET_C[f.et][0];
+        return `<div class="mt-et" title="${esc(f.b.name)} · ${ET_C[f.et][1]}" style="left:${pc(a)};width:${pc(z-a)};top:${l*44}px;--c:${c}"><span class="lb">${esc(f.b.name)} · ${ET_C[f.et][1]}</span>${f.bloques.map(k=>{ const ka=Math.max(a,dIdx(k.s)), kz=Math.min(z,dIdx(k.e)+1); if(kz<=ka) return ''; return `<span class="bl" title="${esc(k.n)}" style="left:${((ka-a)/(z-a)*100).toFixed(2)}%;width:${((kz-ka)/(z-a)*100).toFixed(2)}%">${kz-ka} d</span>`; }).join('')}${f.hitos.map(h=>{ const hx=dIdx(h.d); if(hx<a||hx>=z) return ''; return `<span class="hi" title="${esc(h.n)}" style="left:${((hx-a+.5)/(z-a)*100).toFixed(2)}%"></span>`; }).join('')}</div>`; });
+      const alto=Math.max(54,(lanes.length?Math.max(...lanes.map(q=>q.l))+1:1)*44+6); const o=ocup(m.id), oc=o>100?'#F8D1CA':o>=80?'#F7E8A6':'#E4F7C2';
+      return `<div class="mt-cp">${avatar(m.id,38,38)}<div><b>${esc(nom(m.id))}</b><span style="background:${oc}">${o}% esta semana</span></div></div><div class="mt-cl" style="height:${alto}px">${fondo}${piezas.join('')||'<span class="libre">Sin marcas en estas semanas</span>'}</div>`; };
+    el.innerHTML=`<section class="mt-white mt-carga">
+      <div class="mt-mh"><div><h2>Carga del equipo</h2><p>La franja clara es la etapa de la marca. Adentro, el bloque son los días que esa persona realmente trabaja, según las actividades del cronograma que le tocan a su rol (pasa el mouse para ver cuál). El rombo es una presentación al cliente. El % es cuántos días de trabajo tiene esta semana sobre 5.</p></div>
+        <div class="mt-seg">${[['todos','Todos'],['red','Redacción'],['dis','Diseño']].map(([k,t])=>`<button class="${MT.cargaRol===k?'on':''}" data-r="${k}">${t}</button>`).join('')}</div></div>
+      <div class="mt-ley">${Object.values(ET_C).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i class="et"></i>Etapa</span><span><i class="bl"></i>Días de trabajo</span><span><i class="hi"></i>Presentación</span></div>
+      <div class="mt-gantt"><div class="mt-cp hd"></div><div class="mt-sem">${sem}<span class="hoy" style="left:${hoyX}">hoy</span></div>
+        ${grupos.map(([rol,t])=>`<div class="mt-gk">${t}</div>${gente(rol).map(m=>filaPersona(m,rol)).join('')||'<div class="mt-gk" style="text-transform:none;letter-spacing:0;font-weight:400">Nadie</div>'}`).join('')}
+        <span class="mt-hoyl" style="left:calc(190px + (100% - 190px) * ${((hoy-ini)/864e5+.5)/DIAS})"></span>
+      </div></section>`;
+    el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ MT.cargaRol=b.dataset.r; pintarCarga(); });
   }
 
   function pintarTop(){
@@ -47961,18 +48109,15 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     const esperando=MT.cierres.filter(c=>c.estado==='esperando_socio'&&c.socio!==me);
     const cerrados=new Set(MT.cierres.map(c=>c.brand_id));
     const porCerrar=((MT.dm&&MT.dm.marcas)||[]).filter(b=>b.entregada && !cerrados.has(b.id)).slice(-6).reverse();
-    const fila=(txt,btn,attr)=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#fff">${txt}<span style="flex:1"></span>${btn?`<button class="mt-btn sm" ${attr}>${btn}</button>`:''}</div>`;
-    el.innerHTML = `<section class="mt-tile" style="border-radius:36px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);padding:20px 22px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Te toca calificar</span>
-        ${mios.length?mios.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#5F6570">cerrado por ${esc(nom(c.pm))}</span>`,'Calificar ahora',`data-soc="${c.id}"`)).join(''):'<span style="font-size:13px;color:#5F6570">Nada pendiente.</span>'}</div>
-      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Proyectos por cerrar</span>
-        ${porCerrar.length?porCerrar.map(b=>fila(`<b style="font-weight:650">${esc(b.name)}</b><span style="font-size:12px;color:#5F6570">${esc([b.red,b.dis].filter(Boolean).join(' + '))}</span>`,'Cerrar y calificar',`data-cer="${b.id}"`)).join(''):'<span style="font-size:13px;color:#5F6570">Ninguno entregado sin calificar.</span>'}
-        <button class="mt-btn sm gl" id="mt-otro" style="align-self:flex-start">Cerrar otro proyecto</button></div>
-      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Esperando segunda opinión · Para revisar</span>
-        ${esperando.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#5F6570">esperando a ${esc(nom(c.socio))}</span>`)).join('')}
-        ${revisar.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#D2533A">notas muy distintas</span>`,'Ver y marcar conversado',`data-rev="${c.id}"`)).join('')}
-        ${!esperando.length&&!revisar.length?'<span style="font-size:13px;color:#5F6570">Todo al día.</span>':''}</div>
-    </section>`;
+    const pareja=ids=>`<span class="mt-pp">${ids.filter(Boolean).slice(0,2).map((id,k)=>avatar(id,34,44,`transform:rotate(${k?6:-6}deg);${k?'margin-left:-12px':''}`)).join('')}</span>`;
+    const fila=(ids,txt,btn,attr)=>`<div class="mt-hoy">${pareja(ids)}<div class="tx"><span class="mt-k" style="font-size:10.5px">Para hoy</span><b>${txt}</b></div>${btn?`<button class="mt-btn sm" ${attr}>${btn}</button>`:''}</div>`;
+    const L=[
+      ...mios.map(c=>fila(equipoDeMarca(c.brand_id), `${esc(nom(c.pm))} cerró ${esc(c.brand_nombre||'un proyecto')}: falta tu nota como segunda opinión`, 'Dar mi nota', `data-soc="${c.id}"`)),
+      ...porCerrar.map(b=>fila([b.redId,b.disId], `${esc(b.name)} ya se entregó: ciérrala y califica al domo`, 'Cerrar y calificar', `data-cer="${b.id}"`)),
+      ...revisar.map(c=>fila(equipoDeMarca(c.brand_id), `${esc(c.brand_nombre||'Un proyecto')}: las notas de PM y socio no coinciden, conversen`, 'Marcar conversado', `data-rev="${c.id}"`))
+    ];
+    el.innerHTML = `<section class="mt-hoys">${L.length?L.join(''):`<div class="mt-hoy vacio"><div class="tx"><span class="mt-k" style="font-size:10.5px">Para hoy</span><b>Nada pendiente. Todo al día.</b></div></div>`}
+      <div class="mt-hoy-pie">${esperando.length?`<span>Esperando segunda opinión: ${esperando.map(c=>`${esc(c.brand_nombre||'Proyecto')} (${esc(nom(c.socio))})`).join(', ')}</span>`:''}<button class="mt-btn sm gl" id="mt-otro">Cerrar otro proyecto</button></div></section>`;
     el.querySelectorAll('[data-soc]').forEach(b=>b.onclick=()=>modalSocio(MT.cierres.find(c=>c.id===b.dataset.soc)));
     el.querySelectorAll('[data-cer]').forEach(b=>b.onclick=()=>{ const m=MT.dm.marcas.find(x=>x.id===b.dataset.cer); modalCierre(m.id, m.name, [m.redId,m.disId].filter(Boolean)); });
     el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>modalRevisar(MT.cierres.find(c=>c.id===b.dataset.rev)));
