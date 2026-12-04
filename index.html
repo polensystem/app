@@ -5788,7 +5788,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 651;
+const APP_VERSION = 652;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -47239,6 +47239,10 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-cover:hover{transform:translateY(-8px) rotate(-1deg)}
 .ed-cover[role=button]{cursor:pointer}.ed-bk[role=button]{outline-offset:3px}
 .ed-prevl{display:flex;gap:24px;align-items:stretch}@media(max-width:600px){.ed-prevl{flex-direction:column;align-items:center}}
+.ed-tpp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ed-tp{height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:#fff;color:#1C1F23;font:inherit;font-size:13.5px;font-weight:400;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+.ed-tp:hover{border-color:rgba(28,31,35,.35)}.ed-tp:active{transform:scale(.95)}.ed-tp.on{background:#1C1F23;color:#fff;border-color:#1C1F23;font-weight:650}.ed-tp:focus-visible{outline:2px solid #1C1F23;outline-offset:2px}
+.ed-tps{display:inline-flex;align-self:flex-start;font-size:11px;font-weight:650;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:rgba(28,31,35,.07);color:#3A3F47;white-space:nowrap}
 .ed-sw2{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:#3A3F47;cursor:pointer;position:relative}.ed-sw2 input{position:absolute;opacity:0;width:0;height:0}.ed-sw2 span{width:38px;height:22px;border-radius:999px;background:rgba(28,31,35,.18);position:relative;transition:background .25s}.ed-sw2 span::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.ed-sw2 input:checked+span{background:#1C1F23}.ed-sw2 input:checked+span::after{transform:translateX(16px)}.ed-sw2 input:focus-visible+span{outline:2px solid #1C1F23;outline-offset:2px}
 .ed-rc{position:relative}
 .ed-rc-tr{display:grid}
@@ -47541,11 +47545,11 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       </section>
       <section class="ed-sec">
         <div class="ed-sug">
-          <div style="display:flex;flex-direction:column;gap:6px;max-width:560px"><h2 class="ed-h2">¿Te falta un curso?</h2>
-          <p style="margin:0;font-size:14px;color:#4A505C;line-height:1.5">Cuéntanos cuál quieres y para qué te serviría. Los admins lo revisan y, si se compra, aparece aquí arriba.</p></div>
-          <button class="ed-b" data-a="sugerir">Sugerir un curso</button>
+          <div style="display:flex;flex-direction:column;gap:6px;max-width:560px"><h2 class="ed-h2">¿Te falta algo para aprender?</h2>
+          <p style="margin:0;font-size:14px;color:#4A505C;line-height:1.5">Un curso, un libro, un artículo o un medio: cuéntanos cuál y para qué te serviría. Los admins lo revisan y, si se suma, aparece aquí arriba.</p></div>
+          <button class="ed-b" data-a="sugerir">Sugerir algo</button>
         </div>
-        ${mias.length?`<div class="ed-mis"><div class="ed-catt" style="margin:8px 0 0 6px">Tus sugerencias</div>${mias.slice(0,6).map(s=>`<div class="ed-mi"><a href="${esc(url(s.link))}" target="_blank" rel="noopener">${esc(s.link)}</a>${s.respuesta?`<span style="color:#4A505C;font-size:12.5px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.respuesta)}">${esc(s.respuesta)}</span>`:''}<span class="ed-est ${s.estado}">${EST[s.estado]||s.estado}</span></div>`).join('')}</div>`:''}
+        ${mias.length?`<div class="ed-mis"><div class="ed-catt" style="margin:8px 0 0 6px">Tus sugerencias</div>${mias.slice(0,6).map(s=>`<div class="ed-mi">${tiposTxt(s)?`<span class="ed-tps">${esc(tiposTxt(s))}</span>`:''}<a href="${esc(url(s.link))}" target="_blank" rel="noopener">${esc(s.link)}</a>${s.respuesta?`<span style="color:#4A505C;font-size:12.5px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.respuesta)}">${esc(s.respuesta)}</span>`:''}<span class="ed-est ${s.estado}">${EST[s.estado]||s.estado}</span></div>`).join('')}</div>`:''}
       </section>`;
     const q=root.querySelector('#ed-q'); q.oninput=()=>{ ED.q=q.value; const p=q.selectionStart; pintar(); const n=document.getElementById('ed-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
     root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ ED.vista=b.dataset.v; pintar(); });
@@ -47833,19 +47837,28 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     ov.querySelector('#ed-ok').onclick=async()=>{ const r=await S().from(tabla).update({deleted_at:new Date().toISOString()}).eq('id',id); if(r.error){ err('No se pudo: '+r.error.message); return; } cerrarModal(); aviso('Movido a la papelera'); await cargar(); pintar(); };
   }
 
+  const SUG_TIPOS=[['curso','Curso'],['libro','Libro'],['articulo','Artículo'],['medio','Medio'],['otro','Otro']];
+  function tiposTxt(s){ const t=(s.tipos||[]).map(k=>k==='otro'?(s.tipo_otro||'Otro'):((SUG_TIPOS.find(x=>x[0]===k)||[])[1]||k)); return t.join(' · '); }
   function formSugerir(){
-    const ov=modal(`<h3>Sugerir un curso</h3>
-      <label class="ed-f">Link del curso<input id="ed-u" type="url" placeholder="https://…"></label>
+    const ov=modal(`<h3>Sugerir algo</h3>
+      <div class="ed-f">¿Qué es? <small>(puedes elegir varios)</small>
+        <div class="ed-tpp" role="group" aria-label="Tipo de sugerencia">${SUG_TIPOS.map(([k,l])=>`<button type="button" class="ed-tp" data-tp="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
+        <input id="ed-to" placeholder="¿Qué es? Ej.: podcast, plantilla, conferencia…" style="display:none;margin-top:8px"></div>
+      <label class="ed-f">Link<input id="ed-u" type="url" placeholder="https://…"></label>
       <label class="ed-f">¿Por qué lo quieres?<textarea id="ed-p" rows="3" placeholder="Qué te llamó la atención, qué te falta aprender…"></textarea></label>
       <label class="ed-f">¿Para qué crees que va a servir?<textarea id="ed-s" rows="3" placeholder="En qué proyectos o marcas lo usarías"></textarea></label>
       <label class="ed-f">Información adicional <small>(opcional: precio, duración, si es urgente…)</small><textarea id="ed-i" rows="2"></textarea></label>
       <div class="ed-foot"><span></span><div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">Enviar sugerencia</button></div></div>`);
     ov.querySelector('#ed-can').onclick=cerrarModal;
+    const sel=new Set(), to=ov.querySelector('#ed-to');
+    ov.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{ const k=b.dataset.tp; sel.has(k)?sel.delete(k):sel.add(k); b.classList.toggle('on',sel.has(k)); b.setAttribute('aria-pressed',sel.has(k)?'true':'false'); to.style.display=sel.has('otro')?'':'none'; if(sel.has('otro')) to.focus(); });
     ov.querySelector('#ed-ok').onclick=async e=>{
-      const link=val(ov,'ed-u').trim(), p=val(ov,'ed-p').trim(), s=val(ov,'ed-s').trim();
-      if(!link||!url(link)){ err('Pega el link del curso'); return; } if(!p){ err('Cuéntanos por qué lo quieres'); return; } if(!s){ err('Cuéntanos para qué serviría'); return; }
+      const link=val(ov,'ed-u').trim(), p=val(ov,'ed-p').trim(), s=val(ov,'ed-s').trim(), otro=to.value.trim();
+      if(!sel.size){ err('Elige qué es: curso, libro, artículo, medio u otro'); return; }
+      if(sel.has('otro')&&!otro){ err('Cuéntanos qué es en «Otro»'); to.focus(); return; }
+      if(!link||!url(link)){ err('Pega el link'); return; } if(!p){ err('Cuéntanos por qué lo quieres'); return; } if(!s){ err('Cuéntanos para qué serviría'); return; }
       const b=e.currentTarget; b.disabled=true; b.textContent='Enviando…';
-      const r=await S().from('polen_edu_sugerencias').insert({ link, porque:p, paraque:s, info:val(ov,'ed-i').trim()||null });
+      const r=await S().from('polen_edu_sugerencias').insert({ link, porque:p, paraque:s, info:val(ov,'ed-i').trim()||null, tipos:SUG_TIPOS.map(x=>x[0]).filter(k=>sel.has(k)), tipo_otro:sel.has('otro')?otro:null });
       if(r.error){ err('No se pudo enviar: '+r.error.message); b.disabled=false; b.textContent='Enviar sugerencia'; return; }
       ov.querySelector('.ed-mod').innerHTML=`<div class="ed-ok"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1C1F23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <h3 style="padding:0">¡Gracias! Ya llegó</h3><p style="margin:0;font-size:14px;color:#4A505C;line-height:1.5;max-width:340px">Los admins revisan tu sugerencia. Verás la respuesta aquí en Educación, en «Tus sugerencias».</p>
@@ -47859,7 +47872,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     const L=ED.sugs, f=d=>{ try{ return new Date(d).toLocaleDateString('es-EC',{day:'numeric',month:'short'}); }catch(e){ return ''; } };
     const item=s=>`<div class="ed-si" data-id="${s.id}">
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>${esc(nombreDe(s.miembro))} <span style="font-weight:400;color:#5F6570">· ${f(s.created_at)}</span></b><span class="ed-est ${s.estado}">${EST[s.estado]}</span></div>
-      <a href="${esc(url(s.link))}" target="_blank" rel="noopener">${esc(s.link)}</a>
+      ${tiposTxt(s)?`<span class="ed-tps">${esc(tiposTxt(s))}</span>`:''}<a href="${esc(url(s.link))}" target="_blank" rel="noopener">${esc(s.link)}</a>
       <div><div class="q">Por qué lo quiere</div>${esc(s.porque)}</div>
       <div><div class="q">Para qué serviría</div>${esc(s.paraque)}</div>
       ${s.info?`<div><div class="q">Información adicional</div>${esc(s.info)}</div>`:''}
@@ -47868,7 +47881,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       : (s.respuesta?`<div style="color:#4A505C"><div class="q">Respuesta</div>${esc(s.respuesta)}</div>`:'')}
     </div>`;
     const nuevas=L.filter(s=>s.estado==='nueva'), viejas=L.filter(s=>s.estado!=='nueva');
-    const ov=modal(`<h3>Sugerencias de cursos</h3>
+    const ov=modal(`<h3>Sugerencias</h3>
       <div class="ed-sl">${nuevas.length?nuevas.map(item).join(''):'<div class="ed-vacio" style="padding:20px">No hay sugerencias nuevas.</div>'}</div>
       ${viejas.length?`<div class="ed-catt" style="margin:10px 0 0 4px">Respondidas</div><div class="ed-sl">${viejas.slice(0,30).map(item).join('')}</div>`:''}`, true);
     ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
