@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 601;
+const APP_VERSION = 602;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46230,8 +46230,8 @@ ${cara}${delante}</g></g></svg>`;
 
   /* ───────────── Polito 3D (con respaldo en dibujo plano si el equipo no tiene WebGL) ───────────── */
   const VIEJO = { neutral:'arranque', motivado:'lista', contento:'fuerte', muyfeliz:'canta', enfocado:'relax', euforico:'cohete', explosivo:'supernova', cansado:'cinco', enojado:'nodejes', susto:'susto', agotado:'triste', furia:'triste', felicidad:'comodin', galactico:'supernova' };
-  function politoHTML(face, size, dorado, special){
-    return `<div class="polito3d" data-face="${face}" data-dorado="${dorado?1:''}" data-special="${special||''}" style="width:${size}px;height:${size}px"></div>`;
+  function politoHTML(face, size, dorado, special, zoom){
+    return `<div class="polito3d" data-face="${face}" data-dorado="${dorado?1:''}" data-special="${special||''}" data-zoom="${zoom||1}" style="width:${size}px;height:${size}px"></div>`;
   }
   function montar(root){
     if(!root) return;
@@ -46239,7 +46239,7 @@ ${cara}${delante}</g></g></svg>`;
       el.dataset.on = '1';
       const go = ()=>{
         if(!el.isConnected) return;
-        const h = window.Polito3D && window.Polito3D.mount(el, { face: el.dataset.face, dorado: !!el.dataset.dorado, special: el.dataset.special || null });
+        const h = window.Polito3D && window.Polito3D.mount(el, { face: el.dataset.face, dorado: !!el.dataset.dorado, special: el.dataset.special || null, zoom: +el.dataset.zoom || 1 });
         if(!h) el.innerHTML = politoSVG(VIEJO[el.dataset.face]||'lista', el.clientWidth||104, !!el.dataset.dorado);
       };
       if(window.Polito3D) go();
@@ -46262,7 +46262,7 @@ ${cara}${delante}</g></g></svg>`;
 @keyframes rchUp{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .rch-x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:999px;border:none;background:rgba(255,255,255,.7);cursor:pointer;font-size:15px;color:#5B6170}
 .rch-top{display:flex;align-items:center;gap:14px}
-.rch-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:700}
+.rch-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;flex:none}
 .rch-h{margin:0;font-size:22px;font-weight:650;letter-spacing:-0.02em;line-height:1.15}
 .rch-p{margin:0;font-size:13.5px;line-height:1.45;color:#4A505C}
 .rch-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}
@@ -46330,14 +46330,14 @@ ${cara}${delante}</g></g></svg>`;
     if(!D.juego){ if(mod) mod.remove(); if(cR) cR.style.display=''; if(cP) cP.style.display=''; return; }
     if(cR) cR.style.display='none'; if(cP) cP.style.display='none';
     if(!mod){ mod=document.createElement('div'); mod.id='racha-mod'; mod.className='rch-card'; mod.onclick=()=>abrirSemana(); grid.appendChild(mod);
-      mod.innerHTML = '<div id="rch-pol" style="flex:none;width:112px;height:112px;margin:-8px -6px -8px -4px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
+      mod.innerHTML = '<div id="rch-pol" style="flex:none;width:190px;height:190px;margin:-40px -16px -40px -26px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
     const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
     const slot = mod.querySelector('#rch-pol'), clave = st.cara+'|'+(dor?1:0);
-    if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 112, dor); montar(slot); }
+    if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 190, dor, null, 1.3); montar(slot); }
     mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
     mod.querySelector('#rch-info').innerHTML = `
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.6rem">
-    <div style="display:flex;align-items:flex-end;gap:0.5rem"><span class="rch-num">${st.n}</span><span style="font-size:0.78rem;color:var(--text2);line-height:1.1;padding-bottom:2px">${st.n===1?'día de':'días de'}<br>racha</span></div>
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.4rem 0.6rem;flex-wrap:wrap">
+    <div style="display:flex;align-items:flex-end;gap:0.5rem"><span class="rch-num">${st.n}</span><span style="font-size:0.78rem;color:var(--text2);line-height:1.1;padding-bottom:2px;white-space:nowrap">${st.n===1?'día de':'días de'}<br>racha</span></div>
     ${RACHA_LABS ? pillDorada(st.nd) : '<div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Tu racha</div>'}
   </div>
   <div class="rch-dots">${st.semana.map(d=>dotHTML(d,24)).join('')}</div>
@@ -46655,7 +46655,7 @@ function create(el, opts) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environment = envTex;
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-  camera.position.set(0, 1.45, 8.6); camera.lookAt(0, 1.32, 0);
+  const zoom = opts.zoom || 1; camera.position.set(0, 1.45, 8.6 / zoom); camera.lookAt(0, 1.3, 0);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 5, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xB79BFF, 1.6); rim.position.set(4, 3, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xD4F542, 1.0); rim2.position.set(-4, 1, -3); scene.add(rim2);
