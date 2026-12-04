@@ -3628,7 +3628,7 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
       <div class="pz-luz" aria-hidden="true"><i class="pz-l1"></i><i class="pz-l2"></i><i class="pz-l3"></i></div>
       <div class="pz-txt">
         <div class="pz-h">Crea con Polen Labs</div>
-        <p class="pz-sub">Tu laboratorio creativo con IA.</p>
+        <p class="pz-sub">Tu laboratorio creativo con Directoria.</p>
         <div class="pz-tags"><span>Logos</span><span>Naming</span><span>Presentaciones</span><span>Brand book</span><span>Video</span></div>
       </div>
       <div class="pz-obj" aria-hidden="true"><div class="pz-esfera"></div><div class="pz-sombra"></div></div>
@@ -4698,7 +4698,7 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
   <!-- PAGE: FINANZAS -->
   <div class="page" id="page-ausencias"><div id="au-root"></div></div>
   <div class="page" id="page-educacion"><div id="ed-root"></div></div>
-  <div class="page" id="page-reportes2"><div id="rp-host"></div><div id="racha-admin" style="display:none;width:100%;box-sizing:border-box;max-width:1440px;margin:0 auto;padding:0 34px 80px 38px"></div></div>
+  <div class="page" id="page-reportes2"><div id="rp-host"></div><div id="racha-admin" style="display:none;width:100%;box-sizing:border-box;max-width:1440px;margin:0 auto;padding:0 34px 80px 38px"></div><div id="match-host" style="display:none"></div></div>
   <div class="page" id="page-finanzas">
     <!-- PIN Lock screen -->
     <div id="fin-lock" style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:1.2rem;min-height:400px">
@@ -5699,7 +5699,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 634;
+const APP_VERSION = 635;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -23792,7 +23792,7 @@ const _CANTERA_CAMPOS_BUSQUEDA = [
   ['actual','Trabaja/estudia hoy', c=>c.actual], ['ciudad','Ciudad', c=>c.ciudad], ['nivel','Nivel', c=>[c.nivel,c.etapa].join(' ')],
   ['depto','Departamento', c=>Array.isArray(c.departamento)?c.departamento.join(' '):c.departamento],
   ['estado','Estatus', c=>[c.estado,c.destreza].join(' ')], ['senales','Señales', c=>c.senales],
-  ['analisis','Análisis IA', c=>{ const a=c.analisis; if(!a) return ''; if(typeof a==='string') return a; return [a.resumen,(a.fortalezas||[]).join(' '),(a.dudas||[]).join(' ')].join(' '); }],
+  ['analisis','Análisis de Directoria', c=>{ const a=c.analisis; if(!a) return ''; if(typeof a==='string') return a; return [a.resumen,(a.fortalezas||[]).join(' '),(a.dudas||[]).join(' ')].join(' '); }],
   ['notas','Notas', c=>c.notas], ['correo','Su correo', c=>[c.mensaje_resumen,c.mensaje].join(' ')],
   ['contacto','Contacto', c=>[c.email,c.telefono,c.contacto].join(' ')],
   ['canal','Canal', c=>c.canal],
@@ -24014,7 +24014,7 @@ function _canteraProcesoInfo(c){
   }
   const agregado = _canteraFechaCorta(c.created_at||c.creado||'');
   if(!lista.length){
-    if(_canteraEsIA(c)) return { cargo:'', ctx:'Sugerido por IA'+(agregado?' · '+agregado:''), extra:0 };
+    if(_canteraEsIA(c)) return { cargo:'', ctx:'Sugerido por Directoria'+(agregado?' · '+agregado:''), extra:0 };
     return { cargo:'', ctx:agregado?('Agregado '+agregado):'', extra:0 };
   }
   const prim = lista[lista.length-1];
@@ -24055,7 +24055,7 @@ function _cFitInter(c, key){
   const keyReal = usaProyecto ? key : '_base';
   const verde = _cFitVerde(c, key);
   const col = verde ? FIT_OK : FIT_IA;
-  const tip = (metaVis && metaVis.motivo ? metaVis.motivo+' · ' : '') + (verde ? (metaVis && metaVis.origen==='manual' ? 'Puesto a mano' : 'Valuación de la IA validada') : 'Valuación de la IA (sin validar)') + (usaProyecto ? '' : (key!=='_base' ? ' · fit general' : ''));
+  const tip = (metaVis && metaVis.motivo ? metaVis.motivo+' · ' : '') + (verde ? (metaVis && metaVis.origen==='manual' ? 'Puesto a mano' : 'Valuación de Directoria validada') : 'Valuación de Directoria (sin validar)') + (usaProyecto ? '' : (key!=='_base' ? ' · fit general' : ''));
   let h = '<span onclick="event.stopPropagation()" title="'+escapeHtml(tip)+'" style="display:inline-flex;align-items:center;gap:0.25rem;white-space:nowrap">';
   h += '<span style="font-size:0.78rem;letter-spacing:-0.5px">';
   for(let i=1;i<=5;i++){
@@ -24064,7 +24064,7 @@ function _cFitInter(c, key){
   h += '</span>';
   if(n && !(metaVis && metaVis.origen==='manual')){
     const val = !!(metaVis && metaVis.validado);
-    h += '<button type="button" onclick="_canteraFitValidar(\''+c.id+'\',\''+keyReal+'\')" title="'+(val?'Quitar validación':'Validar la valuación de la IA')+'" style="width:17px;height:17px;border-radius:50%;border:1.5px solid '+(val?FIT_OK:'var(--border)')+';background:'+(val?FIT_OK:'transparent')+';color:'+(val?'#fff':'var(--text3)')+';font-size:0.6rem;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center">✓</button>';
+    h += '<button type="button" onclick="_canteraFitValidar(\''+c.id+'\',\''+keyReal+'\')" title="'+(val?'Quitar validación':'Validar la valuación de Directoria')+'" style="width:17px;height:17px;border-radius:50%;border:1.5px solid '+(val?FIT_OK:'var(--border)')+';background:'+(val?FIT_OK:'transparent')+';color:'+(val?'#fff':'var(--text3)')+';font-size:0.6rem;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center">✓</button>';
   }
   return h + '</span>';
 }
@@ -24157,7 +24157,7 @@ function _canteraRenderLista(cont){
 
   // ── Encabezado ──
   const menuAgregar = _canteraMenuHTML('cmenu-agregar', '+ Agregar', [
-    {label:'CV o links (la IA lo lee)', fn:'_canteraSubirCVInput()'},
+    {label:'CV o links (Directoria lo lee)', fn:'_canteraSubirCVInput()'},
     {label:'Importar Excel', fn:'_canteraImportarExcelInput()'},
     {label:'Agregar a mano', fn:'_canteraNuevoManual()'}
   ], true);
@@ -24215,7 +24215,7 @@ function _canteraRenderLista(cont){
     return '<button onclick="_canteraSetVistaBase(\''+v+'\')" style="padding:0.3rem 0.6rem;border-radius:6px;border:none;background:'+(on?'var(--bg-card)':'transparent')+';box-shadow:'+(on?'0 1px 2px rgba(0,0,0,0.08)':'none')+';color:'+(on?'var(--text)':'var(--text3)')+';font-size:0.72rem;font-weight:600;cursor:pointer;font-family:var(--font)">'+label+'</button>';
   };
   h += '<div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.7rem;flex-wrap:wrap">'
-    + '<input id="cantera-q" value="'+escapeHtml(f.q||'')+'" oninput="setCanteraFiltro(\'q\', this.value)" placeholder="🔎 Buscar: nombre, universidad, agencia, ciudad, habilidad…" title="Busca en todo el perfil: nombre, universidad, empresas donde trabajó, notas, análisis de la IA, su correo, links… Varias palabras = deben estar todas. Usa comillas para una frase exacta." style="'+ctrl+';flex:1;min-width:240px;max-width:460px;outline:none">'
+    + '<input id="cantera-q" value="'+escapeHtml(f.q||'')+'" oninput="setCanteraFiltro(\'q\', this.value)" placeholder="🔎 Buscar: nombre, universidad, agencia, ciudad, habilidad…" title="Busca en todo el perfil: nombre, universidad, empresas donde trabajó, notas, análisis de Directoria, su correo, links… Varias palabras = deben estar todas. Usa comillas para una frase exacta." style="'+ctrl+';flex:1;min-width:240px;max-width:460px;outline:none">'
     + '<button onclick="_canteraTogglePanelFiltros()" style="'+ctrl+';cursor:pointer;font-weight:600;'+(nFiltros||_cantera.panelFiltros?'color:var(--text);border-color:var(--text3)':'')+'">Filtros'+(nFiltros?' · '+nFiltros:'')+'</button>'
     + '<div style="flex:1"></div>'
     + '<button onclick="_canteraLeerContactosCVs()" title="Lee los CV guardados y completa correo, teléfono, universidad y experiencia en los perfiles que no los tienen" style="'+ctrl+';cursor:pointer;font-weight:600">📇 Completar desde los CV</button>'
@@ -24340,10 +24340,10 @@ function _canteraRenderLista(cont){
       + '</div>';
   } else if(_cantera.baseVista==='unido'){
     h += tabla([...aplicaron, ...sugeridos], true, 'max(520px, calc(100vh - 160px))');
-    if(sugeridos.length) h += '<div style="display:flex;align-items:center;gap:0.4rem;font-size:0.7rem;color:var(--text3);margin-top:0.5rem">'+_cDot('#f2cc8f',7)+'Fondo amarillo = sugerido por la IA (no postuló)</div>';
+    if(sugeridos.length) h += '<div style="display:flex;align-items:center;gap:0.4rem;font-size:0.7rem;color:var(--text3);margin-top:0.5rem">'+_cDot('#f2cc8f',7)+'Fondo amarillo = sugerido por Directoria (no postuló)</div>';
   } else {
     h += grupo('b-aplicaron','Aplicaron', null, aplicaron, 'postularon por su cuenta', 'Nadie ha postulado con estos filtros.');
-    h += grupo('b-ia','Sugeridos por la IA', '#f2cc8f', sugeridos, 'no aplicaron', 'No hay sugeridos por la IA con estos filtros.');
+    h += grupo('b-ia','Sugeridos por Directoria', '#f2cc8f', sugeridos, 'no aplicaron', 'No hay sugeridos por Directoria con estos filtros.');
   }
   h += _canteraBarraLote('base', null);
   h += '</div>';
@@ -24526,7 +24526,7 @@ function _canteraRenderProyecto(cont){
     + '</div></div>'
     + '<div style="display:flex;gap:0.4rem;align-items:center">'
     + menuProy
-    + '<button onclick="_canteraRecalcularMatch(\''+conv.id+'\')" title="La IA vuelve a evaluar a los candidatos contra los requisitos actuales" style="font-size:0.78rem;font-weight:600;padding:0.45rem 0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);cursor:pointer;font-family:var(--font)">🔄 Re-evaluar match</button>'
+    + '<button onclick="_canteraRecalcularMatch(\''+conv.id+'\')" title="Directoria vuelve a evaluar a los candidatos contra los requisitos actuales" style="font-size:0.78rem;font-weight:600;padding:0.45rem 0.85rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);cursor:pointer;font-family:var(--font)">🔄 Re-evaluar match</button>'
     + '<button onclick="_canteraSubirCVInput(\''+conv.id+'\')" title="Sube uno o varios CVs (o pega links) de postulantes a este cargo — cada uno entra como perfil separado en Aplicaron. También puedes arrastrar los PDF a esta página." style="font-size:0.78rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:8px;border:none;background:var(--agua);color:#fff;cursor:pointer;font-family:var(--font)">+ Agregar postulantes (CVs)</button>'
     + '</div></div>';
   // Panel de requisitos del puesto
@@ -24538,7 +24538,7 @@ function _canteraRenderProyecto(cont){
     h += `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;margin:0.8rem 0 1.5rem">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:${pills?'0.6rem':'0'}">
         <div style="font-size:0.72rem;font-weight:700;color:var(--text2)">Perfil del puesto</div>
-        <span style="font-size:0.66rem;color:var(--text3)">La IA lo usa para evaluar el fit</span>
+        <span style="font-size:0.66rem;color:var(--text3)">Directoria lo usa para evaluar el fit</span>
       </div>
       ${pills?`<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.6rem">${pills}</div>`:''}
       ${conv.educacion?`<div style="font-size:0.74rem;color:var(--text2);margin-bottom:0.35rem"><b>Educación:</b> ${escapeHtml(conv.educacion)}</div>`:''}
@@ -24547,7 +24547,7 @@ function _canteraRenderProyecto(cont){
       ${conv.descripcion?`<div style="font-size:0.74rem;color:var(--text3);margin-top:0.4rem">${escapeHtml(conv.descripcion)}</div>`:''}
     </div>`;
   } else {
-    h += '<div style="margin:0.8rem 0 1.4rem"><button onclick="_canteraEditarProyecto(\''+conv.id+'\')" style="font-size:0.74rem;color:var(--text2);background:none;border:1px dashed var(--border);border-radius:8px;padding:0.5rem 0.9rem;cursor:pointer;font-family:var(--font)">+ Añadir requisitos del puesto (ayuda a la IA a evaluar el fit)</button></div>';
+    h += '<div style="margin:0.8rem 0 1.4rem"><button onclick="_canteraEditarProyecto(\''+conv.id+'\')" style="font-size:0.74rem;color:var(--text2);background:none;border:1px dashed var(--border);border-radius:8px;padding:0.5rem 0.9rem;cursor:pointer;font-family:var(--font)">+ Añadir requisitos del puesto (ayuda a Directoria a evaluar el fit)</button></div>';
   }
 
   h += _canteraBarraRapida('proy');
@@ -24555,7 +24555,7 @@ function _canteraRenderProyecto(cont){
     'Nadie ha aplicado todavía.', false, 'postularon por su cuenta');
   const ultimaBusq = (()=>{ try{ return localStorage.getItem('polen-busq-'+conv.id)||''; }catch(e){ return ''; } })();
   h += '<div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin:0.4rem 0 0.6rem;padding:0.6rem 0.8rem;border:1px dashed #f2cc8f;border-radius:10px;background:rgba(242,204,143,0.08)">'
-    + '<span style="font-size:0.76rem;color:var(--text2);flex:1;min-width:220px">'+(ultimaBusq?'Última búsqueda: <i>'+escapeHtml(ultimaBusq.slice(0,120))+(ultimaBusq.length>120?'…':'')+'</i>':'La IA no busca sola. Cuando quieras, búscale candidatos de la cantera a <b>este</b> puesto con lo que necesitas.')+'</span>'
+    + '<span style="font-size:0.76rem;color:var(--text2);flex:1;min-width:220px">'+(ultimaBusq?'Última búsqueda: <i>'+escapeHtml(ultimaBusq.slice(0,120))+(ultimaBusq.length>120?'…':'')+'</i>':'Directoria no busca sola. Cuando quieras, búscale candidatos de la cantera a <b>este</b> puesto con lo que necesitas.')+'</span>'
     + '<button onclick="_canteraBuscarEnCantera(\''+conv.id+'\')" style="font-size:0.78rem;font-weight:700;padding:0.45rem 0.85rem;border-radius:8px;border:none;background:#e0a84a;color:#fff;cursor:pointer;font-family:var(--font)">✨ '+(ultimaBusq?'Nueva búsqueda':'Buscar en la cantera')+'</button>'
     + (sugeridosIA.length?'<button onclick="_canteraLimpiarSugeridos(\''+conv.id+'\')" style="font-size:0.72rem;padding:0.4rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text3);cursor:pointer;font-family:var(--font)">Limpiar sugeridos</button>':'')
     + '</div>';
@@ -24657,7 +24657,7 @@ function _canteraBuscarEnCantera(convId){
   const base = previa || [conv.must_have, conv.nice_have].filter(Boolean).join('. ');
   const libres = (_cantera.candidatos||[]).filter(c=>!(c.procesos||[]).includes(convId)).length;
   openGenericModal('✨ Buscar en la cantera · '+escapeHtml(conv.cargo),
-    '<div style="font-size:0.8rem;color:var(--text2);line-height:1.5;margin-bottom:0.7rem">Describe con tus palabras qué necesitas para este puesto. La IA revisa los <b>'+libres+'</b> candidatos de la cantera que no han aplicado y te sugiere los que mejor encajan, con estrellas y el motivo.</div>'
+    '<div style="font-size:0.8rem;color:var(--text2);line-height:1.5;margin-bottom:0.7rem">Describe con tus palabras qué necesitas para este puesto. Directoria revisa los <b>'+libres+'</b> candidatos de la cantera que no han aplicado y te sugiere los que mejor encajan, con estrellas y el motivo.</div>'
     + '<textarea id="busq-txt" style="width:100%;box-sizing:border-box;min-height:110px;padding:0.6rem 0.7rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.82rem;font-family:var(--font);outline:none;resize:vertical" placeholder="Ej.: diseñador con manejo fuerte de tipografía y branding, que haya trabajado en agencia, ideal con portafolio de packaging. Puede ser junior.">'+escapeHtml(base)+'</textarea>'
     + '<div style="display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;margin:0.7rem 0;font-size:0.76rem;color:var(--text2)">'
     + '<label style="display:inline-flex;gap:0.35rem;align-items:center;cursor:pointer"><input type="radio" name="busq-alc" value="depto" checked> Solo '+escapeHtml(conv.departamento||'su departamento')+' (y sin departamento)</label>'
@@ -24712,7 +24712,7 @@ async function _canteraBuscarEnCanteraEjecutar(convId){
   _canteraCerrarProgreso();
   _cantera.secColapsadas.sugeridos = false;
   renderCantera();
-  showStatus(encontrados ? (encontrados+' candidato'+(encontrados!==1?'s':'')+' sugerido'+(encontrados!==1?'s':'')+' para "'+conv.cargo+'" ✓') : 'La IA no encontró candidatos que encajen desde ★'+minFit+'. Prueba describiendo distinto o bajando el mínimo.', !encontrados && !!fallos);
+  showStatus(encontrados ? (encontrados+' candidato'+(encontrados!==1?'s':'')+' sugerido'+(encontrados!==1?'s':'')+' para "'+conv.cargo+'" ✓') : 'Directoria no encontró candidatos que encajen desde ★'+minFit+'. Prueba describiendo distinto o bajando el mínimo.', !encontrados && !!fallos);
 }
 function _canteraLimpiarSugeridos(convId){
   (_cantera.candidatos||[]).forEach(c=>{ if(c.fits && c.fits[convId] && c.fits[convId].sugerido){ c.fits[convId].sugerido=false; canteraWebAPI({ action:'set_fit', cand_id:c.id, key:convId, data:{ sugerido:false } }).catch(()=>{}); } });
@@ -24733,8 +24733,8 @@ async function _canteraRecalcularMatch(convId, alcance){
   const sug = cands.filter(c=>!(c.procesos||[]).includes(convId) && c.fits && c.fits[convId] && c.fits[convId].sugerido);
   if(!alcance){
     const btn = 'width:100%;text-align:left;padding:0.7rem 0.85rem;border-radius:10px;border:1.5px solid var(--border);background:var(--bg-card);cursor:pointer;font-family:var(--font);margin-bottom:0.5rem';
-    openGenericModal('Recalcular match con IA',
-      '<div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.9rem;line-height:1.5">La IA vuelve a evaluar a cada candidato contra los requisitos actuales de <b>'+escapeHtml(conv.cargo)+'</b> y guarda su match para este proyecto.</div>'
+    openGenericModal('Recalcular match con Directoria',
+      '<div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.9rem;line-height:1.5">Directoria vuelve a evaluar a cada candidato contra los requisitos actuales de <b>'+escapeHtml(conv.cargo)+'</b> y guarda su match para este proyecto.</div>'
       + ((_cantera.matchSel && _cantera.matchSel.size) ? '<button style="'+btn+'" onclick="closeTrayModal();_canteraRecalcularMatch(\''+convId+'\',\'seleccionados\')"><div style="font-size:0.86rem;font-weight:700;color:var(--text)">Solo los seleccionados ('+_cantera.matchSel.size+')</div></button>' : '')
       + '<button style="'+btn+'" onclick="closeTrayModal();_canteraRecalcularMatch(\''+convId+'\',\'aplicaron\')"><div style="font-size:0.86rem;font-weight:700;color:var(--text)">Solo los que aplicaron ('+aplic.length+')</div></button>'
       + '<button style="'+btn+'" onclick="closeTrayModal();_canteraRecalcularMatch(\''+convId+'\',\'todos\')"><div style="font-size:0.86rem;font-weight:700;color:var(--text)">Aplicaron + sugeridos para este puesto ('+(aplic.length+sug.length)+')</div></button>'
@@ -24830,7 +24830,7 @@ function _canteraEsIA(c){
 }
 function _canteraOrigenChip(c){
   if(_canteraEsIA(c)){
-    return `<span style="font-size:0.6rem;font-weight:700;color:#b7791f;background:rgba(246,204,143,0.2);border:1px solid #f2cc8f;border-radius:99px;padding:0.1rem 0.45rem;white-space:nowrap">✨ IA</span>`;
+    return `<span style="font-size:0.6rem;font-weight:700;color:#b7791f;background:rgba(246,204,143,0.2);border:1px solid #f2cc8f;border-radius:99px;padding:0.1rem 0.45rem;white-space:nowrap">✨ Directoria</span>`;
   }
   return `<span style="font-size:0.6rem;font-weight:700;color:#475569;background:rgba(100,116,139,0.15);border:1px solid #64748b55;border-radius:99px;padding:0.1rem 0.45rem;white-space:nowrap">📥 Postuló</span>`;
 }
@@ -25072,7 +25072,7 @@ async function _canteraPerfilDesdeCV(id, sobrescribir, texto, mensaje, silencios
     const ed = window._canteraFichaEdit;
     if(ed && ed.id===id){ ed.universidad = c.universidad; ed.experiencia = c.experiencia; ed.sexo = c.sexo; ed.anio_nacimiento = c.anio_nacimiento; ed.edad_estimada = c.edad_estimada; ed.mensaje = c.mensaje; ed.mensaje_resumen = c.mensaje_resumen; if(c.analisis) ed.analisis = c.analisis; _canteraRenderFicha(!window._canteraFichaId); }
     if(!silencioso && currentPage==='cantera' && !(ed && ed.id===id)) renderCantera();
-    if(sobrescribir) showStatus(mensaje ? 'Análisis de la IA actualizado con su correo ✓' : 'Universidad y experiencia actualizadas ✓');
+    if(sobrescribir) showStatus(mensaje ? 'Análisis de Directoria actualizado con su correo ✓' : 'Universidad y experiencia actualizadas ✓');
     return true;
   }catch(e){ if(sobrescribir) showStatus('No se pudo leer el CV ('+(e.message||'')+')', true); return false; }
 }
@@ -25123,7 +25123,7 @@ async function _canteraAutoCompletarPerfiles(){
         if(lk.texto && lk.texto.length>=40){
           const antes = [c.universidad, (c.experiencia||[]).length, c.sexo, c.anio_nacimiento].join('|');
           const hecho = await _canteraPerfilDesdeCV(c.id, false, lk.texto, '', true);
-          if(!hecho){ fallos++; continue; }   // error de IA/red: se reintenta la próxima vez
+          if(!hecho){ fallos++; continue; }   // error de Directoria/red: se reintenta la próxima vez
           fallos=0;
           if(!window._canteraUltimoPerfil || window._canteraUltimoPerfil.f7!==true) break;   // servidor sin F7: no marcar, reintentar cuando esté listo
           if([c.universidad, (c.experiencia||[]).length, c.sexo, c.anio_nacimiento].join('|')!==antes){
@@ -25238,7 +25238,7 @@ async function _canteraProcesarCVs(files, convId){
 
   if(!directo){
     // UN CV desde la base → leer, GUARDAR de una (no se pierde), y abrir la ficha ya guardada para ajustar
-    _canteraBarraProgreso('Leyendo el CV con IA…', null, (lista[0]&&lista[0].size)||0);
+    _canteraBarraProgreso('Leyendo el CV con Directoria…', null, (lista[0]&&lista[0].size)||0);
     try{
       const file = lista[0];
       const path = await _canteraSubirPDF(file);
@@ -25365,7 +25365,7 @@ function _canteraBarraProgreso(txt, pct, size){
   if(pct==null && window.PolenCarga){
     if(!tarea || tarea.clave!==clave){
       if(tarea) PolenCarga.terminar(tarea.id, true);
-      window._canteraTarea = { clave, id: PolenCarga.iniciar(clave, size||0, /IA|portafolio|links/i.test(txt) ? 25 : 8) };
+      window._canteraTarea = { clave, id: PolenCarga.iniciar(clave, size||0, /IA|Directoria|portafolio|links/i.test(txt) ? 25 : 8) };
     }
   } else if(tarea && window.PolenCarga){ PolenCarga.terminar(tarea.id, true); window._canteraTarea = null; }
   const timed = (pct==null && window._canteraTarea && window.PolenCarga);
@@ -25401,7 +25401,7 @@ function _canteraOverlayProgreso(txt){
   o.innerHTML = `<div style="background:var(--bg);border-radius:14px;padding:1.5rem 2rem;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.2)">
     <div style="font-size:1.5rem;margin-bottom:0.5rem">⏳</div>
     <div style="font-size:0.85rem;color:var(--text);font-weight:600">${escapeHtml(txt)}</div>
-    <div style="font-size:0.68rem;color:var(--text3);margin-top:0.3rem">La IA puede tardar unos segundos</div>
+    <div style="font-size:0.68rem;color:var(--text3);margin-top:0.3rem">Directoria puede tardar unos segundos</div>
   </div>`;
 }
 function _canteraCerrarProgreso(){
@@ -25453,7 +25453,7 @@ async function _cFetchReintento(url, opts, intentos){
 }
 async function canteraWebAPI(payload){
   const accion = (payload&&payload.action)||'';
-  const intentos = (accion==='perfil_cv'||accion==='evaluar'||!accion) ? 2 : 3;   // las de IA cuestan: menos reintentos
+  const intentos = (accion==='perfil_cv'||accion==='evaluar'||!accion) ? 2 : 3;   // las de Directoria cuestan: menos reintentos
   const r = await _cFetchReintento(CANTERA_WEB_URL, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+SB_KEY, 'x-cantera-key': _canteraKey() }, body: JSON.stringify(payload||{}) }, intentos);
   if(r.status===401){ const e=new Error('no_autorizado'); e._status=401; throw e; }
   if(r.status<200 || r.status>=300 || r.data.error){ const e=new Error(r.data.error||('http_'+r.status)); e._data=r.data; e._status=r.status; throw e; }
@@ -25592,7 +25592,7 @@ function _canteraRenderModalCV(){
     return '<button type="button" onclick="_canteraCVModo(\''+m+'\')" style="flex:1;text-align:left;padding:0.6rem 0.75rem;border-radius:10px;border:1.5px solid '+(on?'var(--agua)':'var(--border)')+';background:'+(on?'rgba(45,195,179,0.08)':'var(--bg-card)')+';cursor:pointer;font-family:var(--font)">'
       + '<div style="font-size:0.82rem;font-weight:700;color:var(--text)">'+t+'</div><div style="font-size:0.68rem;color:var(--text3);margin-top:0.1rem">'+d+'</div></button>';
   };
-  h += '<div style="display:flex;gap:0.5rem">'+tabBtn('ia','✨ Con IA','Sube el CV o pega links / el correo')+tabBtn('manual','✍️ A mano','Llena los datos tú mismo')+'</div>';
+  h += '<div style="display:flex;gap:0.5rem">'+tabBtn('ia','✨ Con Directoria','Sube el CV o pega links / el correo')+tabBtn('manual','✍️ A mano','Llena los datos tú mismo')+'</div>';
   if(st.modo==='manual'){
     h += _canteraCVFormManual(conv) + '</div>';
     openGenericModal(conv ? 'Agregar postulante' : 'Agregar candidato', h);
@@ -25613,19 +25613,19 @@ function _canteraRenderModalCV(){
     + '</div>';
   // 2) Links
   h += '<div><div style="'+lbl+'">Links (portafolio, Behance, LinkedIn…)</div>'
-    + '<textarea id="cv-links-txt" oninput="_canteraCVTexto(this.value)" onfocus="window._cvTxtFocus=true" onblur="window._cvTxtFocus=false" placeholder="'+(varios?'Pega los links de cada persona (portafolio, Behance, LinkedIn…). Luego elige a quién pertenece cada uno.':'Pega aquí los links que mandó la persona (portafolio, Behance, LinkedIn…). Si hay un portafolio web, la IA entra a leerlo.')+'" '
+    + '<textarea id="cv-links-txt" oninput="_canteraCVTexto(this.value)" onfocus="window._cvTxtFocus=true" onblur="window._cvTxtFocus=false" placeholder="'+(varios?'Pega los links de cada persona (portafolio, Behance, LinkedIn…). Luego elige a quién pertenece cada uno.':'Pega aquí los links que mandó la persona (portafolio, Behance, LinkedIn…). Si hay un portafolio web, Directoria entra a leerlo.')+'" '
     + 'style="width:100%;box-sizing:border-box;min-height:90px;padding:0.6rem 0.7rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.8rem;font-family:var(--font);outline:none;resize:vertical">'+escapeHtml(st.texto)+'</textarea>'
     + '<div id="cv-links-lista" style="margin-top:0.5rem">'+_canteraCVListaLinks()+'</div></div>';
   // 3) Mensaje del correo (la IA lo analiza junto al CV)
   st.mensajes = st.mensajes || {};
   if(!varios){
     h += '<div><div style="'+lbl+'">✉️ Mensaje que envió por correo (opcional)</div>'
-      + '<textarea oninput="_cvLinks.mensajes._uno=this.value" placeholder="Pega aquí lo que la persona escribió en su correo: motivación, disponibilidad, pretensión salarial… La IA lo resume y lo tiene en cuenta para el fit." style="width:100%;box-sizing:border-box;min-height:80px;padding:0.6rem 0.7rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.8rem;font-family:var(--font);outline:none;resize:vertical">'+escapeHtml(st.mensajes._uno||'')+'</textarea></div>';
+      + '<textarea oninput="_cvLinks.mensajes._uno=this.value" placeholder="Pega aquí lo que la persona escribió en su correo: motivación, disponibilidad, pretensión salarial… Directoria lo resume y lo tiene en cuenta para el fit." style="width:100%;box-sizing:border-box;min-height:80px;padding:0.6rem 0.7rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.8rem;font-family:var(--font);outline:none;resize:vertical">'+escapeHtml(st.mensajes._uno||'')+'</textarea></div>';
   }
   h += '<div id="cv-err" style="font-size:0.74rem;color:var(--fuego);min-height:1rem"></div>';
   h += '<div style="display:flex;justify-content:flex-end;gap:0.5rem;position:sticky;bottom:0;background:var(--bg);padding-top:0.4rem">'
     + '<button onclick="closeTrayModal()" style="background:none;border:1px solid var(--border);border-radius:9px;padding:0.55rem 1rem;color:var(--text2);cursor:pointer;font-family:var(--font);font-size:0.82rem">Cancelar</button>'
-    + '<button onclick="_canteraCVProcesar()" style="background:var(--agua);color:#fff;border:none;border-radius:9px;padding:0.55rem 1.1rem;cursor:pointer;font-family:var(--font);font-size:0.82rem;font-weight:700">Analizar con IA</button>'
+    + '<button onclick="_canteraCVProcesar()" style="background:var(--agua);color:#fff;border:none;border-radius:9px;padding:0.55rem 1.1rem;cursor:pointer;font-family:var(--font);font-size:0.82rem;font-weight:700">Analizar con Directoria</button>'
     + '</div></div>';
   openGenericModal(conv ? 'Agregar postulante' : 'Agregar candidato', h);
   if(window._cvTxtFocus){ const ta=document.getElementById('cv-links-txt'); if(ta){ ta.focus(); const n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} } }
@@ -25893,7 +25893,7 @@ async function _canteraCVProcesar(){
   const conv = st.convId ? (_cantera.convocatorias||[]).find(c=>c.id===st.convId) : null;
   // Portafolios web que la IA puede entrar a leer (redes como LinkedIn/Instagram no se dejan leer)
   const webs = st.links.filter(l=>['portafolio','web','behance','dribbble','github'].indexOf(l.tipo)>=0).map(l=>l.url).slice(0,3);
-  _canteraBarraProgreso(webs.length ? 'La IA está leyendo el portafolio web…' : 'Analizando links y correo con IA…', null);
+  _canteraBarraProgreso(webs.length ? 'Directoria está leyendo el portafolio web…' : 'Analizando links y correo con Directoria…', null);
   try{
     let ficha = {};
     let leidaWeb = false;
@@ -26136,7 +26136,7 @@ async function _canteraProcesarExcel(file){
       usóIA = true;
       const filas = XLSX.utils.sheet_to_json(ws, { defval:'' });
       if(!filas.length){ _canteraCerrarProgreso(); showStatus('El Excel está vacío', true); return; }
-      _canteraBarraProgreso(`Columnas no reconocidas — la IA interpretará ${filas.length} filas…`, 0);
+      _canteraBarraProgreso(`Columnas no reconocidas — Directoria interpretará ${filas.length} filas…`, 0);
       const d = await canteraAPI('extract_excel', { filas: filas.slice(0,60) });
       fichas = d.candidatos||[];
     }
@@ -26202,7 +26202,7 @@ async function _canteraProcesarExcel(file){
     _canteraCerrarProgreso();
     renderCantera();
     const omit = dups.filter(d=>d.existente).length - act;
-    showStatus(ok+' nuevo'+(ok!==1?'s':'')+(act?' · '+act+' actualizado'+(act!==1?'s':''):'')+(omit?' · '+omit+' duplicado'+(omit!==1?'s':'')+' sin cambios':'')+(usóIA?' (con IA)':'')+' ✓');
+    showStatus(ok+' nuevo'+(ok!==1?'s':'')+(act?' · '+act+' actualizado'+(act!==1?'s':''):'')+(omit?' · '+omit+' duplicado'+(omit!==1?'s':'')+' sin cambios':'')+(usóIA?' (con Directoria)':'')+' ✓');
     return;
   }catch(e){ _canteraCerrarProgreso(); showStatus('Error al leer Excel: '+(e.message||''), true); }
 }
@@ -26690,7 +26690,7 @@ function _canteraRenderFicha(esNuevo){
 
   let h = `<div style="padding:1.2rem 1.4rem">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-      <div style="font-size:0.72rem;color:var(--text3)">${_nuevo?'✨ Nuevo candidato (prellenado por IA — revisa y guarda)':'Ficha del candidato'}</div>
+      <div style="font-size:0.72rem;color:var(--text3)">${_nuevo?'✨ Nuevo candidato (prellenado por Directoria — revisa y guarda)':'Ficha del candidato'}</div>
       <button onclick="_canteraCerrarFicha()" style="background:none;border:none;font-size:1.2rem;color:var(--text3);cursor:pointer">✕</button>
     </div>
 
@@ -26698,7 +26698,7 @@ function _canteraRenderFicha(esNuevo){
     <input value="${String(c.nombre||'').replace(/"/g,'&quot;')}" oninput="_canteraFichaSet('nombre', this.value)" placeholder="Nombre" style="width:100%;box-sizing:border-box;padding:0.5rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:1.05rem;font-weight:800;font-family:var(--font);outline:none;margin-bottom:0.5rem">
     <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;flex-wrap:wrap">
       <button onclick="_canteraFichaToggleVerif()" style="font-size:0.68rem;font-weight:700;padding:0.3rem 0.7rem;border-radius:99px;border:1px solid ${c.verificado?'#22c55e':'var(--border)'};background:${c.verificado?'rgba(34,197,94,0.12)':'transparent'};color:${c.verificado?'#22c55e':'var(--text3)'};cursor:pointer;font-family:var(--font)">${c.verificado?'✓ Verificado':'Sin verificar'}</button>
-      <span style="font-size:0.68rem;color:var(--text3)">${_canteraEsIA(c)?'✨ Lo encontró la IA':'📥 Postuló por'}</span>
+      <span style="font-size:0.68rem;color:var(--text3)">${_canteraEsIA(c)?'✨ Lo encontró Directoria':'📥 Postuló por'}</span>
       ${_canteraCanalSelectHTML(_canteraCanal(c), (c.id && window._canteraFichaId) ? "_canteraCanalOtro(this, v=>_canteraGuardarCanal('"+c.id+"', v).then(()=>_canteraRenderFicha(!window._canteraFichaId)))" : "_canteraCanalOtro(this, v=>{ window._canteraFichaEdit.canal=v; _canteraRenderFicha(true); })")}
       <label title="Fecha en que entró a la cantera" style="margin-left:auto;display:inline-flex;align-items:center;gap:0.35rem;font-size:0.68rem;color:var(--text3)">📅 Incluido
         ${c.id && window._canteraFichaId
@@ -26784,9 +26784,9 @@ function _canteraRenderFicha(esNuevo){
     <div style="margin-bottom:0.8rem;padding:0.6rem 0.7rem;border:1px solid var(--border);border-radius:10px;background:var(--bg-card2)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem">
         <span style="font-size:0.66rem;font-weight:700;color:var(--text3)">✉️ Lo que escribió en su correo</span>
-        ${c.id && window._canteraFichaId ? `<button type="button" onclick="_canteraAnalizarMensajeFicha('${c.id}')" title="La IA rehace el análisis del perfil sumando lo que escribió en su correo" style="background:none;border:1px solid var(--border);border-radius:7px;padding:0.2rem 0.55rem;font-size:0.66rem;color:var(--text2);cursor:pointer;font-family:var(--font)">✨ Sumar al análisis de la IA</button>` : ''}
+        ${c.id && window._canteraFichaId ? `<button type="button" onclick="_canteraAnalizarMensajeFicha('${c.id}')" title="Directoria rehace el análisis del perfil sumando lo que escribió en su correo" style="background:none;border:1px solid var(--border);border-radius:7px;padding:0.2rem 0.55rem;font-size:0.66rem;color:var(--text2);cursor:pointer;font-family:var(--font)">✨ Sumar al análisis de Directoria</button>` : ''}
       </div>
-      ${c.mensaje && !(c.analisis&&c.analisis.incluye_correo) ? `<div style="font-size:0.66rem;color:var(--text3);margin-bottom:0.35rem">Aún no está incluido en el análisis de la IA.</div>` : ''}
+      ${c.mensaje && !(c.analisis&&c.analisis.incluye_correo) ? `<div style="font-size:0.66rem;color:var(--text3);margin-bottom:0.35rem">Aún no está incluido en el análisis de Directoria.</div>` : ''}
       <textarea id="ficha-mensaje" oninput="_canteraFichaSet('mensaje', this.value)" placeholder="Pega aquí el correo que envió la persona (motivación, disponibilidad, pretensión salarial…)" style="width:100%;box-sizing:border-box;min-height:60px;padding:0.45rem 0.55rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:0.76rem;font-family:var(--font);outline:none;resize:vertical">${escapeHtml(c.mensaje||'')}</textarea>
     </div>
     <!-- Contacto separado -->
@@ -26838,7 +26838,7 @@ function _canteraRenderFicha(esNuevo){
   // Análisis de IA (solo lectura)
   if(an && (an.resumen || (an.fortalezas||[]).length || (an.preguntas||[]).length)){
     h += `<div style="background:rgba(246,204,143,0.1);border:1px solid #f2cc8f55;border-radius:12px;padding:0.9rem;margin-bottom:0.9rem">
-      <div style="font-size:0.66rem;font-weight:800;color:#b7791f;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem">✨ Análisis de la IA${an.fecha?' · '+an.fecha:''}${an.incluye_correo?' · incluye su correo':''}</div>`;
+      <div style="font-size:0.66rem;font-weight:800;color:#b7791f;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem">✨ Análisis de Directoria${an.fecha?' · '+an.fecha:''}${an.incluye_correo?' · incluye su correo':''}</div>`;
     if(an.resumen) h += `<div style="font-size:0.78rem;color:var(--text);margin-bottom:0.6rem">${escapeHtml(an.resumen)}</div>`;
     if((an.fortalezas||[]).length) h += `<div style="font-size:0.7rem;color:var(--text2);margin-bottom:0.4rem"><b>Fortalezas:</b> ${an.fortalezas.map(escapeHtml).join(' · ')}</div>`;
     if((an.dudas||[]).length) h += `<div style="font-size:0.7rem;color:var(--text2);margin-bottom:0.4rem"><b>Dudas:</b> ${an.dudas.map(escapeHtml).join(' · ')}</div>`;
@@ -42296,10 +42296,10 @@ Responde SOLO con el JSON array, sin texto adicional ni backticks.`;
   } catch(e) {
     const match = text.match(/\[.*\]/s);
     if(match) acts = JSON.parse(match[0]);
-    else throw new Error('La IA no devolvió JSON válido');
+    else throw new Error('Directoria no devolvió JSON válido');
   }
 
-  if(!Array.isArray(acts)) throw new Error('Respuesta inesperada de la IA');
+  if(!Array.isArray(acts)) throw new Error('Respuesta inesperada de Directoria');
 
   return acts.map(a => ({
     id: uid(),
@@ -46202,21 +46202,34 @@ function vAtrasos(){
   </table></div>`;
 }
 function render(){ root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab)); $('#view').innerHTML = {estudio:vEstudio,persona:vPersona,domos:vDomos,atrasos:vAtrasos,rubrica:vRubrica}[tab](); if(tab==='domos') activarGoo(); }
-return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
+// Datos para Match de domos (parejas redacción + diseño, calidad por criterio)
+function datosMatch(){
+  const pares={}; B.forEach(b=>{ if(!b.red||!b.dis) return; if(INACTIVOS.includes(b.red)||INACTIVOS.includes(b.dis)) return; const k=b.red+'|'+b.dis; (pares[k] ||= {red:b.red,dis:b.dis,ms:[]}).ms.push(b); });
+  const L=Object.values(pares).map(x=>{ const ms=x.ms.filter(b=>!b.pausada&&!b.complicado); const par=sum(ms.map(b=>peso(b)*expoNeta(b))); const avs=sum(ms.map(b=>peso(b)*sum(MR.map(k=>b.av[k]||0))));
+    return { red:x.red, dis:x.dis, redId:D.idDe[x.red]||null, disId:D.idDe[x.dis]||null, n:x.ms.length, cal:avg(x.ms.filter(b=>b.rub).map(b=>b.rub.total)), ritmo: par>0.2? avs/par : null,
+      at:sum(x.ms.filter(b=>!b.raro).map(b=>b.atEq||0)), marcas:x.ms.map(b=>({id:b.id,name:b.name,rub:b.rub?b.rub.total:null,entregada:b.entregada,dur:b.dur})) }; });
+  const crit={}; B.forEach(b=>{ if(!b.rub||!b.rub.sc) return; CR.forEach(c=>{ const v=+b.rub.sc[c]; if(!v) return; const quien=ROL[c]==='red'?[b.red]:ROL[c]==='dis'?[b.dis]:[b.red,b.dis];
+    quien.filter(n=>n&&!INACTIVOS.includes(n)).forEach(n=>{ const o=(crit[n] ||= {}); (o[c] ||= []).push(v); }); }); });
+  const porPersona={}; Object.entries(crit).forEach(([n,o])=>{ porPersona[n]={ id:D.idDe[n]||null, c:Object.fromEntries(Object.entries(o).map(([k,a])=>[k,avg(a)])) }; });
+  const roles={}; Object.values(personas).forEach(p=>{ roles[p.n]= p.roles.red>=p.roles.dis?'red':'dis'; });
+  const marcas=B.map(b=>({id:b.id,name:b.name,red:b.red,dis:b.dis,redId:D.idDe[b.red]||null,disId:D.idDe[b.dis]||null,entregada:b.entregada,mesEnt:b.mesEnt}));
+  return { pares:L, crit:CR, rol:ROL, porPersona, roles, marcas };
+}
+return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular,datosMatch};
 
   }
 
   function construir(){ const D=preparar(RAW); M=motor(D); M.render(); }
   function shell(){
     return `<style>${CSS}</style><div class="wrap"><div class="top"><div class="tabs" id="tabs">
-      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="domos">Domos</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button><button data-t="racha">Racha</button></div>
+      <button data-t="estudio">Estudio</button><button data-t="persona">Personas</button><button data-t="domos">Domos</button><button data-t="atrasos">Atrasos</button><button data-t="rubrica">Rúbrica y datos</button><button data-t="racha">Racha</button><button data-t="match">Match de domos</button></div>
       <button class="btn ghost vpm" onclick="RP.vistaPM()">Vista PM ↗</button></div><div id="view"><div class="cargando">Cargando reportes…</div></div></div>`;
   }
   async function abrir(){
     host=document.getElementById('rp-host'); if(!host) return;
     root = host.shadowRoot || host.attachShadow({mode:'open'});
     root.innerHTML = shell();
-    { const ra=document.getElementById('racha-admin'); if(ra) ra.style.display='none'; }
+    { const ra=document.getElementById('racha-admin'); if(ra) ra.style.display='none'; const mh=document.getElementById('match-host'); if(mh) mh.style.display='none'; }
     root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>irTab(b.dataset.t));
     try{
       const cli = window.sbAuth; if(!cli) throw new Error('sin sesión');
@@ -46232,6 +46245,13 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   function irTab(t){
     const ra=document.getElementById('racha-admin'), v=root&&root.querySelector('#view');
     { const w=root&&root.querySelector('.wrap'); if(w) w.style.paddingBottom = t==='racha' ? '8px' : ''; }
+    const mh=document.getElementById('match-host'); if(mh) mh.style.display = t==='match' ? '' : 'none';
+    if(t==='match'){
+      root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='match'));
+      if(v) v.style.display='none'; if(ra) ra.style.display='none';
+      try{ window.MATCH && window.MATCH.abrir(); }catch(e){ console.error('[Match]', e); }
+      return;
+    }
     if(t==='racha'){
       root.querySelectorAll('.tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='racha'));
       if(v) v.style.display='none'; if(ra){ ra.style.display=''; try{ window.RACHA && window.RACHA.admin(); }catch(e){} }
@@ -46257,7 +46277,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   }
   function vistaPM(){ try{ window._rpVistaPM = true; goTo('reportes'); }catch(e){} window._rpVistaPM = false; }
   window.RP = {
-    abrir, setMarca, toggleRol, vistaPM,
+    abrir, setMarca, toggleRol, vistaPM, irTab:t=>irTab(t), datosMatch:()=>M&&M.datosMatch&&M.datosMatch(),
     go:(t,p)=>{ if(t==='racha'){ irTab(t); return; } const ra=document.getElementById('racha-admin'); if(ra) ra.style.display='none'; const v=root&&root.querySelector('#view'); if(v) v.style.display=''; return M&&M.go(t,p); }, set:(k,v)=>M&&M.set(k,v),
     cambiarTipo:(id,v)=>M&&M.cambiarTipo(id,v), cambiarCausa:(id,i,v)=>M&&M.cambiarCausa(id,i,v),
     puntMan:(id,v)=>M&&M.puntMan(id,v), marcarComp:id=>M&&M.marcarComp(id)
@@ -46272,7 +46292,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
    · Dorada y equipo necesitan Polen Labs: quedan listas y se encienden con RACHA_LABS.
    · Datos: RPC polen_racha_datos / polen_racha_registrar / polen_quiz_* (sbAuth).
    · Juegan todos los miembros activos, admins incluidos (desde el 3 dic 2026).
-   · Racha v2 (v601): comodín dorado (3 preguntas + ejercicio flash con IA de Polen Labs) y «el relevo»:
+   · Racha v2 (v601): comodín dorado (3 preguntas + ejercicio flash con Directoria de Polen Labs) y «el relevo»:
      cada pop-up sale una sola vez entre System y Labs (polen_racha_capitulo). Labs tiene una copia del cálculo: avisar si cambia.
    ══════════════════════════════════════════════════════════════════════════════ */
 (function(){
@@ -46701,7 +46721,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
   }
   let flashTimer = null;
   async function flash(){
-    pop('locura', true, pillC(G,'#5A3D00','⚡ Ejercicio flash'), 'Preparando tu reto…', 'La IA está pensando un micro reto creativo para ti.', '', '<span></span>');
+    pop('locura', true, pillC(G,'#5A3D00','⚡ Ejercicio flash'), 'Preparando tu reto…', 'Directoria está pensando un micro reto creativo para ti.', '', '<span></span>');
     let f; try{ f = await llamarFlash({ action:'flash_reto', fecha:Q.fecha }); }catch(e){ showStatus(e.message, true); cerrar(); return; }
     Q.flash = f; Q.intento = (Q.intento||0)+1;
     const tipoL = String(f.tipo||'').replace(/^./, c=>c.toUpperCase());
@@ -47413,6 +47433,620 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   }
 
   window.EDU = { abrir:()=>window.goToEducacion(), recargar:async()=>{ await cargar(); pintar(); }, _tono:tono };
+})();
+</script>
+
+<style id="mt-css">
+#match-host{width:100%;box-sizing:border-box;max-width:1440px;margin:0 auto;padding:8px 34px 90px 38px;color:#1C1F23;font-family:var(--font)}
+#match-host *{box-sizing:border-box}
+.mt-gt{background:linear-gradient(100deg,#E7B8FF 0%,#B9A4FF 22%,#7EE0A8 52%,#C9F27A 74%,#E7B8FF 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mtShim 6s linear infinite}
+@keyframes mtShim{to{background-position:-220% 0}}
+@keyframes mtL{0%{opacity:0;transform:translate(-140px,40px) rotate(-26deg) scale(.8)}70%{opacity:1;transform:translate(6px,-4px) rotate(-6deg) scale(1.03)}100%{opacity:1;transform:rotate(-8deg)}}
+@keyframes mtR{0%{opacity:0;transform:translate(140px,40px) rotate(26deg) scale(.8)}70%{opacity:1;transform:translate(-6px,-4px) rotate(10deg) scale(1.03)}100%{opacity:1;transform:rotate(8deg)}}
+@keyframes mtPop{0%{opacity:0;transform:translate(-50%,-50%) scale(0)}55%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}75%{transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes mtBeat{0%,100%{transform:translate(-50%,-50%) scale(1)}12%{transform:translate(-50%,-50%) scale(1.12)}24%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes mtWord{from{opacity:0;transform:translateY(26px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes mtTw{0%,100%{opacity:.2;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes mtFloat{0%{opacity:0;transform:translateY(20px)}20%{opacity:.5}80%{opacity:.35}100%{opacity:0;transform:translateY(-120px)}}
+@keyframes mtRank{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes mtUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mtBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-220px) scale(1.1) rotate(var(--rot))}}
+@keyframes mtPulse{0%{box-shadow:0 0 0 0 rgba(226,97,63,.55)}100%{box-shadow:0 0 0 14px rgba(226,97,63,0)}}
+.mt-l{animation:mtL .9s cubic-bezier(.2,.9,.25,1.15) both}.mt-r{animation:mtR .9s .08s cubic-bezier(.2,.9,.25,1.15) both}
+.mt-heart{animation:mtPop .7s .55s cubic-bezier(.3,1.4,.5,1) both,mtBeat 1.6s 1.4s ease-in-out infinite}
+.mt-w{display:block;animation:mtWord .7s cubic-bezier(.22,.8,.24,1) both}
+.mt-tw{position:absolute;animation:mtTw 2.4s ease-in-out infinite}.mt-fl{position:absolute;animation:mtFloat 7s linear infinite}
+.mt-rk{animation:mtRank .7s cubic-bezier(.22,.8,.24,1) both}.mt-up{animation:mtUp .55s cubic-bezier(.22,.8,.24,1) both}
+.mt-b{position:absolute;pointer-events:none;animation:mtBurst 1.9s cubic-bezier(.22,.8,.24,1) forwards;filter:blur(1px)}
+.mt-tile{transition:transform .4s cubic-bezier(.22,.8,.24,1),box-shadow .4s}.mt-tile:hover{transform:translateY(-3px);box-shadow:0 26px 50px -30px rgba(40,50,30,.4)}
+@media (prefers-reduced-motion:reduce){#match-host *,#mt-chat *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.mt-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.mt-h1{margin:0;font-size:44px;font-weight:250;letter-spacing:-.04em}
+.mt-sub{font-size:13.5px;color:#5F6570;max-width:640px;line-height:1.5;margin:6px 0 0}
+.mt-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:20px}
+.mt-g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:1000px){.mt-g12>*{grid-column:1/-1!important}}
+.mt-dark{position:relative;overflow:hidden;border-radius:44px;color:#fff;padding:32px}
+.mt-white{border-radius:34px;background:#fff;padding:22px 24px}
+.mt-k{font-size:11.5px;font-weight:650;letter-spacing:.08em;color:#5F6570;text-transform:uppercase}
+.mt-rowb{display:flex;align-items:center;width:100%;background:none;border:0;padding:0;color:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.mt-rowb:hover{transform:translateX(6px)}
+.mt-pill{border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:650;color:#fff;background-size:cover;background-position:center;box-shadow:0 10px 24px -10px rgba(0,0,0,.55);overflow:hidden}
+.mt-btn{height:42px;padding:0 18px;border-radius:999px;border:0;background:#1C1F23;color:#fff;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex:none;transition:transform .2s,opacity .2s}
+.mt-btn:hover{transform:translateY(-1px)}.mt-btn[disabled]{opacity:.45;cursor:default;transform:none}
+.mt-btn.gl{background:#F1F2EC;color:#1C1F23}.mt-btn.sm{height:34px;padding:0 14px;font-size:12.5px}.mt-btn.wh{background:#fff;color:#1C1F23}
+.mt-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 5px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:12.5px;color:#fff}
+.mt-chip i{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:650;font-style:normal;background-size:cover;background-position:center}
+.mt-polito{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:20px;background:#D7F59A;color:#1C1F23;font-size:13.5px;line-height:1.45}
+.mt-polito b{flex:none;font-weight:650}
+.mt-q{padding:10px 14px;border-radius:18px;background:#F1F2EC;font-size:13px;cursor:pointer;border:0;font:inherit;text-align:left;color:#1C1F23;transition:background .2s}
+.mt-q:hover{background:#E6E8DF}
+.mt-ta{width:100%;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;padding:14px 16px;font:inherit;font-size:15px;line-height:1.5;resize:vertical;outline:none}
+.mt-ta::placeholder{color:#7E8592}
+.mt-mic{width:44px;height:44px;border-radius:50%;border:0;background:#F1F2EC;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.mt-mic.on{background:#E2613F;animation:mtPulse 1.2s infinite}.mt-mic.on svg{stroke:#fff}
+.mt-vacio{padding:22px;border-radius:24px;border:1px dashed rgba(28,31,35,.18);color:#5F6570;font-size:13.5px;text-align:center;line-height:1.5}
+.mt-dark .mt-vacio{border-color:rgba(255,255,255,.2);color:#9BA1AD}
+.mt-ov{position:fixed;inset:0;z-index:9100;background:rgba(20,24,40,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font)}
+.mt-mod{position:relative;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:40px;background:#F6F7F2;padding:30px;display:flex;flex-direction:column;gap:16px;color:#1C1F23;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);animation:mtUp .45s cubic-bezier(.22,.8,.24,1) both}
+.mt-x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(28,31,35,.07);cursor:pointer;font-size:15px;color:#4A505C}
+.mt-num{width:44px;height:44px;border-radius:50%;border:0;background:#F1F2EC;font:inherit;font-size:16px;font-weight:650;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .2s;color:#1C1F23}
+.mt-tag{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:#fff;font:inherit;font-size:12px;cursor:pointer;color:#1C1F23}
+.mt-tag.on{background:#D7F59A;border-color:#B7DE6A}
+/* chat de desahogo */
+#mt-fab{position:fixed;right:22px;bottom:22px;z-index:8500;display:none;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.78);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 18px 40px -18px rgba(30,40,80,.45);font:650 13.5px var(--font);color:#1C1F23;cursor:pointer;transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+#mt-fab:hover{transform:translateY(-2px)}
+#mt-fab .ic{width:34px;height:34px;border-radius:50%;background:#1C1F23;display:flex;align-items:center;justify-content:center}
+#mt-fab .dot{min-width:18px;height:18px;border-radius:999px;background:#F2641A;color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;padding:0 5px}
+#mt-chat{position:fixed;right:22px;bottom:82px;z-index:8600;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));border-radius:34px;background:#F7F7F4;box-shadow:0 40px 80px -30px rgba(20,24,60,.55),0 0 0 1px rgba(28,31,35,.06);display:none;flex-direction:column;overflow:hidden;font-family:var(--font);color:#1C1F23;animation:mtUp .4s cubic-bezier(.22,.8,.24,1) both}
+#mt-chat .hd{padding:20px 22px 14px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(28,31,35,.08)}
+#mt-chat .hd h3{margin:0;font-size:22px;font-weight:400;letter-spacing:-.02em}
+#mt-chat .hd small{display:block;font-size:12px;color:#5F6570;margin-top:3px}
+#mt-chat .hb{width:34px;height:34px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#4A505C}
+#mt-chat .hb:hover{background:rgba(28,31,35,.06)}
+#mt-chat .bd{flex:1;overflow:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
+.mt-m{display:flex;gap:10px;align-items:flex-end;max-width:100%}
+.mt-m.yo{flex-direction:row-reverse}
+.mt-m .av{width:36px;height:36px;border-radius:50%;flex:none;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(28,31,35,.12)}
+.mt-m .av.oc{visibility:hidden}
+.mt-m .col{display:flex;flex-direction:column;gap:3px;max-width:76%;min-width:0}
+.mt-m.yo .col{align-items:flex-end}
+.mt-m .meta{font-size:12px;color:#5F6570;display:flex;gap:6px;align-items:center;margin:8px 4px 0}
+.mt-m .meta b{font-weight:650;color:#1C1F23}
+.mt-m .bub{padding:11px 15px;border-radius:22px;background:#E9E9E5;font-size:14.5px;line-height:1.42;white-space:pre-wrap;word-wrap:break-word}
+.mt-m.yo .bub{background:#1C1F23;color:#fff}
+.mt-m .bub .vz{display:inline-flex;align-items:center;gap:5px;font-size:11px;opacity:.7;margin-bottom:3px}
+#mt-chat .ft{padding:10px 12px 14px;display:flex;align-items:flex-end;gap:8px;border-top:1px solid rgba(28,31,35,.06);background:#fff}
+#mt-chat .ft textarea{flex:1;resize:none;border:0;outline:none;background:#F1F2EC;border-radius:22px;padding:12px 16px;font:inherit;font-size:14.5px;max-height:120px;min-height:44px;color:#1C1F23}
+#mt-chat .snd{width:44px;height:44px;border-radius:50%;border:0;background:#1C1F23;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#mt-chat .snd[disabled]{opacity:.35;cursor:default}
+.mt-dia{align-self:center;font-size:11.5px;color:#5F6570;background:rgba(28,31,35,.06);padding:5px 12px;border-radius:999px;margin:6px 0}
+.mt-jor{padding:14px 16px;border-radius:22px;background:#fff;border:1px solid rgba(28,31,35,.07);display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.mt-escucha{font-size:12px;color:#E2613F;font-weight:650;padding:0 6px 6px;display:none}
+@media(max-width:600px){#match-host{padding:8px 14px 90px}.mt-h1{font-size:34px}#mt-chat{right:12px;bottom:76px}#mt-fab{right:12px;bottom:12px}}
+</style>
+<div id="mt-fab" role="button" tabindex="0" aria-label="Abrir el chat de desahogo"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Desahogo<span class="dot" id="mt-fab-dot"></span></div>
+<div id="mt-chat" role="dialog" aria-label="Chat de desahogo"></div>
+<script>
+/* ══════════ MATCH DE DOMOS + CHAT DE DESAHOGO + DIRECTORIA ══════════
+   Solo socios (admin) y PM. Directoria = la inteligencia de Polen (edge function «directoria»).
+   Las observaciones son contexto para evaluar, nunca premios o castigos automáticos. */
+(function(){
+  const S = () => window.sbAuth;
+  const aviso = m => { try{ (window._polenAviso||showStatus)(m); }catch(e){} };
+  const err = m => { try{ showStatus(m, true); }catch(e){} };
+  const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const puede = () => { try{ const u=_usuarioReal(); const r=_rolesDe(u); return r.includes('admin')||r.includes('pm'); }catch(e){ return false; } };
+  const yo = () => { try{ return (_usuarioReal()||{}).id||null; }catch(e){ return null; } };
+  const mem = id => (appData.members||[]).find(m=>m.id===id) || null;
+  const nom = id => { const m=mem(id); if(!m) return 'Alguien'; const n=(m.nombre||m.name||'').trim(); return m.apodo || n.split(' ')[0] || 'Alguien'; };
+  const idPorNombre = n => { const L=appData.members||[]; const x=L.find(m=>(m.apodo||'').toLowerCase()===String(n).toLowerCase()) || L.find(m=>String(m.nombre||'').split(' ')[0].toLowerCase()===String(n).toLowerCase()); return x?x.id:null; };
+  const socios = () => (appData.members||[]).filter(m=>m.active!==false && _rolesDe(m).includes('admin'));
+  const PAL = ['#7B5CFF','#1E9C8F','#3A5BFF','#D2533A','#9A6A1E','#C13C7A','#2B8A9E','#5B3FA8'];
+  const colDe = id => { const m=mem(id); if(m && /^#[0-9a-f]{6}$/i.test(m.color||'')) return m.color; let h=0; for(const c of String(id||'x')) h=(h*31+c.charCodeAt(0))>>>0; return PAL[h%PAL.length]; };
+  const grad = id => { const c=colDe(id); return `linear-gradient(160deg,${c}AA 0%,${c} 100%)`; };
+  const foto = id => { const m=mem(id); const p=m&&m.photo; return (typeof p==='string' && /^(https?:|data:image)/.test(p)) ? p : null; };
+  const ini = id => nom(id).slice(0,1).toUpperCase();
+  const avatar = (id, w, h, extra) => { const f=foto(id); return `<span class="mt-pill" style="width:${w}px;height:${h}px;font-size:${Math.round(w*.36)}px;background:${f?`url('${esc(f)}') center/cover`:grad(id)};${extra||''}">${f?'':esc(ini(id))}</span>`; };
+  const hoy = () => { const d=new Date(Date.now()-5*3600e3); return d.toISOString().slice(0,10); };
+  const fechaLarga = f => { try{ return new Date(f+'T12:00:00').toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long'}); }catch(e){ return f; } };
+  const ICO = {
+    mic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1F23" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    send:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    heart:'M12 21s-9-5.6-9-12.2C3 5.4 5.4 3 8.3 3c1.6 0 3 .8 3.7 2.1C12.7 3.8 14.1 3 15.7 3 18.6 3 21 5.4 21 8.8 21 15.4 12 21 12 21z',
+    orb:'M12 2a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM1 13c5-3 17-3 22-6',
+    lock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    checks:'<svg width="16" height="11" viewBox="0 0 26 16" fill="none" stroke="#5F7CF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8.5l4.5 4.5L14 3.5M10 13l1 1 9.5-10.5"/></svg>'
+  };
+
+  // ── Directoria
+  async function directoria(action, body){
+    const { data:{ session } } = await S().auth.getSession();
+    if(!session) throw new Error('Para usar Directoria, entra a Polen System con tu correo');
+    const r = await fetch(SB_URL + '/functions/v1/directoria', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token, apikey:SB_KEY }, body: JSON.stringify(Object.assign({ action }, body||{})) });
+    const j = await r.json().catch(()=>({ error:'Respuesta inválida' }));
+    if(!r.ok || j.error) throw new Error(j.error || ('Error '+r.status));
+    return j;
+  }
+  const politoHtml = t => t ? `<div class="mt-polito"><b>Polito</b><span>${esc(String(t).replace(/^Polito\s+/i,''))}</span></div>` : '';
+
+  // ── Voz → texto (dictado del navegador)
+  function dictado(boton, destino, alTerminar){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec=null, base='', activo=false;
+    boton.onclick = () => {
+      if(!SR){ err('Este navegador no permite dictar. Usa Chrome o Safari.'); return; }
+      if(activo){ rec.stop(); return; }
+      rec = new SR(); rec.lang='es-EC'; rec.interimResults=true; rec.continuous=true;
+      base = destino.value ? destino.value.replace(/\s*$/,' ') : '';
+      rec.onresult = e => { let t=''; for(let i=e.resultIndex;i<e.results.length;i++) t+=e.results[i][0].transcript; let fin=''; for(let i=0;i<e.results.length;i++) if(e.results[i].isFinal) fin+=e.results[i][0].transcript; destino.value = base + (fin || t); destino.dispatchEvent(new Event('input')); };
+      rec.onend = () => { activo=false; boton.classList.remove('on'); boton.setAttribute('aria-pressed','false'); alTerminar && alTerminar(true); };
+      rec.onerror = ev => { if(ev.error==='not-allowed') err('Permite el micrófono para dictar'); };
+      rec.start(); activo=true; boton.classList.add('on'); boton.setAttribute('aria-pressed','true'); alTerminar && alTerminar(false, true);
+    };
+    return { usado:()=>!!rec };
+  }
+
+  // ══════════ MATCH ══════════
+  const MT = window._MT = { sel:0, k:0, datos:null, cierres:[], notas:[], jornadas:[], pareja:{}, resp:null };
+  function tono(n){ if(n==null) return 'g'; return n>=4?'v':n>=3?'a':'r'; }
+  const T = {
+    v:{ pal:['hay un','gran','match'], col:'#9BF0B8', glow:'rgba(110,231,168,.45)', h:['#E7B8FF','#7EE0A8','#B5F27A'], btn:'linear-gradient(90deg,#E2B4FF,#9BF0B8)', bA:'#C4A8FF', bB:'#7EE0A8', titulo:'Hay un gran match', tile:'#D7F59A' },
+    a:{ pal:['hay','match'], col:'#F6D774', glow:'rgba(246,215,116,.35)', h:['#FFE59A','#F6C94E','#F2A65A'], btn:'linear-gradient(90deg,#FFE59A,#F6C94E)', bA:'#FFE59A', bB:'#F2B45A', titulo:'Hay un match', tile:'#F7E8A6' },
+    r:{ pal:['puede','mejorar'], col:'#F7A98E', glow:'rgba(240,144,122,.35)', h:['#FFC4B5','#F0907A','#D2533A'], btn:'linear-gradient(90deg,#FFC4B5,#F0907A)', bA:'#FFC4B5', bB:'#F0907A', titulo:'Puede mejorar', tile:'#F8D1CA' },
+    g:{ pal:['muy','pronto'], col:'#C9CDD6', glow:'rgba(185,164,255,.3)', h:['#E7B8FF','#B9A4FF','#9BB0FF'], btn:'linear-gradient(90deg,#E7B8FF,#B9A4FF)', bA:'#C9CDD6', bB:'#B9A4FF', titulo:'Todavía poca muestra', tile:'#E9E2FF' }
+  };
+
+  async function cargar(){
+    const dm = (window.RP && RP.datosMatch && RP.datosMatch()) || { pares:[], crit:[], porPersona:{}, marcas:[] };
+    const [ci, no, jo] = await Promise.all([
+      S().rpc('polen_md_cierres_lista'),
+      S().from('polen_md_notas').select('*').order('created_at',{ascending:false}).limit(60),
+      S().from('polen_md_jornadas').select('*').order('fecha',{ascending:false}).limit(40)
+    ]);
+    MT.cierres = ci.data || []; MT.notas = no.data || []; MT.jornadas = jo.data || [];
+    // calificación de cierre de cada pareja: promedio de lo que PM y socio pusieron a los dos, en marcas que hicieron juntos
+    const porMarca = {}; MT.cierres.filter(c=>c.estado!=='esperando_socio').forEach(c=>{ porMarca[c.brand_id]=c; });
+    MT.pares = dm.pares.filter(p=>p.redId&&p.disId).map(p=>{
+      const ns=[]; p.marcas.forEach(b=>{ const c=porMarca[b.id]; if(c) (c.notas||[]).filter(n=>n.miembro===p.redId||n.miembro===p.disId).forEach(n=>ns.push(n.nota)); });
+      const cierre = ns.length ? ns.reduce((a,b)=>a+b,0)/ns.length : null;
+      const partes = [p.cal, cierre].filter(x=>x!=null);
+      const nota = partes.length ? partes.reduce((a,b)=>a+b,0)/partes.length : null;
+      const otra = p.marcas.map(b=>porMarca[b.id]&&porMarca[b.id].otra_vez).filter(Boolean);
+      return Object.assign({}, p, { cierre, nota, otra });
+    }).sort((a,b)=>(b.nota??-1)-(a.nota??-1) || b.n-a.n);
+    MT.dm = dm;
+    if(MT.sel >= MT.pares.length) MT.sel = 0;
+  }
+
+  async function abrir(){
+    const host=document.getElementById('match-host'); if(!host) return;
+    host.style.display='';
+    if(!puede()){ host.innerHTML='<div class="mt-vacio" style="margin-top:20px">Match de domos es solo para socios y PM.</div>'; return; }
+    if(!MT.pares) host.innerHTML='<div class="mt-vacio" style="margin-top:20px">Cargando Match de domos…</div>';
+    try{ await cargar(); }catch(e){ console.error('[Match]', e); host.innerHTML='<div class="mt-vacio" style="margin-top:20px">No pude cargar Match de domos. Revisa tu conexión.</div>'; return; }
+    pintar();
+    pendientesJornadas();
+  }
+
+  function pintar(){
+    const host=document.getElementById('match-host'); if(!host) return;
+    host.innerHTML = `
+      <div class="mt-hd"><div><h1 class="mt-h1">Match de domos</h1><p class="mt-sub">Qué parejas de redacción y diseño funcionan, cuáles pueden mejorar y por qué. Directoria cruza la rúbrica, el ritmo, las calificaciones de cierre, tus notas y el chat de desahogo, y tiene en cuenta las circunstancias.</p></div>
+      <span style="display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.7);font-size:12.5px;color:#3A3F47">${ICO.lock} Solo socios y PM</span></div>
+      <div id="mt-cierres"></div>
+      <div class="mt-g2"><section id="mt-top"></section><section id="mt-rev"></section></div>
+      <div id="mt-lupa"></div>
+      <div id="mt-vent"></div>
+      <div id="mt-diario"></div>`;
+    pintarCierres(); pintarTop(); pintarRev(); pintarLupa(); pintarVentanas(); pintarDiario();
+  }
+
+  function pintarTop(){
+    const el=document.getElementById('mt-top'); const L=MT.pares.slice(0,5);
+    el.className='mt-dark'; el.style.cssText='background:linear-gradient(180deg,#0E0F11 0%,#0E0F11 42%,#0D3A12 78%,#3F7A10 100%);min-height:680px;display:flex;flex-direction:column';
+    el.innerHTML = `<h2 style="margin:0 0 16px;font-size:14px;font-weight:400;letter-spacing:.32em">TOP PAREJAS DEL AÑO</h2>
+      ${L.length?`<div style="display:flex;flex-direction:column;flex:1;justify-content:space-around;gap:10px">${L.map((p,i)=>`
+        <button class="mt-rowb mt-rk" data-i="${i}" style="animation-delay:${i*90}ms" aria-label="Pareja ${i+1}: ${esc(nom(p.redId))} y ${esc(nom(p.disId))}">
+          <span style="width:92px;flex:none;font-size:106px;font-weight:650;letter-spacing:-.06em;line-height:.8;opacity:${MT.sel===i?1:.85}">${i+1}</span>
+          <span style="position:relative;width:144px;height:100px;flex:none;margin-left:-18px">${avatar(p.redId,76,100,'position:absolute;left:0;top:0;transform:rotate(-7deg)')}${avatar(p.disId,76,100,'position:absolute;left:56px;top:4px;transform:rotate(6deg)')}</span>
+          <span style="display:flex;flex-direction:column;gap:5px;margin-left:16px;min-width:0"><span style="font-size:20px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nom(p.redId))} & ${esc(nom(p.disId))}</span><span style="font-size:15px;color:rgba(255,255,255,.62)">${p.n} ${p.n===1?'marca':'marcas'} juntos</span></span>
+          <span style="margin-left:auto;padding-left:10px;font-size:28px;font-weight:650;color:${T[tono(p.nota)].col}">${p.nota!=null?p.nota.toFixed(1):'—'}</span>
+        </button>`).join('')}</div>`:'<div class="mt-vacio">Todavía no hay parejas con marcas juntas este año.</div>'}`;
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ MT.sel=+b.dataset.i; MT.k++; pintarTop(); pintarRev(); pintarLupa(); });
+  }
+
+  function pintarRev(){
+    const el=document.getElementById('mt-rev'); const p=MT.pares[MT.sel];
+    if(!p){ el.className='mt-dark'; el.style.cssText='background:#15171B;min-height:680px'; el.innerHTML=''; return; }
+    const t=T[tono(p.nota)], hid='mth'+MT.k;
+    el.className='mt-dark'; el.style.cssText=`background:radial-gradient(60% 50% at 50% 46%,${t.glow} 0%,transparent 70%),radial-gradient(60% 40% at 90% 0%,#3B2A63 0%,transparent 70%),#15171B;min-height:680px;display:flex;flex-direction:column;align-items:center`;
+    const deco=[[8,70,'0s',26,ICO.heart],[86,60,'1.4s',22,ICO.heart],[14,30,'2.6s',20,ICO.orb],[78,82,'3.2s',24,ICO.orb],[6,88,'4.1s',18,ICO.heart],[90,30,'5s',20,ICO.heart],[64,20,'3.8s',18,ICO.heart]];
+    const tw=[[22,14,'0s',18],[76,10,'.6s',14],[12,52,'1.2s',12],[88,48,'1.8s',16],[50,6,'.9s',10]];
+    const burst = tono(p.nota)==='v' ? [[18,'-30px','-18deg','.9s',30],[30,'20px','12deg','1s',42],[44,'-10px','-6deg','.95s',26],[54,'36px','20deg','1.1s',38],[64,'-24px','-14deg','1.15s',28],[74,'14px','8deg','1.05s',46],[84,'-6px','-22deg','1.2s',24]] : [];
+    const card = (id, cls, pos, borde) => { const f=foto(id); return `<span class="${cls}" style="position:absolute;${pos};width:200px;height:200px;border-radius:44px;border:4px solid ${borde};background:${f?`url('${esc(f)}') center/cover`:grad(id)};box-shadow:0 0 50px -6px ${borde};display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:650">${f?'':esc(ini(id))}</span>`; };
+    el.innerHTML = `
+      ${deco.map(d=>`<span class="mt-fl" style="left:${d[0]}%;top:${d[1]}%;animation-delay:${d[2]}"><svg width="${d[3]}" height="${d[3]}" viewBox="0 0 24 22" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6" aria-hidden="true"><path d="${d[4]}"/></svg></span>`).join('')}
+      ${tw.map(s=>`<svg class="mt-tw" style="left:${s[0]}%;top:${s[1]}%;animation-delay:${s[2]}" width="${s[3]}" height="${s[3]}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z" fill="#fff"/></svg>`).join('')}
+      <h2 class="mt-gt" style="margin:18px 0 0;text-align:center;font-size:74px;font-weight:650;letter-spacing:-.05em;line-height:.9">${t.pal.map((w,j)=>`<span class="mt-w" style="animation-delay:${j*120}ms">${w}</span>`).join('')}</h2>
+      <div style="position:relative;width:440px;max-width:100%;height:270px;margin-top:20px">
+        ${card(p.redId,'mt-l','left:4%;top:12px',t.bA)}${card(p.disId,'mt-r','right:4%;top:44px',t.bB)}
+        <span class="mt-heart" style="position:absolute;left:50%;top:52%;width:84px;height:78px;filter:drop-shadow(0 0 22px ${t.glow})"><svg width="84" height="78" viewBox="0 0 24 22" aria-hidden="true"><defs><linearGradient id="${hid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.h[0]}"/><stop offset=".55" stop-color="${t.h[1]}"/><stop offset="1" stop-color="${t.h[2]}"/></linearGradient></defs><path d="${ICO.heart}" fill="url(#${hid})"/></svg></span>
+        ${burst.map(h=>`<svg class="mt-b" width="${h[4]}" height="${h[4]}" viewBox="0 0 24 22" aria-hidden="true" style="left:${h[0]}%;top:45%;--dx:${h[1]};--rot:${h[2]};animation-delay:${h[3]}"><path d="${ICO.heart}" fill="url(#${hid})"/></svg>`).join('')}
+      </div>
+      <div class="mt-up" style="animation-delay:.9s;margin-top:auto;display:flex;align-items:center;gap:14px;font-size:20px;font-weight:650"><span>${esc(nom(p.redId))}</span><span class="mt-gt" style="font-size:30px;font-weight:250">&amp;</span><span>${esc(nom(p.disId))}</span></div>
+      <div class="mt-up" style="animation-delay:1s;margin-top:6px;font-size:13.5px;color:rgba(255,255,255,.6)">${p.nota!=null?p.nota.toFixed(1)+' de 5 · ':''}${p.n} ${p.n===1?'marca':'marcas'} juntos</div>
+      <button class="mt-up" id="mt-verlupa" style="animation-delay:1.1s;margin-top:18px;width:100%;max-width:460px;height:52px;border-radius:999px;border:0;background:${t.btn};color:#1C1F23;font:650 16px var(--font);cursor:pointer">Ver con lupa</button>`;
+    el.querySelector('#mt-verlupa').onclick=()=>{ const l=document.getElementById('mt-lupa'); if(l) l.scrollIntoView({behavior:'smooth',block:'start'}); };
+  }
+
+  function pintarLupa(){
+    const el=document.getElementById('mt-lupa'); const p=MT.pares[MT.sel]; if(!p){ el.innerHTML=''; return; }
+    const t=T[tono(p.nota)], f1=x=>x==null?'—':(+x).toFixed(1), pc=x=>x==null?'—':Math.round(x*100)+'%';
+    const clave=p.redId+'|'+p.disId, ia=MT.pareja[clave];
+    const tile=(k,v,n)=>`<div class="mt-tile" style="grid-column:span 2;border-radius:32px;background:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between;min-height:200px"><span class="mt-k">${k}</span><span style="font-size:36px;font-weight:650;letter-spacing:-.04em">${v}</span><span style="font-size:12px;color:#5F6570">${n}</span></div>`;
+    const persona=(id,area)=>{ const pp=ia&&ia.personas&&ia.personas.find(x=>x.id===id);
+      return `<div class="mt-tile" style="grid-column:span 6;border-radius:32px;background:#fff;padding:22px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">${avatar(id,50,66)}<div><div style="font-size:12px;font-weight:650;color:#5F6570">${area}</div><div style="font-size:22px;font-weight:650;letter-spacing:-.02em">${esc(nom(id))}</div></div><span class="mt-k" style="margin-left:auto">Lo que ve Directoria</span></div>
+        ${ia ? ((pp&&pp.puntos.length) ? pp.puntos.map(x=>`<div style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:${x.tipo==='+'?'#D7F59A':'#F7E8A6'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">${x.tipo==='+'?'<svg width="13" height="12" viewBox="0 0 24 22" aria-hidden="true"><path d="'+ICO.heart+'" fill="#2E9C6E"/></svg>':'−'}</span><span style="flex:1;padding:10px 16px;border-radius:999px;background:#F1F2EC;font-size:14px">${esc(x.texto)}</span><span style="font-size:11px;color:#5F6570">${esc(x.fuente)}</span></div>`).join('') : '<span style="font-size:13px;color:#5F6570">Sin observaciones todavía.</span>') : '<span style="font-size:13px;color:#5F6570">Directoria está leyendo…</span>'}
+      </div>`; };
+    el.innerHTML = `<section class="mt-g12" aria-label="Con lupa">
+      <div class="mt-tile" style="grid-column:span 4;border-radius:36px;background:${t.tile};padding:24px;display:flex;flex-direction:column;gap:12px;min-height:200px">
+        <span class="mt-k" style="color:#3A4A2A">Con lupa · ${esc(nom(p.redId))} & ${esc(nom(p.disId))}</span>
+        <span style="font-size:32px;font-weight:250;letter-spacing:-.03em;line-height:1.05">${t.titulo} <b style="font-weight:650">${p.nota!=null?p.nota.toFixed(1):''}</b></span>
+        <p style="margin:auto 0 0;font-size:16px;font-weight:650;line-height:1.35">${ia?esc(ia.reco||''):'Directoria está preparando su recomendación…'}</p>
+        <button class="mt-btn sm wh" id="mt-refrescar" style="align-self:flex-start">Volver a pedirle a Directoria</button>
+      </div>
+      ${tile('Calidad (rúbrica)', f1(p.cal), 'promedio de sus marcas')}${tile('Cierres', f1(p.cierre), 'lo que calificaron PM y socios')}${tile('Ritmo', pc(p.ritmo), 'avance vs. lo planeado')}${tile('Atraso del equipo', (p.at||0)+' d', 'días hábiles atribuibles al domo')}
+      ${persona(p.redId,'Redacción')}${persona(p.disId,'Diseño')}
+      ${ia&&(ia.contexto||[]).length?`<div class="mt-tile" style="grid-column:span 8;border-radius:32px;background:#fff;padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="mt-k">Directoria tuvo en cuenta</span>${ia.contexto.map(c=>`<span style="font-size:13.5px;line-height:1.45">· ${esc(c)}</span>`).join('')}</div>`:''}
+      ${ia&&ia.polito?`<div style="grid-column:span 4;align-self:start">${politoHtml(ia.polito)}</div>`:''}
+      <div class="mt-tile" style="grid-column:span 12;border-radius:32px;background:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="mt-k" style="margin-right:6px">Marcas juntos</span>${p.marcas.map(b=>`<span style="padding:7px 12px;border-radius:999px;background:#F1F2EC;font-size:12.5px">${esc(b.name)}${b.rub!=null?' · '+(+b.rub).toFixed(1):''}${b.entregada?'':' · en curso'}</span>`).join('')}${p.otra.length?`<span style="margin-left:auto;font-size:12.5px;color:#5F6570">¿Volverían a juntarlos? ${p.otra.map(o=>({si:'Sí',talvez:'Tal vez',no:'No'})[o]).join(', ')}</span>`:''}</div>
+    </section>`;
+    el.querySelector('#mt-refrescar').onclick=()=>pedirPareja(p,true);
+    if(!ia) pedirPareja(p,false);
+  }
+  async function pedirPareja(p, refrescar){
+    const clave=p.redId+'|'+p.disId;
+    if(refrescar){ delete MT.pareja[clave]; pintarLupa(); }
+    try{
+      const r = await directoria('pareja', { a:p.redId, b:p.disId, refrescar:!!refrescar, metricas:{ marcas_juntos:p.n, rubrica:p.cal, cierres:p.cierre, ritmo:p.ritmo, atraso_equipo_dias:p.at, volverian_a_juntarlos:p.otra, marcas:p.marcas.map(b=>b.name) } });
+      MT.pareja[clave]=r;
+    }catch(e){ console.error('[Directoria]', e); MT.pareja[clave]={ personas:[], contexto:[], reco:'Directoria no pudo responder ahora: '+e.message, polito:null }; }
+    if(MT.pares[MT.sel] && MT.pares[MT.sel].redId+'|'+MT.pares[MT.sel].disId===clave) pintarLupa();
+  }
+
+  function pintarVentanas(){
+    const el=document.getElementById('mt-vent'); const dm=MT.dm||{};
+    const crit=(dm.crit||[]).slice(0,7), pp=Object.entries(dm.porPersona||{}).filter(([n,o])=>o.id).slice(0,10);
+    const tonoCol=['#3B6FD8','#1E9C8F','#9A6A1E','#D2533A','#7B5CFF','#C13C7A','#2B8A9E'];
+    // sugerencia: mejor redacción por Identidad verbal/Concepto y mejor diseño por Identidad visual que no han trabajado juntos
+    const yaJuntos=new Set(MT.pares.map(p=>p.redId+'|'+p.disId));
+    const score=(o,cs)=>{ const v=cs.map(c=>o.c[c]).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
+    const reds=pp.filter(([n])=>(dm.roles||{})[n]==='red').map(([n,o])=>({id:o.id,s:score(o,['Identidad verbal','Concepto'])})).filter(x=>x.s!=null).sort((a,b)=>b.s-a.s);
+    const diss=pp.filter(([n])=>(dm.roles||{})[n]==='dis').map(([n,o])=>({id:o.id,s:score(o,['Identidad visual','Aplicabilidad'])})).filter(x=>x.s!=null).sort((a,b)=>b.s-a.s);
+    let sug=null; for(const r of reds){ for(const d of diss){ if(!yaJuntos.has(r.id+'|'+d.id)){ sug={a:r.id,b:d.id,p:((r.s+d.s)/2)}; break; } } if(sug) break; }
+    const ritmos=MT.pares.filter(p=>p.ritmo!=null).slice(0,6);
+    el.innerHTML = `<section class="mt-g12" aria-label="Más ventanas">
+      <div class="mt-tile mt-white" style="grid-column:span 5;display:flex;flex-direction:column;gap:12px">
+        <h3 style="margin:0;font-size:20px;font-weight:650">Quién es mejor en qué</h3>
+        <p style="margin:0;font-size:12px;color:#5F6570">Promedio de la rúbrica por criterio. Más lleno = mejor calificado.</p>
+        ${pp.length?`<div style="display:grid;grid-template-columns:minmax(0,1.2fr) repeat(${crit.length},minmax(0,1fr));gap:9px 4px;align-items:center;font-size:11.5px">
+          <span></span>${crit.map((c,i)=>`<span title="${esc(c)}" style="text-align:center;font-weight:650;color:${tonoCol[i%7]};font-size:10.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(({'Concepto':'Concepto','Identidad visual':'Visual','Identidad verbal':'Verbal','Diferenciación':'Diferen.','Aplicabilidad':'Aplicab.','Presentación':'Present.','Trascendencia':'Trasc.'})[c]||c)}</span>`).join('')}
+          ${pp.map(([n,o])=>`<span style="font-weight:650;font-size:12.5px">${esc(nom(o.id))}</span>${crit.map((c,i)=>{ const v=o.c[c]; return `<span title="${v!=null?v.toFixed(1):'sin dato'}" style="justify-self:center;width:24px;height:24px;border-radius:50%;background:${tonoCol[i%7]};opacity:${v!=null?Math.max(.12,(v-1)/4):.06}"></span>`; }).join('')}`).join('')}
+        </div>`:'<div class="mt-vacio">Aparece cuando haya marcas con rúbrica.</div>'}
+      </div>
+      <div class="mt-tile" style="grid-column:span 3;border-radius:50%;aspect-ratio:1;align-self:center;background:#D7F59A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:28px">
+        <span class="mt-k" style="color:#3A4A2A">Directoria los juntaría</span>
+        ${sug?`<span style="display:flex">${avatar(sug.a,58,76,'transform:rotate(-7deg)')}${avatar(sug.b,58,76,'transform:rotate(6deg);margin-left:-14px')}</span>
+        <span style="font-size:13px;line-height:1.35;max-width:200px">${esc(nom(sug.a))} es fuerte en lo verbal y ${esc(nom(sug.b))} en lo visual, y todavía no trabajan juntos.</span><span style="font-size:22px;font-weight:650">${sug.p.toFixed(1)}</span>`:'<span style="font-size:13px">Todavía no hay datos suficientes.</span>'}
+      </div>
+      <div class="mt-tile mt-white" style="grid-column:span 4;display:flex;flex-direction:column;gap:12px">
+        <h3 style="margin:0;font-size:20px;font-weight:650">Ritmo por pareja</h3>
+        ${ritmos.length?ritmos.map(p=>{ const w=Math.max(6,Math.min(100,p.ritmo*60)); return `<div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between;font-size:12.5px"><b style="font-weight:650">${esc(nom(p.redId))} & ${esc(nom(p.disId))}</b><span style="color:#5F6570">${Math.round(p.ritmo*100)}%</span></div>
+          <div style="position:relative;height:14px;border-radius:999px;background:#F1F2EC"><span style="position:absolute;left:0;top:0;bottom:0;width:${w}%;border-radius:999px;background:${p.ritmo>=1?'#9BE36B':p.ritmo>=.8?'#F6D774':'#F0907A'}"></span><span style="position:absolute;left:60%;top:-4px;bottom:-4px;width:2px;background:#1C1F23;opacity:.45"></span></div></div>`; }).join('')+'<span style="font-size:11.5px;color:#5F6570">Línea = 100% de lo planeado.</span>':'<div class="mt-vacio">Sin datos de ritmo todavía.</div>'}
+      </div></section>`;
+  }
+
+  // ── Diario del PM (notas inteligentes) + Pregúntale a Directoria + ¿Están mejorando?
+  function analisisHtml(a, oscuro){
+    if(!a) return `<span style="font-size:13px;color:${oscuro?'#9BA1AD':'#5F6570'}">Directoria está leyendo esta nota…</span>`;
+    const chips = [...(a.personas||[]).map(p=>`<span class="mt-chip"><i style="background:${foto(p.id)?`url('${esc(foto(p.id))}') center/cover`:colDe(p.id)}">${foto(p.id)?'':esc(ini(p.id))}</i>${esc(nom(p.id))}</span>`),
+      ...(a.marcas||[]).map(id=>{ const b=(appData.brands||[]).find(x=>x.id===id); return `<span class="mt-chip"><i style="background:#7B5CFF">M</i>${esc(b?b.name:'Marca')}</span>`; }),
+      ...(a.eventos||[]).slice(0,4).map(e=>`<span class="mt-chip"><i style="background:${({ausencia:'#9A6A1E',cambio_domo:'#3A5BFF',queja:'#D2533A',halago:'#1E9C8F',logro:'#1E9C8F',retraso:'#D2533A',cliente:'#5B3FA8'})[e.tipo]||'#55606b'}">•</i>${esc(({ausencia:'Ausencia',cambio_domo:'Cambio de domo',queja:'Queja',halago:'Halago',logro:'Logro',retraso:'Retraso',cliente:'Cliente'})[e.tipo]||'Acontecimiento')}</span>`)];
+    return `<div style="display:flex;flex-direction:column;gap:10px">
+      ${chips.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:#9BA1AD;margin-right:2px">Detecté</span>${chips.join('')}</div>`:''}
+      ${a.resumen?`<div style="padding:13px 16px;border-radius:22px 22px 22px 8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.5;color:#E4E7EE">${esc(a.resumen)}</div>`:''}
+      ${(a.contexto||[]).length?`<div style="padding:12px 16px;border-radius:20px;background:rgba(185,164,255,.14);border:1px solid rgba(185,164,255,.3);font-size:13px;line-height:1.45;color:#E4E7EE"><b style="font-weight:650;color:#CFC3FF">Contexto para evaluar</b><br>${a.contexto.map(c=>'· '+esc(c)).join('<br>')}</div>`:''}
+      ${(a.personas||[]).filter(p=>p.tip||(p.hechos||[]).length).length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${a.personas.filter(p=>p.tip||(p.hechos||[]).length).map(p=>{ const neg=(p.temas||[]).some(t=>t.valencia==='negativo'), pos=(p.temas||[]).some(t=>t.valencia==='positivo'); const bd=neg?'#F0907A':pos?'#9BF0B8':'#F6D774';
+        return `<div style="padding:14px;border-radius:24px;background:rgba(255,255,255,.06);border:1.5px solid ${bd};box-shadow:0 0 30px -14px ${bd};display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px">${avatar(p.id,34,44)}<div style="min-width:0"><div style="font-size:14.5px;font-weight:650">${esc(nom(p.id))}</div><div style="font-size:11px;color:${bd};font-weight:650">${esc((p.temas||[]).map(t=>t.tema).slice(0,2).join(' · '))}</div></div></div>
+          ${(p.hechos||[]).map(h=>`<div style="font-size:12.5px;color:#C9CDD6;line-height:1.4">${esc(h)}</div>`).join('')}
+          ${p.tip?`<div style="margin-top:auto;padding:10px 12px;border-radius:16px;background:#fff;color:#1C1F23;font-size:12.5px;line-height:1.4"><b style="font-weight:650">Tip:</b> ${esc(p.tip)}</div>`:''}</div>`; }).join('')}</div>`:''}
+      ${politoHtml(a.polito)}
+    </div>`;
+  }
+  function mejorando(){
+    const meses=[]; const d=new Date(); for(let i=3;i>=0;i--){ const x=new Date(d.getFullYear(), d.getMonth()-i, 1); meses.push(x.toISOString().slice(0,7)); }
+    const cnt={}; const add=(fecha,a)=>{ const m=String(fecha).slice(0,7); const k=meses.indexOf(m); if(k<0||!a) return; (a.personas||[]).forEach(p=>(p.temas||[]).forEach(t=>{ if(t.valencia!=='negativo') return; const o=(cnt[p.id] ||= {}); const z=(o[t.tema] ||= [0,0,0,0]); z[k]++; })); };
+    MT.notas.forEach(n=>add(n.fecha,n.analisis)); MT.jornadas.forEach(j=>add(j.fecha,j.analisis));
+    const L=[]; Object.entries(cnt).forEach(([id,o])=>{ Object.entries(o).forEach(([tema,z])=>L.push({id,tema,z,tot:z.reduce((a,b)=>a+b,0)})); });
+    L.sort((a,b)=>b.tot-a.tot); const top=[]; const vistos=new Set(); for(const x of L){ if(vistos.has(x.id)) continue; vistos.add(x.id); top.push(x); if(top.length>=5) break; }
+    return top.map(x=>{ const a=x.z[0]+x.z[1], b=x.z[2]+x.z[3]; const est=b<a?['Mejorando','#D7F59A']:b>a?['Ojo','#F8D1CA']:['Igual','#F7E8A6']; const mx=Math.max(1,...x.z);
+      return `<div style="display:flex;align-items:center;gap:10px">${avatar(x.id,30,40)}<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:650">${esc(nom(x.id))}</div><div style="font-size:11.5px;color:#5F6570">${esc(x.tema)}</div></div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:28px;width:56px">${x.z.map(v=>`<span style="flex:1;border-radius:4px;height:${Math.max(10,v/mx*100)}%;background:${est[1]}"></span>`).join('')}</div>
+        <span style="width:84px;text-align:center;font-size:11.5px;font-weight:650;padding:4px 0;border-radius:999px;background:${est[1]}">${est[0]}</span></div>`; }).join('');
+  }
+  function pintarDiario(){
+    const el=document.getElementById('mt-diario');
+    const nMes=MT.notas.filter(n=>String(n.fecha).slice(0,7)===hoy().slice(0,7)).length + MT.jornadas.filter(j=>String(j.fecha).slice(0,7)===hoy().slice(0,7)).length;
+    const temas={}; [...MT.notas,...MT.jornadas].forEach(x=>((x.analisis||{}).personas||[]).forEach(p=>(p.temas||[]).forEach(t=>{ temas[t.tema]=(temas[t.tema]||0)+1; })));
+    const topTema=Object.entries(temas).sort((a,b)=>b[1]-a[1])[0];
+    const preguntas=['¿Qué le digo mañana a quien más me preocupa?','¿Quién debería llevar la próxima reunión con el cliente?','Prepárame las preguntas para el próximo kickoff','¿Qué pareja va mejor para un proyecto urgente?'];
+    const mej=mejorando();
+    el.innerHTML = `<section class="mt-g12" id="mt-diario-s" aria-labelledby="mt-dt">
+      <div style="grid-column:span 8;border-radius:40px;background:radial-gradient(50% 40% at 0% 0%,#2C2350 0%,transparent 70%),radial-gradient(50% 40% at 100% 100%,#123B1E 0%,transparent 70%),#15171B;color:#fff;padding:28px;display:flex;flex-direction:column;gap:16px;min-height:560px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="mt-dt" style="margin:0;font-size:34px;font-weight:250;letter-spacing:-.03em">Diario del <span class="mt-gt" style="font-weight:650">PM</span></h2>
+          <span style="display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;color:#E4E7EE">${ICO.lock} Privado: socios y PM</span></div>
+        <p style="margin:-6px 0 0;font-size:13.5px;color:#C9CDD6;line-height:1.5">Escribe o dicta lo que pasó, como te salga. Directoria detecta personas, marcas y acontecimientos, los relaciona (por ejemplo: alguien faltó y por eso moviste a otra persona de domo) y guarda ese contexto para que las evaluaciones lo consideren.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <textarea class="mt-ta" id="mt-nota" rows="4" placeholder="Ej.: Ali no vino esta semana porque estaba enferma y tuve que sacar a Mich de su domo para que resolviera la entrega de Pica…"></textarea>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="mt-mic" id="mt-nota-mic" aria-label="Dictar nota" aria-pressed="false">${ICO.mic}</button><button class="mt-btn wh" id="mt-nota-ok">Guardar y que Directoria lo lea</button><span style="font-size:12px;color:#9BA1AD" id="mt-nota-st"></span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;max-height:820px;overflow:auto;padding-right:4px" id="mt-notas">
+          ${MT.notas.length?MT.notas.slice(0,12).map(n=>`<div style="display:flex;flex-direction:column;gap:10px">
+            <div style="align-self:flex-end;max-width:80%;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:11.5px;color:#9BA1AD">${esc(nom(n.autor))} · ${esc(fechaLarga(n.fecha))}</span><div style="padding:13px 17px;border-radius:24px 24px 8px 24px;background:#D7F59A;color:#1C1F23;font-size:14.5px;line-height:1.45;white-space:pre-wrap">${esc(n.texto)}</div></div>
+            ${analisisHtml(n.analisis,true)}</div>`).join('<div style="height:1px;background:rgba(255,255,255,.08)"></div>'):'<div class="mt-vacio">Tu primera nota aparecerá aquí con lo que Directoria entienda de ella.</div>'}
+        </div>
+      </div>
+      <div style="grid-column:span 4;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start">
+        <div class="mt-tile mt-white" style="grid-column:span 2;display:flex;flex-direction:column;gap:10px">
+          <span class="mt-k">Pregúntale a Directoria</span>
+          ${preguntas.map(q=>`<button class="mt-q" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+          <div style="display:flex;gap:6px"><input id="mt-preg" placeholder="Otra pregunta…" style="flex:1;height:42px;border-radius:999px;border:1px solid rgba(28,31,35,.12);padding:0 16px;font:inherit;font-size:13.5px;outline:none"><button class="mt-btn sm" id="mt-preg-ok" style="height:42px">Preguntar</button></div>
+          <div id="mt-resp">${MT.resp?respHtml(MT.resp):''}</div>
+        </div>
+        <div class="mt-tile" style="border-radius:50%;aspect-ratio:1;background:#D7F59A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px"><span style="font-size:40px;font-weight:650;letter-spacing:-.04em">${nMes}</span><span style="font-size:12px;line-height:1.25">notas y jornadas este mes</span></div>
+        <div class="mt-tile" style="border-radius:32px;background:#CFC3FF;display:flex;flex-direction:column;justify-content:space-between;padding:16px"><span class="mt-k" style="color:#1C1F23">Más mencionado</span><span style="font-size:15px;font-weight:650;line-height:1.25">${topTema?esc(topTema[0]):'—'}</span></div>
+        <div class="mt-tile mt-white" style="grid-column:span 2;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-size:18px;font-weight:650">¿Están mejorando?</h3><span style="font-size:11px;color:#5F6570">últimos 4 meses</span></div>
+          ${mej||'<div class="mt-vacio" style="padding:14px">Se llena con tus notas y el chat de desahogo.</div>'}
+          <span style="font-size:11px;color:#5F6570;line-height:1.4">Cuenta cuántas veces aparece algo por mejorar. Es contexto para conversar, no una nota automática.</span>
+        </div>
+      </div></section>`;
+    const ta=el.querySelector('#mt-nota'); dictado(el.querySelector('#mt-nota-mic'), ta);
+    el.querySelector('#mt-nota-ok').onclick=guardarNota;
+    el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>preguntar(b.dataset.q));
+    el.querySelector('#mt-preg-ok').onclick=()=>{ const v=el.querySelector('#mt-preg').value.trim(); if(v) preguntar(v); };
+    el.querySelector('#mt-preg').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); el.querySelector('#mt-preg-ok').click(); } };
+  }
+  const respHtml = r => `<div class="mt-up" style="display:flex;flex-direction:column;gap:8px"><div style="padding:13px 15px;border-radius:20px 20px 20px 8px;background:#1C1F23;color:#fff;font-size:13.5px;line-height:1.5"><b style="font-weight:650;display:block;font-size:11px;letter-spacing:.08em;color:#C4A8FF;margin-bottom:4px">DIRECTORIA</b>${esc(r.respuesta)}</div>${politoHtml(r.polito)}</div>`;
+  async function preguntar(q){
+    const box=document.getElementById('mt-resp'); if(box) box.innerHTML='<span style="font-size:13px;color:#5F6570">Directoria está pensando…</span>';
+    try{ MT.resp = await directoria('preguntar', { pregunta:q, metricas:MT.pares.slice(0,20).map(p=>({ pareja:nom(p.redId)+' & '+nom(p.disId), marcas:p.n, nota:p.nota, ritmo:p.ritmo, atraso:p.at })) }); }
+    catch(e){ MT.resp={ respuesta:'No pude responder ahora: '+e.message, polito:null }; }
+    const b2=document.getElementById('mt-resp'); if(b2) b2.innerHTML=respHtml(MT.resp);
+  }
+  async function guardarNota(){
+    const ta=document.getElementById('mt-nota'), st=document.getElementById('mt-nota-st'), b=document.getElementById('mt-nota-ok');
+    const texto=(ta.value||'').trim(); if(!texto){ err('Escribe o dicta la nota'); return; }
+    b.disabled=true; st.textContent='Guardando…';
+    const r=await S().from('polen_md_notas').insert({ texto }).select('*').single();
+    if(r.error){ b.disabled=false; st.textContent=''; err('No se pudo guardar: '+r.error.message); return; }
+    MT.notas.unshift(r.data); ta.value=''; pintarDiario();
+    try{ const a=await directoria('analizar_nota',{ id:r.data.id }); r.data.analisis=a; }catch(e){ console.error('[Directoria]', e); aviso('La nota quedó guardada. Directoria la leerá más tarde.'); }
+    pintarDiario();
+  }
+
+  // ── Cierres de proyecto (PM califica + un socio da la segunda opinión)
+  function pintarCierres(){
+    const el=document.getElementById('mt-cierres'); const me=yo();
+    const mios=MT.cierres.filter(c=>c.estado==='esperando_socio'&&c.socio===me);
+    const revisar=MT.cierres.filter(c=>c.estado==='revisar');
+    const esperando=MT.cierres.filter(c=>c.estado==='esperando_socio'&&c.socio!==me);
+    const cerrados=new Set(MT.cierres.map(c=>c.brand_id));
+    const porCerrar=((MT.dm&&MT.dm.marcas)||[]).filter(b=>b.entregada && !cerrados.has(b.id)).slice(-6).reverse();
+    const fila=(txt,btn,attr)=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#fff">${txt}<span style="flex:1"></span>${btn?`<button class="mt-btn sm" ${attr}>${btn}</button>`:''}</div>`;
+    el.innerHTML = `<section class="mt-tile" style="border-radius:36px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);padding:20px 22px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Te toca calificar</span>
+        ${mios.length?mios.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#5F6570">cerrado por ${esc(nom(c.pm))}</span>`,'Calificar ahora',`data-soc="${c.id}"`)).join(''):'<span style="font-size:13px;color:#5F6570">Nada pendiente.</span>'}</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Proyectos por cerrar</span>
+        ${porCerrar.length?porCerrar.map(b=>fila(`<b style="font-weight:650">${esc(b.name)}</b><span style="font-size:12px;color:#5F6570">${esc([b.red,b.dis].filter(Boolean).join(' + '))}</span>`,'Cerrar y calificar',`data-cer="${b.id}"`)).join(''):'<span style="font-size:13px;color:#5F6570">Ninguno entregado sin calificar.</span>'}
+        <button class="mt-btn sm gl" id="mt-otro" style="align-self:flex-start">Cerrar otro proyecto</button></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="mt-k">Esperando segunda opinión · Para revisar</span>
+        ${esperando.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#5F6570">esperando a ${esc(nom(c.socio))}</span>`)).join('')}
+        ${revisar.map(c=>fila(`<b style="font-weight:650">${esc(c.brand_nombre||'Proyecto')}</b><span style="font-size:12px;color:#D2533A">notas muy distintas</span>`,'Ver y marcar conversado',`data-rev="${c.id}"`)).join('')}
+        ${!esperando.length&&!revisar.length?'<span style="font-size:13px;color:#5F6570">Todo al día.</span>':''}</div>
+    </section>`;
+    el.querySelectorAll('[data-soc]').forEach(b=>b.onclick=()=>modalSocio(MT.cierres.find(c=>c.id===b.dataset.soc)));
+    el.querySelectorAll('[data-cer]').forEach(b=>b.onclick=()=>{ const m=MT.dm.marcas.find(x=>x.id===b.dataset.cer); modalCierre(m.id, m.name, [m.redId,m.disId].filter(Boolean)); });
+    el.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>modalRevisar(MT.cierres.find(c=>c.id===b.dataset.rev)));
+    el.querySelector('#mt-otro').onclick=()=>elegirProyecto();
+  }
+  function equipoDeMarca(id){ const b=(appData.brands||[]).find(x=>x.id===id); const d=(b&&b.domo)||{}; return [...new Set([d.m1,d.m2,...(d.principales||[]),...(d.helpers||[]),...(d.astronautas||[])].filter(Boolean))]; }
+  function ov(html){ cerrarOv(); const o=document.createElement('div'); o.className='mt-ov'; o.id='mt-ov'; o.innerHTML=`<div class="mt-mod" role="dialog" aria-modal="true"><button class="mt-x" aria-label="Cerrar">✕</button>${html}</div>`; document.body.appendChild(o); o.addEventListener('mousedown',e=>{ if(e.target===o) cerrarOv(); }); o.querySelector('.mt-x').onclick=cerrarOv; o._k=e=>{ if(e.key==='Escape') cerrarOv(); }; document.addEventListener('keydown',o._k); return o; }
+  function cerrarOv(){ const o=document.getElementById('mt-ov'); if(o){ document.removeEventListener('keydown',o._k); o.remove(); } }
+  function elegirProyecto(){
+    const L=(appData.brands||[]).filter(b=>!b.isDemo && !MT.cierres.some(c=>c.brand_id===b.id)).sort((a,b)=>String(a.name).localeCompare(b.name));
+    const o=ov(`<h2 style="margin:0;font-size:30px;font-weight:250;letter-spacing:-.03em">¿Qué proyecto cierras?</h2><select id="mt-sel" style="height:48px;border-radius:16px;border:1px solid rgba(28,31,35,.14);padding:0 14px;font:inherit;font-size:15px;background:#fff"><option value="">Elige una marca</option>${L.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('')}</select><button class="mt-btn" id="mt-sig" style="align-self:flex-end;height:48px">Siguiente</button>`);
+    o.querySelector('#mt-sig').onclick=()=>{ const id=o.querySelector('#mt-sel').value; if(!id) return; const b=L.find(x=>x.id===id); modalCierre(b.id,b.name,equipoDeMarca(b.id)); };
+  }
+  const ETIQ=['Diálogo con el cliente','Puntualidad','Calidad','Proactividad','Uso de Polen System'];
+  const TXT=['','Muy por debajo','Le faltó','Cumplió','Muy bien','Excelente'];
+  function bloqueNotas(ids, st){
+    return ids.map(id=>`<div style="display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:26px;background:#fff;border:1.5px solid ${st.n[id]?'#B7DE6A':'transparent'}" data-p="${id}">
+      <div style="display:flex;align-items:center;gap:12px">${avatar(id,44,58)}<div style="font-size:16px;font-weight:650">${esc(nom(id))}</div></div>
+      <div style="display:flex;flex-direction:column;gap:9px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${[1,2,3,4,5].map(v=>`<button class="mt-num" data-v="${v}" aria-label="${esc(nom(id))}: ${v}" style="${st.n[id]===v?`background:${v>=4?'#B7DE6A':v===3?'#F6D774':'#F0907A'};transform:scale(1.12)`:''}">${v}</button>`).join('')}<span style="margin-left:6px;font-size:13px;color:#4A505C">${st.n[id]?TXT[st.n[id]]:'Toca un número'}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${ETIQ.map(t=>`<button class="mt-tag ${(st.e[id]||[]).includes(t)?'on':''}" data-t="${esc(t)}">${(st.e[id]||[]).includes(t)?'✓ ':''}${esc(t)}</button>`).join('')}</div></div></div>`).join('');
+  }
+  function enlazarNotas(o, st, repinta){
+    o.querySelectorAll('[data-p]').forEach(row=>{ const id=row.dataset.p;
+      row.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ st.n[id]=+b.dataset.v; repinta(); });
+      row.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ const a=st.e[id]||[]; const t=b.dataset.t; st.e[id]=a.includes(t)?a.filter(x=>x!==t):a.concat(t); repinta(); }); });
+  }
+  function modalCierre(brandId, brandName, ids){
+    ids=ids.filter(Boolean); const me=yo();
+    const st={ paso:1, n:{}, e:{}, otra:null, socio:null, nota:'' };
+    const sugerido = (()=>{ const S2=socios().filter(m=>m.id!==me); const carga=id=>MT.cierres.filter(c=>c.socio===id&&c.estado==='esperando_socio').length; return (S2.sort((a,b)=>carga(a.id)-carga(b.id))[0]||{}).id; })();
+    const o=ov('<div id="mt-c"></div>');
+    const pasos=()=>['Tu calificación','Segunda opinión','Listo'].map((t,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:${st.paso===i+1?'#1C1F23':'rgba(28,31,35,.06)'};color:${st.paso===i+1?'#fff':'#5F6570'};font-size:12px;font-weight:650">${i+1<st.paso?'✓':i+1}. ${t}</span>`).join('');
+    const pinta=()=>{
+      const c=o.querySelector('#mt-c'); const faltan=ids.filter(id=>!st.n[id]).length; const ok1=ids.length && !faltan && st.otra;
+      const head=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-right:40px"><div><div class="mt-k">Cerrar proyecto</div><h2 style="margin:4px 0 0;font-size:32px;font-weight:250;letter-spacing:-.03em">${esc(brandName)}</h2></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pasos()}</div></div>`;
+      if(st.paso===1){
+        c.innerHTML = head + (ids.length?`<p style="margin:0;font-size:14px;color:#4A505C">Califica a cada persona del domo. Toma un minuto y es lo que alimenta el match.</p>${bloqueNotas(ids,st)}
+          ${ids.length>=2?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-radius:22px;background:#fff"><span style="font-size:14px;font-weight:650;flex:1;min-width:220px">¿Volverías a juntar a este domo?</span>${[['si','Sí','#B7DE6A'],['talvez','Tal vez','#F6D774'],['no','No','#F0907A']].map(([k,t,c2])=>`<button class="mt-btn sm" data-o="${k}" style="background:${st.otra===k?c2:'#F1F2EC'};color:#1C1F23">${t}</button>`).join('')}</div>`:''}
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#3A3F47">Algo que quieras dejar anotado (opcional, Directoria lo lee)<textarea id="mt-cn" rows="2" style="border-radius:18px;border:1px solid rgba(28,31,35,.12);padding:12px 14px;font:inherit;font-size:14px;resize:none">${esc(st.nota)}</textarea></label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:12.5px;color:#5F6570">${faltan?`Faltan ${faltan} ${faltan===1?'persona':'personas'}`:(!st.otra&&ids.length>=2?'Falta la pregunta del domo':'Todo calificado')}</span><button class="mt-btn" id="mt-p2" ${ok1||(ids.length===1&&!faltan)?'':'disabled'} style="height:48px">Siguiente: segunda opinión</button></div>`
+          :`<div class="mt-vacio">Esta marca no tiene domo asignado. Asígnalo en la marca y vuelve.</div>`);
+        enlazarNotas(c, st, pinta);
+        c.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ st.otra=b.dataset.o; pinta(); });
+        const cn=c.querySelector('#mt-cn'); if(cn) cn.oninput=()=>{ st.nota=cn.value; };
+        const p2=c.querySelector('#mt-p2'); if(p2) p2.onclick=()=>{ if(ids.length===1&&!st.otra) st.otra='si'; st.paso=2; if(!st.socio) st.socio=sugerido||null; pinta(); };
+      } else if(st.paso===2){
+        const L=socios().filter(m=>m.id!==me);
+        c.innerHTML = head + `<div style="padding:15px 18px;border-radius:22px;background:#D7F59A;font-size:14.5px;line-height:1.45"><b style="font-weight:650">Obligatorio:</b> un socio también califica este proyecto, para que cada calificación tenga dos miradas. El proyecto queda cerrado cuando los dos califican.</div>
+          <span class="mt-k">¿Quién da la segunda calificación?</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">${L.map(m=>`<button data-s="${m.id}" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 12px;border-radius:28px;border:2px solid ${st.socio===m.id?'#1C1F23':'transparent'};background:#fff;font-family:inherit;cursor:pointer;box-shadow:${st.socio===m.id?'0 18px 40px -18px rgba(123,92,255,.6)':'none'}">${avatar(m.id,70,92,`transform:rotate(${st.socio===m.id?'-5deg':'0'});transition:transform .4s cubic-bezier(.3,1.4,.5,1)`)}<span style="font-size:16px;font-weight:650;color:#1C1F23">${esc(nom(m.id))}</span><span style="font-size:11.5px;color:#5F6570">${m.id===sugerido?'Sugerido por Directoria':'&nbsp;'}</span></button>`).join('')}</div>
+          <span style="font-size:12.5px;color:#5F6570">Le aparece en «Te toca calificar» y tiene 48 horas. No ve tu nota hasta mandar la suya, para que no lo influya.</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="mt-btn gl" id="mt-p1">Atrás</button><button class="mt-btn" id="mt-env" ${st.socio?'':'disabled'} style="height:48px">${st.socio?'Cerrar y avisar a '+esc(nom(st.socio)):'Elige un socio'}</button></div>`;
+        c.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ st.socio=b.dataset.s; pinta(); });
+        c.querySelector('#mt-p1').onclick=()=>{ st.paso=1; pinta(); };
+        c.querySelector('#mt-env').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent='Guardando…';
+          const r=await S().rpc('polen_md_cerrar',{ p_brand:brandId, p_brand_nombre:brandName, p_socio:st.socio, p_otra_vez:st.otra, p_nota:st.nota, p_notas: ids.map(id=>({ miembro:id, nota:st.n[id], etiquetas:st.e[id]||[] })) });
+          if(r.error){ err('No se pudo cerrar: '+r.error.message); b.disabled=false; b.textContent='Cerrar y avisar a '+nom(st.socio); return; }
+          st.paso=3; pinta(); cargar().then(pintar).catch(()=>{});
+          if(st.nota) S().from('polen_md_notas').select('id').is('analisis',null).order('created_at',{ascending:false}).limit(1).then(x=>{ const n=x.data&&x.data[0]; if(n) directoria('analizar_nota',{id:n.id}).catch(()=>{}); });
+        };
+      } else {
+        c.innerHTML = `<div style="position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:30px 10px 10px;min-height:360px;justify-content:center">
+          ${[[18,'-30px','-18deg','.1s',30],[34,'20px','12deg','.2s',40],[50,'-10px','-6deg','.15s',26],[66,'30px','20deg','.25s',36],[82,'-20px','-14deg','.3s',28]].map(h=>`<svg class="mt-b" width="${h[4]}" height="${h[4]}" viewBox="0 0 24 22" aria-hidden="true" style="left:${h[0]}%;top:40%;--dx:${h[1]};--rot:${h[2]};animation-delay:${h[3]}"><path d="${ICO.heart}" fill="#B9A4FF"/></svg>`).join('')}
+          <h3 style="margin:0;font-size:54px;font-weight:650;letter-spacing:-.04em;line-height:.95"><span class="mt-w mt-gt">¡listo,</span><span class="mt-w mt-gt" style="animation-delay:.12s">${esc(nom(me))}!</span></h3>
+          <p class="mt-up" style="animation-delay:.3s;margin:0;font-size:15.5px;color:#4A505C;max-width:420px;line-height:1.5">Tu calificación quedó guardada. Le avisamos a <b style="font-weight:650">${esc(nom(st.socio))}</b> para que dé la segunda. Cuando califique, el proyecto se cierra solo y el match se actualiza.</p>
+          <span class="mt-up" style="animation-delay:.45s;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#F7E8A6;font-size:13px;font-weight:650">Esperando a ${esc(nom(st.socio))} · vence en 48 h</span>
+          <button class="mt-btn" id="mt-fin" style="margin-top:6px">Listo</button></div>`;
+        c.querySelector('#mt-fin').onclick=cerrarOv;
+      }
+    };
+    pinta();
+  }
+  function modalSocio(ci){
+    if(!ci) return; const ids=[...new Set((ci.notas||[]).map(n=>n.miembro))].length ? [...new Set((ci.notas||[]).map(n=>n.miembro))] : equipoDeMarca(ci.brand_id);
+    const lista = ids.length ? ids : equipoDeMarca(ci.brand_id);
+    const st={ n:{}, e:{} }; const o=ov('<div id="mt-c"></div>');
+    const pinta=()=>{ const c=o.querySelector('#mt-c'); const faltan=lista.filter(id=>!st.n[id]).length;
+      c.innerHTML=`<div style="padding-right:40px"><div class="mt-k">Segunda calificación</div><h2 style="margin:4px 0 0;font-size:32px;font-weight:250;letter-spacing:-.03em">${esc(ci.brand_nombre||'Proyecto')}</h2></div>
+        <p style="margin:0;font-size:14px;color:#4A505C">${esc(nom(ci.pm))} cerró el proyecto. Califica a cada persona del domo. Verás la nota de ${esc(nom(ci.pm))} cuando mandes la tuya.</p>
+        ${bloqueNotas(lista,st)}
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12.5px;color:#5F6570">${faltan?`Faltan ${faltan}`:'Todo calificado'}</span><button class="mt-btn" id="mt-ok" ${faltan?'disabled':''} style="height:48px">Mandar mi calificación</button></div>`;
+      enlazarNotas(c, st, pinta);
+      c.querySelector('#mt-ok').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent='Guardando…';
+        const r=await S().rpc('polen_md_calificar_socio',{ p_cierre:ci.id, p_notas: lista.map(id=>({ miembro:id, nota:st.n[id], etiquetas:st.e[id]||[] })) });
+        if(r.error){ err('No se pudo: '+r.error.message); b.disabled=false; b.textContent='Mandar mi calificación'; return; }
+        cerrarOv(); aviso(r.data==='revisar'?'Guardado. Sus notas quedaron muy distintas: conversen antes de que cuenten.':'¡Gracias! El proyecto quedó cerrado.');
+        await cargar(); pintar(); revisarPendientes(); };
+    };
+    pinta();
+  }
+  function modalRevisar(ci){
+    if(!ci) return; const ids=[...new Set((ci.notas||[]).map(n=>n.miembro))];
+    const v=(ev,id)=>{ const n=(ci.notas||[]).find(x=>x.evaluador===ev&&x.miembro===id); return n?n.nota:'—'; };
+    const o=ov(`<div style="padding-right:40px"><div class="mt-k">Para revisar</div><h2 style="margin:4px 0 0;font-size:32px;font-weight:250;letter-spacing:-.03em">${esc(ci.brand_nombre||'Proyecto')}</h2></div>
+      <p style="margin:0;font-size:14px;color:#4A505C">Las notas de ${esc(nom(ci.pm))} y ${esc(nom(ci.socio))} quedaron a 2 puntos o más. Conversen y, cuando lo hayan hecho, márcalo: ahí empiezan a contar (se usa el promedio).</p>
+      <div style="display:flex;flex-direction:column;gap:8px">${ids.map(id=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:22px;background:#fff">${avatar(id,36,48)}<b style="font-weight:650;flex:1">${esc(nom(id))}</b><span style="font-size:13px">${esc(nom(ci.pm))}: <b>${v(ci.pm,id)}</b></span><span style="font-size:13px">${esc(nom(ci.socio))}: <b>${v(ci.socio,id)}</b></span></div>`).join('')}</div>
+      <button class="mt-btn" id="mt-ok" style="align-self:flex-end;height:48px">Ya lo conversamos</button>`);
+    o.querySelector('#mt-ok').onclick=async()=>{ const r=await S().rpc('polen_md_resolver',{ p_cierre:ci.id }); if(r.error){ err(r.error.message); return; } cerrarOv(); await cargar(); pintar(); };
+  }
+
+  // Analiza las jornadas del chat ya cerradas que todavía no leyó Directoria
+  let analizando=false;
+  async function pendientesJornadas(){
+    if(analizando || !puede()) return; analizando=true;
+    try{
+      const [c, j] = await Promise.all([ S().from('polen_md_chat').select('fecha').lt('fecha', hoy()).order('fecha',{ascending:false}).limit(400), S().from('polen_md_jornadas').select('fecha').order('fecha',{ascending:false}).limit(60) ]);
+      const hechas=new Set((j.data||[]).map(x=>x.fecha)); const fechas=[...new Set((c.data||[]).map(x=>x.fecha))].filter(f=>!hechas.has(f)).slice(0,3);
+      for(const f of fechas){ try{ await directoria('analizar_jornada',{ fecha:f }); }catch(e){ console.warn('[Directoria] jornada', f, e.message); break; } }
+      if(fechas.length && document.getElementById('mt-diario')){ await cargar(); pintar(); }
+    }catch(e){} finally{ analizando=false; }
+  }
+
+  // ══════════ CHAT DE DESAHOGO ══════════
+  const CH = { abierto:false, msgs:[], vista:'hoy', timer:null, ultimo:null, voz:false };
+  function iniciarChat(){
+    const fab=document.getElementById('mt-fab'); if(!fab) return;
+    fab.style.display = puede() ? 'inline-flex' : 'none';
+    fab.onclick = () => abrirChat(!CH.abierto);
+    fab.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abrirChat(!CH.abierto); } };
+  }
+  async function abrirChat(si){
+    const box=document.getElementById('mt-chat'); CH.abierto=si; clearInterval(CH.timer);
+    if(!si){ box.style.display='none'; return; }
+    box.style.display='flex'; CH.vista='hoy'; pintarChat(true); await traerChat(); CH.timer=setInterval(traerChat, 8000);
+    pendientesJornadas();
+  }
+  async function traerChat(){
+    if(!CH.abierto||CH.vista!=='hoy') return;
+    const r=await S().from('polen_md_chat').select('*').eq('fecha', hoy()).order('created_at');
+    if(r.error) return; const nuevo=JSON.stringify(r.data.map(x=>x.id)); if(nuevo===CH.ultimo) return; CH.ultimo=nuevo; CH.msgs=r.data; pintarMensajes();
+  }
+  function pintarChat(){
+    const box=document.getElementById('mt-chat');
+    box.innerHTML = `<div class="hd"><div style="flex:1;min-width:0"><h3>${CH.vista==='hoy'?'Desahogo':'Jornadas anteriores'}</h3><small>${CH.vista==='hoy'?'Socios y PM · '+esc(fechaLarga(hoy()))+' · se cierra a medianoche':'Lo que Directoria entendió de cada día'}</small></div>
+      <button class="hb" id="mt-ch-v" title="${CH.vista==='hoy'?'Jornadas anteriores':'Volver a hoy'}" aria-label="${CH.vista==='hoy'?'Ver jornadas anteriores':'Volver al chat de hoy'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${CH.vista==='hoy'?'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>':'<path d="M15 6l-6 6 6 6"/>'}</svg></button>
+      <button class="hb" id="mt-ch-x" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="bd" id="mt-ch-bd"></div>
+      ${CH.vista==='hoy'?`<div class="mt-escucha" id="mt-ch-esc">Escuchando… toca el micrófono para terminar</div><div class="ft"><button class="mt-mic" id="mt-ch-mic" aria-label="Dictar nota de voz" aria-pressed="false">${ICO.mic}</button><textarea id="mt-ch-in" rows="1" placeholder="Escribe o dicta lo que pasó…"></textarea><button class="snd" id="mt-ch-snd" aria-label="Enviar" disabled>${ICO.send}</button></div>`:''}`;
+    box.querySelector('#mt-ch-x').onclick=()=>abrirChat(false);
+    box.querySelector('#mt-ch-v').onclick=()=>{ CH.vista = CH.vista==='hoy'?'jor':'hoy'; CH.ultimo=null; pintarChat(); if(CH.vista==='hoy') traerChat(); else pintarJornadas(); };
+    if(CH.vista==='hoy'){
+      const ta=box.querySelector('#mt-ch-in'), snd=box.querySelector('#mt-ch-snd'), esc_=box.querySelector('#mt-ch-esc');
+      const ajusta=()=>{ ta.style.height='auto'; ta.style.height=Math.min(120,ta.scrollHeight)+'px'; snd.disabled=!ta.value.trim(); };
+      ta.oninput=ajusta; ta.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); enviar(); } };
+      snd.onclick=enviar;
+      dictado(box.querySelector('#mt-ch-mic'), ta, (fin, empezo)=>{ if(empezo){ CH.voz=true; esc_.style.display='block'; } if(fin) esc_.style.display='none'; });
+      pintarMensajes(); setTimeout(()=>ta.focus(),50);
+    }
+  }
+  function pintarMensajes(){
+    const bd=document.getElementById('mt-ch-bd'); if(!bd||CH.vista!=='hoy') return; const me=yo();
+    if(!CH.msgs.length){ bd.innerHTML=`<div style="margin:auto;text-align:center;color:#5F6570;font-size:13.5px;line-height:1.5;max-width:280px;padding:20px">Quejas, halagos, frustraciones o algo que pasó. Sin formato.<br><br>A medianoche se cierra y Directoria lo lee para entender el contexto del día.</div>`; return; }
+    let prev=null; bd.innerHTML = `<div class="mt-dia">Hoy</div>` + CH.msgs.map(m=>{ const mio=m.autor===me, junto=prev&&prev.autor===m.autor&&(Date.parse(m.created_at)-Date.parse(prev.created_at))<5*60e3; prev=m;
+      const h=new Date(m.created_at).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="mt-m ${mio?'yo':''}">${junto?`<span class="av oc"></span>`:`<span class="av" style="background:${foto(m.autor)?`url('${esc(foto(m.autor))}') center/cover`:colDe(m.autor)}">${foto(m.autor)?'':esc(ini(m.autor))}</span>`}
+        <div class="col">${junto?'':`<div class="meta">${mio?`${h} ${ICO.checks} <b>${esc(nom(m.autor))}</b>`:`<b>${esc(nom(m.autor))}</b> ${ICO.checks} ${h}`}</div>`}<div class="bub">${m.voz?`<span class="vz">${ICO.mic.replace('stroke="#1C1F23"','stroke="currentColor"').replace('width="18" height="18"','width="12" height="12"')} nota de voz</span><br>`:''}${esc(m.texto)}</div></div></div>`; }).join('');
+    bd.scrollTop=bd.scrollHeight;
+  }
+  async function enviar(){
+    const ta=document.getElementById('mt-ch-in'), snd=document.getElementById('mt-ch-snd'); const texto=(ta.value||'').trim(); if(!texto) return;
+    snd.disabled=true; const voz=CH.voz; CH.voz=false; ta.value=''; ta.style.height='auto';
+    const tmp={ id:'tmp'+Date.now(), autor:yo(), texto, voz, created_at:new Date().toISOString() }; CH.msgs.push(tmp); pintarMensajes();
+    const r=await S().from('polen_md_chat').insert({ texto, voz }).select('*').single();
+    if(r.error){ CH.msgs=CH.msgs.filter(x=>x!==tmp); pintarMensajes(); ta.value=texto; err('No se envió: '+r.error.message); return; }
+    Object.assign(tmp, r.data); CH.ultimo=null;
+  }
+  async function pintarJornadas(){
+    const bd=document.getElementById('mt-ch-bd'); bd.innerHTML='<div style="margin:auto;color:#5F6570;font-size:13px">Cargando…</div>';
+    const r=await S().from('polen_md_jornadas').select('*').order('fecha',{ascending:false}).limit(30);
+    const L=r.data||[];
+    bd.innerHTML = L.length ? L.map(j=>{ const a=j.analisis||{}; return `<div class="mt-jor" data-f="${j.fecha}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:650;text-transform:capitalize">${esc(fechaLarga(j.fecha))}</b><span style="font-size:12px;color:#5F6570">${j.mensajes} mensajes</span></div>
+      <span>${esc(a.resumen||'')}</span>${(a.contexto||[]).length?`<span style="font-size:12.5px;color:#5B3FA8">Contexto: ${esc(a.contexto.join(' · '))}</span>`:''}${a.polito?`<span style="font-size:12.5px;padding:8px 12px;border-radius:14px;background:#D7F59A">${esc(a.polito)}</span>`:''}</div>`; }).join('') : '<div style="margin:auto;text-align:center;color:#5F6570;font-size:13.5px;padding:20px">Todavía no hay jornadas cerradas. Se leen solas al día siguiente.</div>';
+    bd.querySelectorAll('[data-f]').forEach(x=>x.onclick=async()=>{ const f=x.dataset.f; const m=await S().from('polen_md_chat').select('*').eq('fecha',f).order('created_at'); const me=yo();
+      bd.innerHTML=`<div class="mt-dia" style="text-transform:capitalize">${esc(fechaLarga(f))}</div>`+(m.data||[]).map(z=>`<div class="mt-m ${z.autor===me?'yo':''}"><span class="av" style="background:${colDe(z.autor)}">${esc(ini(z.autor))}</span><div class="col"><div class="meta"><b>${esc(nom(z.autor))}</b> ${new Date(z.created_at).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}</div><div class="bub">${esc(z.texto)}</div></div></div>`).join(''); });
+  }
+
+  // Recordatorio de segunda calificación para socios
+  async function revisarPendientes(){
+    const dot=document.getElementById('mt-fab-dot'); if(!dot||!puede()) return;
+    try{ const r=await S().rpc('polen_md_cierres_lista'); const me=yo(); const n=(r.data||[]).filter(c=>c.estado==='esperando_socio'&&c.socio===me).length;
+      dot.style.display=n?'inline-flex':'none'; dot.textContent=n; dot.title=n?'Te toca calificar '+n+(n===1?' proyecto':' proyectos'):'';
+      if(n && !revisarPendientes._dicho){ revisarPendientes._dicho=true; const c=(r.data||[]).find(c=>c.estado==='esperando_socio'&&c.socio===me);
+        aviso('Te toca calificar '+(c.brand_nombre||'un proyecto')+' · Reportes › Match de domos'); }
+    }catch(e){}
+  }
+  // Arranque: cuando hay sesión y miembros cargados
+  let intentos=0; const arranque=setInterval(()=>{ intentos++; if(window.sbAuth && (appData.members||[]).length && typeof _usuarioReal==='function' && _usuarioReal()){ clearInterval(arranque); iniciarChat(); revisarPendientes(); pendientesJornadas(); } else if(intentos>120) clearInterval(arranque); }, 1000);
+
+  window.MATCH = { abrir, chat:()=>abrirChat(true), _MT:MT };
 })();
 </script>
 
