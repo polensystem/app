@@ -1203,7 +1203,7 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
 #dash-banner-slides{aspect-ratio:6/1;min-height:0;width:100%}
 @supports not (aspect-ratio:1/1){ #dash-banner-slides{height:0;padding-top:16.667%} }
 @media (max-width:768px){ @supports not (aspect-ratio:1/1){ #dash-banner-slides{padding-top:33.333%!important} } }
-.dash-banner-slide{-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
+.dash-banner-slide{isolation:isolate}
 .dash-banner-slide.active{opacity:1;pointer-events:all;}
 .dash-banner-glass{
   position:absolute;inset:0;
@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 607;
+const APP_VERSION = 608;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11309,7 +11309,7 @@ function polenLoader(texto, px){
 // ── Reencuadre del banner (no destructivo: se guarda zoom + punto focal) ──
 let _bannerEnc = { z:1, x:50, y:50 };
 function _bannerEncNorm(e){ e=e||{}; const c=(v,a,b,d)=>{ v=Number(v); return isFinite(v)?Math.max(a,Math.min(b,v)):d; }; return { z:c(e.z,1,3,1), x:c(e.x,0,100,50), y:c(e.y,0,100,50) }; }
-function _bannerEncCSS(e){ e=_bannerEncNorm(e); return 'object-position:'+e.x+'% '+e.y+'%;transform-origin:'+e.x+'% '+e.y+'%;transform:scale('+e.z+')'; }
+function _bannerEncCSS(e){ e=_bannerEncNorm(e); return 'object-position:'+e.x+'% '+e.y+'%;' + (e.z>1.001 ? 'transform-origin:'+e.x+'% '+e.y+'%;transform:scale('+e.z+')' : ''); }
 function _bannerEncAplicar(){
   const im=document.getElementById('banner-img-thumb'); if(!im) return;
   const e=_bannerEncNorm(_bannerEnc);
@@ -11344,7 +11344,7 @@ function _bannerEncSet(e){ _bannerEnc=_bannerEncNorm(e); _bannerEncAplicar(); }
 
 function _bannerFondos(){
   try{
-    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(im=>{ if(im.complete && im.naturalWidth) im.style.opacity = 1; });
+    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(im=>{ if(im.complete && im.naturalWidth){ im.style.transition=''; im.style.opacity=''; } });
     const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
     (appData.banners||[]).forEach((b,i)=>{ const el = slides[i]; if(el && b && b.image) el.style.backgroundImage = 'url("'+String(b.image).replace(/"/g,'%22')+'")'; });
   }catch(e){}
@@ -11367,7 +11367,7 @@ function renderBanners(){
     // v607: el fondo es la misma imagen con el MISMO encuadre, así nunca se ve una franja distinta mientras carga
     const bgStyle = isImg ? `background:#1C1F23 ${enc.x}% ${enc.y}%/cover no-repeat` : `background:${b.bg}`;
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
-      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" decoding="async" onload="this.style.opacity=1" onerror="this.style.display='none'" style="opacity:0;transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
+      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" decoding="async" onload="var t=this;t.style.opacity=1;setTimeout(function(){t.style.transition='';t.style.opacity='';},450)" onerror="this.style.display='none'" style="opacity:0;transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
       ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-glass" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(90deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15) 45%,transparent 70%)"></div>` : ''}
       <div class="dash-banner-content">
