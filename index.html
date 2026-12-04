@@ -2784,6 +2784,51 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 }
 </style>
 <style>
+
+/* Asignación por rol v638 */
+#ar-root{display:flex;flex-direction:column;gap:16px}
+#ar-root .k{font-size:11.5px;font-weight:650;letter-spacing:.08em;color:#5F6570;text-transform:uppercase}
+.ar-hd h2{margin:0;font-size:34px;font-weight:250;letter-spacing:-.03em;color:var(--text)}
+.ar-hd p{margin:6px 0 0;font-size:13.5px;color:var(--text2)}
+.ar-sin{border-radius:28px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);padding:18px 22px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .2s}
+.ar-sin .t{display:flex;align-items:center;gap:10px;font-size:12px;color:#5F6570}
+.ar-sin .l{display:flex;flex-wrap:wrap;gap:8px}
+.ar-dir{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:24px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);font-size:14px;color:var(--text)}
+.ar-dir b{font-weight:650}.ar-dir .r{margin-left:auto;font-size:12px;color:#5F6570}
+.ar-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:1000px){.ar-cols{grid-template-columns:1fr}}
+.ar-col{display:flex;flex-direction:column;gap:12px}
+.ar-col .ch{display:flex;align-items:center;gap:10px;padding:0 6px}
+.ar-col .ch>span{width:12px;height:12px;border-radius:50%}
+.ar-col h3{margin:0;font-size:22px;font-weight:650;letter-spacing:-.02em;color:var(--text)}
+.ar-col em{font-style:normal;font-size:12.5px;color:#5F6570}
+.ar-p{display:flex;gap:18px;padding:20px 22px;border-radius:30px;background:#fff;box-shadow:0 14px 34px -26px rgba(28,31,35,.35);transition:box-shadow .2s,transform .2s}
+.ar-p.sobre{box-shadow:0 0 0 2px #1C1F23,0 20px 40px -24px rgba(0,0,0,.4)}
+.ar-p.sobre .zona{background:#EEF9DA;outline:2px dashed #1C1F23;outline-offset:-2px}
+.ar-p .who{display:flex;flex-direction:column;align-items:center;gap:9px;width:96px;flex:none;text-align:center;padding-top:4px}
+.ar-p .who b{font-size:15px;font-weight:650;color:var(--text);line-height:1.1}
+.ar-p .oc{font-size:11px;padding:3px 9px;border-radius:999px;color:#1C1F23;white-space:nowrap}
+.ar-p .zona{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:12px;border-radius:22px;background:#F7F7F4;min-height:118px;transition:background .2s}
+.ar-foto{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:650;flex:none}
+.ar-marca{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 8px;border-radius:999px;background:#fff;border:1px solid rgba(28,31,35,.08);box-shadow:0 6px 14px -10px rgba(0,0,0,.3);font-size:12.5px;font-weight:650;color:#1C1F23;white-space:nowrap;cursor:grab;user-select:none;max-width:100%}
+.ar-marca .sq{width:18px;height:18px;border-radius:6px;flex:none}
+.ar-marca .nm{overflow:hidden;text-overflow:ellipsis}
+.ar-marca .dots{display:inline-flex;gap:3px}.ar-marca .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.ar-marca .cmp{font-size:10.5px;font-weight:650;color:#5B3FA8;background:#E9E2FF;padding:2px 7px;border-radius:999px}
+.ar-marca .x{border:0;background:none;color:#9AA0A6;cursor:pointer;font-size:10px;padding:0 0 0 2px;opacity:0;transition:opacity .15s}
+.ar-marca:hover .x{opacity:1}
+@media(hover:none){.ar-marca .x{opacity:.7}}
+.ar-marca.ar-espera{opacity:.6}
+.ar-marca.dragging{opacity:.35}
+#ar-root .vac{font-size:12.5px;color:#9AA0A6;align-self:center;padding:0 6px}
+.ar-ley{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:#5F6570;padding:0 6px}
+.ar-ley span{display:inline-flex;align-items:center;gap:6px}.ar-ley i{width:9px;height:9px;border-radius:50%;display:block}
+.ar-ov{position:fixed;inset:0;z-index:9000;background:rgba(20,24,40,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.ar-pop{width:min(520px,100%);border-radius:32px;background:#F6F7F2;padding:26px;display:flex;flex-direction:column;gap:14px;color:#1C1F23;font-family:var(--font);box-shadow:0 30px 70px -30px rgba(0,0,0,.5);animation:slideUp .25s ease}
+.ar-et{height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:#fff;font:650 13px var(--font);cursor:pointer;color:#1C1F23}
+.ar-et.on{background:var(--c);border-color:var(--c);color:#fff}
+.ar-b{height:40px;padding:0 18px;border-radius:999px;border:0;background:#1C1F23;color:#fff;font:650 13.5px var(--font);cursor:pointer}
+.ar-b.gl{background:#E9EAE4;color:#1C1F23}.ar-b[disabled]{opacity:.4;cursor:default}
 /* ═══ v569 · Reportar error + Buzón ═══ */
 .btn-reportar{display:inline-flex;align-items:center;gap:6px}
 .btn-reportar svg{flex:none}
@@ -4504,51 +4549,12 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
         <div class="eq-panel" id="eq-panel-domos">
           <div id="domos-view" style="padding:1.4rem 1.6rem;display:flex;flex-direction:column;gap:1.4rem">
 
-            <!-- Sin domo -->
-            <div id="domos-unassigned-zone"
-              style="border:1.5px dashed var(--border);border-radius:16px;padding:1rem 1.2rem;min-height:52px;background:var(--glass);transition:border-color 0.2s"
-              ondragover="event.preventDefault();this.style.borderColor='var(--fuego)'"
-              ondragleave="document.getElementById('domos-unassigned-zone')?.style.setProperty('border-color','var(--border)')"
-              ondrop="dropToUnassigned(event)">
-              <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:0.55rem" id="domos-unassigned-label">SIN DOMO (0)</div>
-              <div id="domos-unassigned-list" style="display:flex;flex-wrap:wrap;gap:0.45rem"></div>
-            </div>
-
-            <!-- Asignación por rol -->
-            <div>
-              <!-- Header de sección -->
-              <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1.1rem">
-                <span style="font-size:1rem;font-weight:800;letter-spacing:-0.3px;color:var(--text)">🎯 Asignación por rol</span>
-                <span style="font-size:0.7rem;color:var(--text3)">Arrastra marcas a cada persona</span>
-              </div>
-
-              <!-- Dirección Creativa -->
-              <div style="border-radius:20px;overflow:hidden;margin-bottom:1rem;box-shadow:0 1px 12px rgba(59,158,221,0.12)">
-                <div style="background:linear-gradient(135deg,rgba(59,158,221,0.18) 0%,rgba(59,158,221,0.08) 100%);border:1px solid rgba(59,158,221,0.2);border-bottom:none;border-radius:20px 20px 0 0;padding:0.9rem 1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;position:relative" onclick="const r=document.getElementById('domos-dir-row');const a=document.getElementById('domos-dir-arrow');const hidden=r.dataset.collapsed==='1';r.dataset.collapsed=hidden?'':'1';r.style.display=hidden?'flex':'none';a.style.transform=hidden?'':'rotate(-90deg)'">
-                  <span style="font-size:0.72rem;font-weight:800;color:var(--aire);text-transform:uppercase;letter-spacing:2px">⭐ Dirección Creativa</span>
-                  <span id="domos-dir-arrow" style="position:absolute;right:1.2rem;font-size:0.6rem;color:var(--aire);opacity:0.6;transition:transform 0.25s ease">▼</span>
-                </div>
-                <div id="domos-dir-row" style="display:flex;flex-wrap:wrap;gap:0.6rem;padding:1rem 1.2rem;justify-content:center;background:rgba(59,158,221,0.04);border:1px solid rgba(59,158,221,0.15);border-top:none;border-radius:0 0 20px 20px"></div>
-              </div>
-
-              <!-- Redacción | Diseño -->
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-                <!-- Redacción -->
-                <div style="border-radius:20px;overflow:hidden;box-shadow:0 1px 12px rgba(45,195,179,0.1)">
-                  <div style="background:linear-gradient(135deg,rgba(45,195,179,0.18) 0%,rgba(45,195,179,0.07) 100%);border:1px solid rgba(45,195,179,0.22);border-bottom:none;border-radius:20px 20px 0 0;padding:0.85rem 1.2rem;text-align:center">
-                    <span style="font-size:0.72rem;font-weight:800;color:var(--agua);text-transform:uppercase;letter-spacing:2px">✍️ Redacción</span>
-                  </div>
-                  <div id="domos-red-row" style="display:flex;flex-direction:row;gap:0.6rem;padding:1rem 1rem;align-items:flex-start;flex-wrap:wrap;background:rgba(45,195,179,0.03);border:1px solid rgba(45,195,179,0.15);border-top:none;border-radius:0 0 20px 20px;min-height:80px"></div>
-                </div>
-                <!-- Diseño -->
-                <div style="border-radius:20px;overflow:hidden;box-shadow:0 1px 12px rgba(90,170,53,0.1)">
-                  <div style="background:linear-gradient(135deg,rgba(90,170,53,0.18) 0%,rgba(90,170,53,0.07) 100%);border:1px solid rgba(90,170,53,0.22);border-bottom:none;border-radius:20px 20px 0 0;padding:0.85rem 1.2rem;text-align:center">
-                    <span style="font-size:0.72rem;font-weight:800;color:var(--tierra);text-transform:uppercase;letter-spacing:2px">✏️ Diseño</span>
-                  </div>
-                  <div id="domos-dis-row" style="display:flex;flex-direction:row;gap:0.6rem;padding:1rem 1rem;align-items:flex-start;flex-wrap:wrap;background:rgba(90,170,53,0.03);border:1px solid rgba(90,170,53,0.15);border-top:none;border-radius:0 0 20px 20px;min-height:80px"></div>
-                </div>
-              </div>
-            </div>
+            <!-- Asignación por rol (v638: bento, fotos, etapas por marca) -->
+            <div id="ar-root"
+              ondragover="if(event.target.closest('#ar-sin')){event.preventDefault();}"
+              ondrop="if(event.target.closest('#ar-sin')) dropToUnassigned(event)"></div>
+            <div id="domos-unassigned-zone" style="display:none"><div id="domos-unassigned-label"></div><div id="domos-unassigned-list"></div></div>
+            <div id="domos-dir-row" style="display:none"></div><div id="domos-red-row" style="display:none"></div><div id="domos-dis-row" style="display:none"></div>
 
             <!-- Domos creativos -->
             <div>
@@ -5699,7 +5705,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 637;
+const APP_VERSION = 638;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -34986,196 +34992,162 @@ function getMemberRoleTypes(m){
   return roles;
 }
 
+/* ══════════ ASIGNACIÓN POR ROL (v638) ══════════
+   Cada marca guarda domo.asig = [{m, rol:'red'|'dis', etapas:['aire','agua','tierra','fuego']}].
+   m1 / m2 / principales se derivan de la etapa actual de la marca, así todo lo que ya usa m1/m2 sigue igual.
+   Si alguien cambia m1/m2 por otro lado, domo.asigFirma no coincide y asig se reconstruye desde m1/m2. */
+const AR_ETAPAS=['aire','agua','tierra','fuego'];
+const AR_ET={aire:['Aire','#3B6FD8'],agua:['Agua','#1E9C8F'],tierra:['Tierra','#9A6A1E'],fuego:['Fuego','#D2533A']};
+const _arEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function _arEtapaActual(b){ const s=String(b&&b.stage||'aire').toLowerCase(); return AR_ETAPAS.includes(s)?s:'aire'; }
+function _arFirma(d){ return JSON.stringify([d.m1||'',d.m2||'',(d.principales||[]).filter(Boolean)]); }
+function _arAsig(b){
+  const d=b.domo||{};
+  if(Array.isArray(d.asig) && d.asig.length && d.asigFirma===_arFirma(d)) return d.asig;
+  const L=[]; if(d.m1) L.push({m:d.m1,rol:'red',etapas:AR_ETAPAS.slice()}); if(d.m2) L.push({m:d.m2,rol:'dis',etapas:AR_ETAPAS.slice()});
+  return L;
+}
+function _arAplicar(b, asig){
+  if(!b.domo) b.domo={m1:'',m2:'',helpers:[],principales:[],astronautas:[]};
+  const d=b.domo, et=_arEtapaActual(b);
+  const lim=asig.filter(x=>x&&x.m&&(x.etapas||[]).length);
+  const ahora=lim.filter(x=>x.etapas.includes(et));
+  d.asig=lim;
+  d.m1=(ahora.find(x=>x.rol==='red')||{}).m||'';
+  d.m2=(ahora.find(x=>x.rol==='dis')||{}).m||'';
+  d.principales=[...new Set(ahora.map(x=>x.m))];
+  d.asigFirma=_arFirma(d);
+}
+// Recalcula m1/m2 cuando una marca cambió de etapa (el cambio de manos pasa solo, sin tocar fechas)
+function _arSincronizar(brands){
+  let cambio=false;
+  brands.forEach(b=>{ const d=b.domo; if(!d||!Array.isArray(d.asig)||!d.asig.length||d.asigFirma!==_arFirma(d)) return;
+    const antes=_arFirma(d); _arAplicar(b,d.asig); if(_arFirma(d)!==antes) cambio=true; });
+  return cambio;
+}
+function _arColor(m){
+  const c=m&&m.colorPlataforma;
+  if(c && /^#[0-9a-f]{6}$/i.test(c)) return c;
+  if(c==='polen') return '#8CCB3A'; if(c==='gris') return '#9AA0A6';
+  return getMemberColor(m);
+}
+function _arFoto(m, s){
+  const c=_arColor(m), n=(m.apodo||m.nombre||'?').trim();
+  const f=(typeof m.photo==='string' && /^(https?:|data:image)/.test(m.photo)) ? m.photo : null;
+  return `<span class="ar-foto" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.36)}px;background:${f?`url('${_arEsc(f)}') center/cover`:`linear-gradient(160deg,${c}99,${c})`};box-shadow:0 0 0 3px #fff,0 0 0 ${s>50?6:5}px ${c}">${f?'':_arEsc(n.slice(0,1).toUpperCase())}</span>`;
+}
+// Ocupación: marcas activas en etapa de esa persona, con los pesos de Reportes (100% = 3 marcas completas)
+const AR_PESO={completa:1,completa_naming:1.2,rebranding:1,empaque:.5,estrategia:.5,merch:.3,naming:.3,audiovisual:0};
+function _arPesoMarca(b){
+  try{ const t=(window.RP && RP._tipoMarca) ? RP._tipoMarca(b) : null; if(t && AR_PESO[t]!=null) return AR_PESO[t]; }catch(e){}
+  const n=String(b.name||'').toLowerCase(); if(/naming/.test(n)) return .3; if(/empaque|packaging/.test(n)) return .5; return 1;
+}
+function _arOcupacion(mId, brands){
+  let t=0; brands.forEach(b=>{ if(b.paused) return; const et=_arEtapaActual(b); _arAsig(b).forEach(x=>{ if(x.m===mId && x.etapas.includes(et)) t+=_arPesoMarca(b); }); });
+  return Math.round(t/3*100);
+}
 function renderRoleAssignment(){
-  const brands = (appData.brands||[]).filter(b=>!b.archivedAt&&!b.deletedAt);
-  const members = _miembrosPresentes();
-
-  const dirs = members.filter(m=>getMemberRoleTypes(m).includes('dir'));
-  const reds = members.filter(m=>getMemberRoleTypes(m).includes('red'));
-  const diss = members.filter(m=>getMemberRoleTypes(m).includes('dis'));
-
-  // Marcas sin asignar completo (faltan director, redactor o diseñador)
-  const unassigned = brands.filter(b=>{
-    const hasDir = !!b.director;
-    const hasRed = reds.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    const hasDis = diss.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    return !hasDir||!hasRed||!hasDis;
-  });
-
-  // Actualizar barra de marcas activas
-  const barLabel = document.getElementById('domos-brands-bar-label');
-  const bar = document.getElementById('domos-brands-bar');
-  if(barLabel) barLabel.textContent = `MARCAS ACTIVAS — ${brands.length-unassigned.length}/${brands.length} ASIGNADAS COMPLETO`;
-  if(bar) bar.innerHTML = brands.map(b=>{
-    const col = getBrandColor(b);
-    const hasDir = !!b.director;
-    const hasRed = reds.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    const hasDis = diss.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    const complete = hasDir&&hasRed&&hasDis;
-    return `<span style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.55rem;border-radius:99px;border:1.5px solid ${col};font-size:0.72rem;font-weight:600;color:var(--text);opacity:${complete?0.45:1};cursor:grab;background:${complete?'var(--bg-card2)':'var(--bg-card)'}"
-      draggable="true" ondragstart="startDragBrand(event,'${b.id}','bar')" title="${b.name}">
-      <span style="width:7px;height:7px;border-radius:50%;background:${col};flex-shrink:0"></span>
-      ${b.name}
-      ${complete?'<span style="font-size:0.6rem">✓</span>':''}
-    </span>`;
-  }).join('');
-
-  // Sin asignar
-  const unassignedEl = document.getElementById('domos-unassigned-list');
-  const unassignedLabel = document.getElementById('domos-unassigned-label');
-  if(unassignedLabel) unassignedLabel.textContent = `SIN DOMO (${unassigned.length}) — ARRASTRA AQUÍ PARA DESASIGNAR`;
-  if(unassignedEl) unassignedEl.innerHTML = unassigned.map(b=>{
-    const col = getBrandColor(b);
-    const hasDir = !!b.director;
-    const hasRed = reds.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    const hasDis = diss.some(m=>b.domo?.m1===m.id||b.domo?.m2===m.id);
-    const anyAssigned2 = hasDir||hasRed||hasDis;
-    const missing2 = [
-      !hasDir&&{label:'? Director',bg:'var(--aire)'},
-      !hasRed&&{label:'? Redactor',bg:'#e75480'},
-      !hasDis&&{label:'? Diseñador',bg:'var(--tierra)'},
-    ].filter(Boolean);
-    const badges2Inner = missing2.map(({label})=>'<span style="font-size:0.58rem;font-weight:500;color:var(--text3);background:var(--bg-card2);border:1px solid var(--border);border-radius:99px;padding:0.08rem 0.38rem;white-space:nowrap">'+label+'</span>').join('');
-    const badgesHTML2 = anyAssigned2 && missing2.length
-      ? '<div style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.3rem">'+badges2Inner+'</div>'
-      : '';
-    return `<span style="display:inline-flex;flex-direction:column;align-items:flex-start;padding:0.35rem 0.65rem;border-radius:14px;border:2px solid ${col};background:var(--bg-card);cursor:grab;user-select:none;transition:all 0.15s"
-      draggable="true" ondragstart="startDragBrand(event,'${b.id}','unassigned')"
-      onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.15)'"
-      onmouseout="this.style.transform='';this.style.boxShadow=''">
-      <div style="display:flex;align-items:center;gap:0.4rem">
-        <span style="width:8px;height:8px;border-radius:50%;background:${col};flex-shrink:0"></span>
-        <span style="font-size:0.78rem;font-weight:700;color:var(--text)">${b.name}</span>
-      </div>
-      ${badgesHTML2}
-    </span>`;
-  }).join('') || '<span style="font-size:0.72rem;color:var(--text3)">Todas las marcas asignadas ✓</span>';
-
-  // Renderizar columnas de roles
-  _renderRoleColumn('domos-dir-row', dirs, brands, 'dir');
-  _renderRoleColumn('domos-red-row', reds, brands, 'red');
-  _renderRoleColumn('domos-dis-row', diss, brands, 'dis');
+  const root=document.getElementById('ar-root'); if(!root) return;
+  const brands=(appData.brands||[]).filter(b=>!b.archivedAt&&!b.deletedAt&&!b.isDemo);
+  if(_arSincronizar(brands)){ try{ markLocalChange('brands'); upsert(); }catch(e){} }
+  const members=_miembrosPresentes();
+  const dirs=members.filter(m=>getMemberRoleTypes(m).includes('dir'));
+  const reds=members.filter(m=>getMemberRoleTypes(m).includes('red'));
+  const diss=members.filter(m=>getMemberRoleTypes(m).includes('dis'));
+  const tiene=(b,rol)=>_arAsig(b).some(x=>x.rol===rol);
+  const sin=brands.filter(b=>!tiene(b,'red')||!tiene(b,'dis'));
+  const pillMarca=(b,x,from,compartida,extra)=>{
+    const bc=getBrandColor(b), et=_arEtapaActual(b);
+    const dots=(x?x.etapas:[]).length===4 ? '' : (x?x.etapas:[]).map(e=>`<i title="${AR_ET[e][0]}" style="background:${AR_ET[e][1]};${e===et?'box-shadow:0 0 0 2px #fff,0 0 0 3px '+AR_ET[e][1]:''}"></i>`).join('');
+    const activa = x ? x.etapas.includes(et) : true;
+    return `<span class="ar-marca${activa?'':' ar-espera'}" draggable="true" ondragstart="startDragBrand(event,'${b.id}','${from}')" onclick="openBrand('${b.id}')" title="${_arEsc(b.name)}${x?' · '+x.etapas.map(e=>AR_ET[e][0]).join(', '):''}">
+      <span class="sq" style="background:${bc}"></span><span class="nm">${_arEsc(b.name)}</span>${dots?`<span class="dots">${dots}</span>`:''}${compartida?'<span class="cmp">compartida</span>':''}${x&&!activa?'<span class="cmp" style="background:#F1F2EC;color:#5F6570">después</span>':''}${extra||''}
+      ${x?`<button class="x" title="Quitar" onclick="event.stopPropagation();unassignFromRole('${b.id}','${x.rol}','${x.m}')">✕</button>`:''}</span>`;
+  };
+  const tarjeta=(m,rol)=>{
+    const L=[]; brands.forEach(b=>{ const A=_arAsig(b); const x=A.find(y=>y.m===m.id&&y.rol===rol); if(!x) return;
+      const ia=AR_ETAPAS.indexOf(_arEtapaActual(b)); if(x.etapas.every(e=>AR_ETAPAS.indexOf(e)<ia)) return; // ya entregó su parte: sale de la marca
+      const comp=A.some(y=>y!==x&&y.rol===rol&&y.etapas.some(e=>x.etapas.includes(e))); L.push({b,x,comp}); });
+    L.sort((p,q)=>(q.x.etapas.includes(_arEtapaActual(q.b))?1:0)-(p.x.etapas.includes(_arEtapaActual(p.b))?1:0));
+    const oc=_arOcupacion(m.id,brands), ocC=oc>100?'#F8D1CA':oc>=85?'#F7E8A6':'#E4F7C2';
+    return `<div class="ar-p" data-m="${m.id}" data-rol="${rol}" ondragover="event.preventDefault();this.classList.add('sobre')" ondragleave="if(!this.contains(event.relatedTarget)) this.classList.remove('sobre')" ondrop="this.classList.remove('sobre');dropToRole(event,'${m.id}','${rol}')">
+      <div class="who">${_arFoto(m,72)}<b>${_arEsc(m.apodo||String(m.nombre||'').split(' ')[0])}</b><span class="oc" style="background:${ocC}">${oc}% ocupado</span></div>
+      <div class="zona">${L.map(o=>pillMarca(o.b,o.x,'role-'+rol+'-'+m.id,o.comp)).join('') || '<span class="vac">Arrastra una marca aquí</span>'}</div></div>`;
+  };
+  const dirTxt = dirs.length===1 ? `${_arFoto(dirs[0],34)}<span><b>Dirección creativa:</b> ${_arEsc(dirs[0].apodo||dirs[0].nombre)} · todas las marcas</span>`
+    : dirs.length ? `<span><b>Dirección creativa:</b> ${dirs.map(d=>_arEsc(d.apodo||d.nombre)).join(', ')}</span>` : '';
+  root.innerHTML = `
+    <div class="ar-hd"><div><h2>Asignación por rol</h2><p>Arrastra cada marca a una persona. Una marca puede estar con dos personas a la vez, y puedes asignarla solo a algunas etapas.</p></div></div>
+    <section class="ar-sin" id="ar-sin">
+      <div class="t"><span class="k">Sin domo</span><span>${sin.length} ${sin.length===1?'marca':'marcas'}</span><span style="margin-left:auto">Suelta aquí una marca para quitarle a esa persona</span></div>
+      <div class="l">${sin.map(b=>{ const falta=[!tiene(b,'red')&&'redacción',!tiene(b,'dis')&&'diseño'].filter(Boolean).join(' y '); return pillMarca(b,null,'unassigned',false,`<span class="cmp" style="background:#F7E8A6;color:#5A4A10">falta ${falta}</span>`); }).join('') || '<span class="vac">Todas las marcas tienen domo</span>'}</div>
+    </section>
+    ${dirTxt?`<div class="ar-dir">${dirTxt}<span class="r">Informativo. Cuando haya más directores creativos, vuelve a ser un tablero.</span></div>`:''}
+    <div class="ar-cols">
+      <div class="ar-col"><div class="ch"><span style="background:#1E9C8F"></span><h3>Redacción</h3><em>${reds.length} ${reds.length===1?'persona':'personas'}</em></div>${reds.map(m=>tarjeta(m,'red')).join('')||'<div class="vac">Nadie con rol de redacción</div>'}</div>
+      <div class="ar-col"><div class="ch"><span style="background:#9A6A1E"></span><h3>Diseño</h3><em>${diss.length} ${diss.length===1?'persona':'personas'}</em></div>${diss.map(m=>tarjeta(m,'dis')).join('')||'<div class="vac">Nadie con rol de diseño</div>'}</div>
+    </div>
+    <div class="ar-ley">${AR_ETAPAS.map(e=>`<span><i style="background:${AR_ET[e][1]}"></i>${AR_ET[e][0]}</span>`).join('')}<span>Los puntitos indican las etapas de esa persona (sin puntitos = todas). «Después» = todavía no le toca.</span></div>`;
 }
+function _renderRoleColumn(){ /* reemplazado por renderRoleAssignment (v638) */ }
 
-function _renderRoleColumn(containerId, members, brands, roleType){
-  const el = document.getElementById(containerId);
-  if(!el) return;
-  if(!members.length){
-    el.innerHTML = '<div style="padding:1rem;font-size:0.75rem;color:var(--text3);width:100%">Sin miembros con este rol</div>';
-    return;
-  }
-
-  // Always enforce horizontal flex on the container
-  el.style.display = 'flex';
-  el.style.flexDirection = 'row';
-  el.style.flexWrap = 'wrap';
-  el.style.gap = '0.6rem';
-  el.style.padding = '0.7rem';
-  el.style.alignItems = 'flex-start';
-  if(roleType==='dir') el.style.justifyContent = 'center';
-  else el.style.justifyContent = '';
-
-  el.innerHTML = members.map(m=>{
-    let brandList = [];
-    if(roleType==='dir'){
-      brandList = brands.filter(b=>b.director===m.id);
-    } else {
-      brandList = brands.filter(b=>b.domo && _domoPrincipalIds(b.domo).includes(m.id));
-    }
-
-    const col = getMemberColor(m);
-    const headerBar = `<div style="background:${col};border-radius:8px 8px 0 0;margin:-0.55rem -0.65rem 0.5rem -0.65rem;padding:0.4rem 0.65rem;display:flex;align-items:center;justify-content:center;position:relative">
-        <span style="font-size:0.82rem;font-weight:800;color:#fff;letter-spacing:0.2px;text-shadow:0 1px 2px rgba(0,0,0,0.2)">${m.apodo||m.nombre}</span>
-        ${brandList.length?`<span style="font-size:0.68rem;font-weight:700;color:rgba(255,255,255,0.8);position:absolute;right:0.65rem">${brandList.length}</span>`:''}
-      </div>`;
-
-    const chips = brandList.map(b=>{
-      const bc = getBrandColor(b);
-      if(roleType==='dir'){
-        // dir: chips horizontales pequeños
-        return `<span style="display:inline-flex;align-items:center;gap:0.2rem;padding:0.15rem 0.45rem;border-radius:99px;border:1.5px solid ${bc};font-size:0.64rem;font-weight:600;color:var(--text);background:var(--bg-card);cursor:pointer;white-space:nowrap"
-          onclick="openBrand('${b.id}')"
-          draggable="true" ondragstart="startDragBrand(event,'${b.id}','role-dir-${m.id}')">
-          <span style="width:5px;height:5px;border-radius:50%;background:${bc};flex-shrink:0"></span>
-          ${b.name}
-          <button onclick="event.stopPropagation();unassignFromRole('${b.id}','dir')" style="background:none;border:none;cursor:pointer;font-size:0.55rem;color:var(--text3);padding:0;margin-left:0.1rem;line-height:1;opacity:0.5;transition:opacity 0.15s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5">✕</button>
-        </span>`;
-      } else {
-        // red/dis: una por fila, ancho completo, con badges de roles faltantes
-        const hasDir = !!b.director;
-        const hasOtherRole = roleType==='red'
-          ? !!(appData.members||[]).filter(x=>getMemberRoleTypes(x).includes('dis')).some(x=>b.domo?.m1===x.id||b.domo?.m2===x.id)
-          : !!(appData.members||[]).filter(x=>getMemberRoleTypes(x).includes('red')).some(x=>b.domo?.m1===x.id||b.domo?.m2===x.id);
-        const missingBadges = [
-          !hasDir && '<span style="font-size:0.52rem;font-weight:700;background:rgba(59,158,221,0.15);color:var(--aire);border-radius:99px;padding:0.05rem 0.3rem;white-space:nowrap;flex-shrink:0">?DC</span>',
-          !hasOtherRole && roleType==='red' && '<span style="font-size:0.52rem;font-weight:700;background:rgba(176,106,255,0.15);color:var(--tierra);border-radius:99px;padding:0.05rem 0.3rem;white-space:nowrap;flex-shrink:0">?Dis</span>',
-          !hasOtherRole && roleType==='dis' && '<span style="font-size:0.52rem;font-weight:700;background:rgba(93,232,208,0.15);color:var(--agua);border-radius:99px;padding:0.05rem 0.3rem;white-space:nowrap;flex-shrink:0">?Red</span>',
-        ].filter(Boolean).join('');
-        return `<div style="display:flex;align-items:center;gap:0.3rem;padding:0.2rem 0.45rem;border-radius:99px;border:1.5px solid ${bc};font-size:0.64rem;font-weight:600;color:var(--text);background:var(--bg-card);cursor:pointer;width:100%;box-sizing:border-box"
-          onclick="openBrand('${b.id}')"
-          draggable="true" ondragstart="startDragBrand(event,'${b.id}','role-${roleType}-${m.id}')">
-          <span style="width:5px;height:5px;border-radius:50%;background:${bc};flex-shrink:0"></span>
-          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.name}</span>
-          ${missingBadges}
-          <button onclick="event.stopPropagation();unassignFromRole('${b.id}','${roleType}')" style="background:none;border:none;cursor:pointer;font-size:0.55rem;color:var(--text3);padding:0;margin-left:0.1rem;line-height:1;opacity:0.5;transition:opacity 0.15s;flex-shrink:0" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5">✕</button>
-        </div>`;
-      }
-    }).join('');
-
-    const chipsWrapStyle = roleType==='dir'
-      ? 'display:flex;flex-wrap:wrap;gap:0.3rem'
-      : 'display:flex;flex-direction:column;gap:0.25rem';
-
-    return `<div style="border:1.5px solid var(--border);border-radius:14px;padding:0.55rem 0.65rem;background:var(--bg-card2);flex:0 0 auto;${roleType==='dir'?'width:360px':'width:190px'};overflow:hidden"
-      ondragover="event.preventDefault();this.style.borderColor='${col}'"
-      ondragleave="this.style.borderColor='var(--border)'"
-      ondrop="dropToRole(event,'${m.id}','${roleType}');this.style.borderColor='var(--border)'">
-      ${headerBar}
-      ${brandList.length
-        ? `<div style="${chipsWrapStyle}">${chips}</div>`
-        : `<div style="font-size:0.62rem;color:var(--text3);font-style:italic">Arrastra aquí</div>`
-      }
-    </div>`;
-  }).join('');
-}
-
-async function dropToRole(event, memberId, roleType){
+// Al soltar: elegir etapas y si se comparte o reemplaza
+function dropToRole(event, memberId, roleType){
   event.preventDefault();
-  const brandId = event.dataTransfer.getData('brandId');
-  if(!brandId) return;
-  const brand = (appData.brands||[]).find(b=>b.id===brandId);
-  if(!brand) return;
-
-  if(roleType==='dir'){
-    brand.director = memberId;
-    markLocalChange('brands');
-  } else {
-    // Para red y dis: asignar al domo (m1=redactor, m2=diseñador)
-    if(!brand.domo) brand.domo = {m1:'',m2:'',helpers:[],principales:[],astronautas:[]};
-    const m = (appData.members||[]).find(x=>x.id===memberId);
-    if(roleType==='red') brand.domo.m1 = memberId;
-    else if(roleType==='dis') brand.domo.m2 = memberId;
-    brand.domo.principales = [brand.domo.m1, brand.domo.m2].filter(Boolean);
-    markLocalChange('brands');
-  }
-  await upsert();
-  renderEqDomos();
+  const brandId=event.dataTransfer.getData('brandId'); if(!brandId) return;
+  const brand=(appData.brands||[]).find(b=>b.id===brandId); if(!brand) return;
+  if(roleType==='dir'){ brand.director=memberId; markLocalChange('brands'); upsert(); renderEqDomos(); return; }
+  const from=String(_dragFromDomoKey||''); const mv=from.match(/^role-(red|dis)-(.+)$/);
+  const A=_arAsig(brand).map(x=>({m:x.m,rol:x.rol,etapas:x.etapas.slice()}));
+  const desde = mv && mv[1]===roleType ? A.find(x=>x.m===mv[2]&&x.rol===roleType) : null;
+  if(desde && desde.m===memberId) return;
+  const yaEsta=A.find(x=>x.m===memberId&&x.rol===roleType);
+  const otros=A.filter(x=>x.rol===roleType && x.m!==memberId && x!==desde);
+  const libres=AR_ETAPAS.filter(e=>!otros.some(o=>o.etapas.includes(e)));
+  const sel=new Set(desde ? desde.etapas : yaEsta ? yaEsta.etapas : (libres.length?libres:AR_ETAPAS));
+  const mem=(appData.members||[]).find(x=>x.id===memberId)||{};
+  const nom=id=>{ const x=(appData.members||[]).find(y=>y.id===id); return x?(x.apodo||String(x.nombre||'').split(' ')[0]):'Alguien'; };
+  let ov=document.getElementById('ar-ov'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='ar-ov'; ov.className='ar-ov';
+  const pinta=()=>{
+    const choque=otros.filter(o=>o.etapas.some(e=>sel.has(e)));
+    ov.innerHTML=`<div class="ar-pop" role="dialog" aria-modal="true">
+      <div style="display:flex;align-items:center;gap:12px">${_arFoto(mem,46)}<span style="font-size:20px;font-weight:300">→</span><span class="ar-marca" style="cursor:default"><span class="sq" style="background:${getBrandColor(brand)}"></span><span class="nm">${_arEsc(brand.name)}</span></span></div>
+      <div style="font-size:17px;font-weight:650">¿En qué etapas trabaja ${_arEsc(nom(memberId))} en ${_arEsc(brand.name)}?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${AR_ETAPAS.map(e=>`<button class="ar-et${sel.has(e)?' on':''}" data-e="${e}" style="--c:${AR_ET[e][1]}">${sel.has(e)?'✓ ':''}${AR_ET[e][0]}</button>`).join('')}<button class="ar-et" data-e="todas">Todas</button></div>
+      <div style="font-size:12.5px;color:#5F6570;line-height:1.45">Propuesta = Aire y Agua · Ejecución = Tierra y Fuego. ${desde?`Se quita a ${_arEsc(nom(desde.m))} de las etapas que elijas.`:''}</div>
+      ${choque.length?`<div style="padding:12px 14px;border-radius:18px;background:#F7F7F4;font-size:13px;line-height:1.45">${choque.map(o=>`<b>${_arEsc(nom(o.m))}</b> ya tiene ${o.etapas.filter(e=>sel.has(e)).map(e=>AR_ET[e][0]).join(', ')}.`).join(' ')}
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="ar-b gl" data-modo="compartir">Compartir: los dos a la vez</button><button class="ar-b" data-modo="reemplazar">Reemplazar en esas etapas</button></div></div>`:''}
+      <div style="display:flex;justify-content:flex-end;gap:8px">${choque.length?'':`<button class="ar-b gl" data-modo="cancelar">Cancelar</button><button class="ar-b" data-modo="asignar" ${sel.size?'':'disabled'}>Asignar</button>`}${choque.length?'<button class="ar-b gl" data-modo="cancelar">Cancelar</button>':''}</div></div>`;
+    ov.querySelectorAll('[data-e]').forEach(bt=>bt.onclick=()=>{ const e=bt.dataset.e; if(e==='todas'){ AR_ETAPAS.forEach(x=>sel.add(x)); } else { sel.has(e)?sel.delete(e):sel.add(e); } pinta(); });
+    ov.querySelectorAll('[data-modo]').forEach(bt=>bt.onclick=()=>{ const modo=bt.dataset.modo; if(modo==='cancelar'){ ov.remove(); return; } if(!sel.size) return; aplicar(modo); });
+  };
+  const aplicar=async modo=>{
+    let L=A.slice(); const et=[...sel];
+    if(desde){ desde.etapas=desde.etapas.filter(e=>!sel.has(e)); }
+    if(modo==='reemplazar'){ L.forEach(x=>{ if(x.rol===roleType && x.m!==memberId) x.etapas=x.etapas.filter(e=>!sel.has(e)); }); }
+    const y=L.find(x=>x.m===memberId&&x.rol===roleType);
+    if(y) y.etapas=[...new Set([...y.etapas,...et])].sort((a,b)=>AR_ETAPAS.indexOf(a)-AR_ETAPAS.indexOf(b));
+    else L.push({m:memberId,rol:roleType,etapas:et.sort((a,b)=>AR_ETAPAS.indexOf(a)-AR_ETAPAS.indexOf(b))});
+    L=L.filter(x=>x.etapas.length);
+    _arAplicar(brand,L); ov.remove();
+    markLocalChange('brands'); await upsert(); renderEqDomos();
+  };
+  ov.addEventListener('mousedown',e=>{ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov); pinta();
 }
 
-async function unassignFromRole(brandId, roleType){
-  const brand = (appData.brands||[]).find(b=>b.id===brandId);
-  if(!brand) return;
-  if(roleType==='dir'){
-    brand.director = '';
-  } else if(roleType==='red'){
-    if(brand.domo) brand.domo.m1='';
-  } else if(roleType==='dis'){
-    if(brand.domo) brand.domo.m2='';
-  }
-  if(brand.domo) brand.domo.principales = [brand.domo.m1,brand.domo.m2].filter(Boolean);
-  markLocalChange('brands');
-  await upsert();
-  renderEqDomos();
+async function unassignFromRole(brandId, roleType, memberId){
+  const brand=(appData.brands||[]).find(b=>b.id===brandId); if(!brand) return;
+  if(roleType==='dir'){ brand.director=''; }
+  else { const L=_arAsig(brand).filter(x=>!(x.rol===roleType && (!memberId || x.m===memberId))); _arAplicar(brand,L); }
+  markLocalChange('brands'); await upsert(); renderEqDomos();
+}
+// Soltar en «Sin domo»: le quita la marca a la persona desde donde se arrastró
+async function dropToUnassigned(event){
+  event.preventDefault();
+  const brandId=event.dataTransfer.getData('brandId'); const mv=String(_dragFromDomoKey||'').match(/^role-(red|dis)-(.+)$/);
+  if(brandId && mv) await unassignFromRole(brandId, mv[1], mv[2]);
 }
 
 function renderEqDomos(){
