@@ -2797,7 +2797,10 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 .ar-dir b{font-weight:650}.ar-dir .r{margin-left:auto;font-size:12px;color:#5F6570}
 .ar-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 @media(max-width:1000px){.ar-cols{grid-template-columns:1fr}}
-.ar-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.ar-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;padding:14px;border-radius:30px;background:linear-gradient(180deg,rgba(var(--rc),.20),rgba(var(--rc),.09));border:1px solid rgba(var(--rc),.28)}
+.ar-col.red{--rc:30,156,143}.ar-col.dis{--rc:214,138,30}
+.ar-col .ch{padding:2px 6px 4px!important}.ar-col.red h3{color:#12695F}.ar-col.dis h3{color:#8A5410}
+.ar-col .ch>span{box-shadow:0 0 0 4px rgba(var(--rc),.25)}
 .ar-col>.ch,.ar-col>.vac{grid-column:1/-1}
 .ar-col .ch{display:flex;align-items:center;gap:10px;padding:0 6px}
 .ar-col .ch>span{width:12px;height:12px;border-radius:50%}
@@ -5706,7 +5709,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 639;
+const APP_VERSION = 640;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -35085,8 +35088,8 @@ function renderRoleAssignment(){
     </section>
     ${dirTxt?`<div class="ar-dir">${dirTxt}<span class="r">Informativo. Cuando haya más directores creativos, vuelve a ser un tablero.</span></div>`:''}
     <div class="ar-cols">
-      <div class="ar-col"><div class="ch"><span style="background:#1E9C8F"></span><h3>Redacción</h3><em>${reds.length} ${reds.length===1?'persona':'personas'}</em></div>${reds.map(m=>tarjeta(m,'red')).join('')||'<div class="vac">Nadie con rol de redacción</div>'}</div>
-      <div class="ar-col"><div class="ch"><span style="background:#9A6A1E"></span><h3>Diseño</h3><em>${diss.length} ${diss.length===1?'persona':'personas'}</em></div>${diss.map(m=>tarjeta(m,'dis')).join('')||'<div class="vac">Nadie con rol de diseño</div>'}</div>
+      <div class="ar-col red"><div class="ch"><span style="background:#1E9C8F"></span><h3>Redacción</h3><em>${reds.length} ${reds.length===1?'persona':'personas'}</em></div>${reds.map(m=>tarjeta(m,'red')).join('')||'<div class="vac">Nadie con rol de redacción</div>'}</div>
+      <div class="ar-col dis"><div class="ch"><span style="background:#D68A1E"></span><h3>Diseño</h3><em>${diss.length} ${diss.length===1?'persona':'personas'}</em></div>${diss.map(m=>tarjeta(m,'dis')).join('')||'<div class="vac">Nadie con rol de diseño</div>'}</div>
     </div>
     <div class="ar-ley">${AR_ETAPAS.map(e=>`<span><i style="background:${AR_ET[e][1]}"></i>${AR_ET[e][0]}</span>`).join('')}<span>Los puntitos indican las etapas de esa persona (sin puntitos = todas). «Después» = todavía no le toca.</span></div>`;
 }
