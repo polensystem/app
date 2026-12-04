@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 621;
+const APP_VERSION = 622;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46390,9 +46390,10 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     return `<div class="rch-p2" data-cara="${cara||'regla'}" data-modo="${modo||'liviano'}" style="width:${size}px;height:${size}px"></div>`;
   }
   function vestirPolito(p){
-    const a = window._politoArmario && D && window._politoArmario[D.yo];
-    if(a && a.look) p.vestir(a.look, { duenio: a.duenio || [] });
-    if(a && a.pet && window.PolitoCloset) p.mascota(window.PolitoCloset.petObj(a.pet), { probar:true });
+    // D.yo = la persona que se está viendo (tú, o a quien eliges en «Ver Polen System de…»)
+    const a = (window._politoArmario && D && window._politoArmario[D.yo]) || {};
+    p.vestir(a.look || {}, { duenio: a.duenio || [] });
+    p.mascota(a.pet && window.PolitoCloset ? window.PolitoCloset.petObj(a.pet) : null, { probar:true });
   }
   // Closet de Polito (polito-closet.js): se abre tocando a Polito, con «Mi closet» o desde tu ventana de racha.
   function closetListo(fn){
@@ -46525,7 +46526,8 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     const slot = mod.querySelector('#rch-pol');
     if(!slot.firstElementChild){ slot.innerHTML = politoHTML('regla', 148, 'liviano'); montar(slot); slot.title='Mi closet: viste a tu Polito'; slot.style.cursor='pointer'; slot.onclick = ev=>{ ev.stopPropagation(); abrirCloset(); }; }
     if(!pintarModulo._premio && !window._simUserId){ pintarModulo._premio = true; setTimeout(()=>closetListo(PC=>{ configCloset(); PC.revisarPremio(); }), 2500); }
-    else { const el = slot.firstElementChild; if(el.__p) el.__p.set(entradaPolito()); }
+    else { const el = slot.firstElementChild; if(el.__p){ el.__p.set(entradaPolito()); if(slot.dataset.quien !== D.yo) vestirPolito(el.__p); } }
+    slot.dataset.quien = D.yo;
     if(!pintarModulo._t){ pintarModulo._t = setInterval(()=>{ const el=document.querySelector('#rch-pol .rch-p2'); if(!el || !el.isConnected){ return; } try{ calcular(); el.__p && el.__p.set(entradaPolito()); }catch(e){} }, 60000); }
     mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
     // Módulo compacto y de altura fija: solo lo esencial. El detalle («pasa 5 minutos por…») sale al darle clic.
@@ -46537,7 +46539,7 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${chipsSys(false)}${st.equipo ? `<span class="rch-eqchip" title="Racha del equipo: ${st.equipo.n} ${st.equipo.n===1?'día':'días'} con todos en los dos sistemas"><svg width="15" height="12" viewBox="0 0 30 22" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="currentColor"/><circle cx="21" cy="7" r="3.6" fill="currentColor" opacity=".7"/><path d="M1.5 21c0-5 3.8-8 8.5-8s8.5 3 8.5 8z" fill="currentColor"/><path d="M17 21c.3-3.6 2-6.2 4.3-6.2 3.4 0 6.2 2.4 6.2 6.2z" fill="currentColor" opacity=".7"/></svg>${st.equipo.n}</span>` : ''}</div>
-    <span style="display:flex;align-items:center;gap:6px">${RACHA_LABS ? pillDorada(st.nd) : ''}<button class="rch-closet" onclick="event.stopPropagation();RACHA.closet()" title="Viste a tu Polito">Mi closet</button></span>
+    <span style="display:flex;align-items:center;gap:6px">${RACHA_LABS ? pillDorada(st.nd) : ''}${window._simUserId ? '' : '<button class="rch-closet" onclick="event.stopPropagation();RACHA.closet()" title="Viste a tu Polito">Mi closet</button>'}</span>
   </div>`;
   }
 
