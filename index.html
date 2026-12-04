@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 609;
+const APP_VERSION = 610;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11391,17 +11391,24 @@ function renderBanners(){
   // Auto-slide
   clearInterval(_bannerTimer);
   if(banners.length > 1){
+    // v609: cada 5 s, y solo se cambia cuál está activo (no se vuelven a dibujar las imágenes)
     _bannerTimer = setInterval(()=>{
       _bannerIdx = (_bannerIdx + 1) % banners.length;
-      renderBanners();
-    }, 10000);
+      _bannerMostrar();
+    }, 5000);
   }
 }
 
+function _bannerMostrar(){
+  const sl = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
+  if(!sl.length || sl.length !== (appData.banners||[]).length){ renderBanners(); return; }
+  sl.forEach((e,i)=>e.classList.toggle('active', i===_bannerIdx));
+  document.querySelectorAll('#dash-banner-dots .dash-banner-dot').forEach((e,i)=>e.classList.toggle('active', i===_bannerIdx));
+}
 function goToBanner(idx){
   _bannerIdx = idx;
   clearInterval(_bannerTimer);
-  renderBanners();
+  _bannerMostrar();
 }
 
 function openBannerEditor(mode){
