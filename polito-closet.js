@@ -32,7 +32,7 @@
   const items = z => catalogo().filter(i => i.slot===z && (!i.coleccion || YO.duenio.includes(i.id)));
   const NAV = () => catalogo().filter(i => i.coleccion==='navidad');
   const ganadas = () => window.Polito ? window.Polito.eleccionesGanadas(YO.max_dorados) : 0;
-  const porUsar = () => Math.max(0, ganadas() - (YO.usadas|0));
+  const porUsar = () => YO && YO.ilimitado ? 0 : Math.max(0, ganadas() - (YO.usadas|0));
   const normales = () => (YO.disp && YO.disp.mes)|0;
   const dorados = () => ((YO.disp && YO.disp.dorado_mes)|0) + ((YO.disp && YO.disp.dorado_ganados)|0);
   const saldo = () => normales() + (YO.media|0) + 2*dorados();
@@ -141,10 +141,16 @@ ${R}.opc{display:flex;gap:8px;justify-content:center;margin:10px 0}
   }
 
   /* ───────── Datos ───────── */
+  // Closet ilimitado (Sebas, Kath y Pachi): todo el catálogo es suyo, sin comodines.
+  function ilimitar(){
+    if(!YO || !YO.ilimitado) return;
+    YO.duenio = catalogo().filter(i=>i.slot!=='pet' || i.id==='pet.reno.rodolfo').map(i=>i.id);
+    YO.max_dorados = Math.max(YO.max_dorados|0, 50);
+  }
   async function cargarMio(){
     const r = await sb().rpc('polen_closet_mio', { p_max_dorados: Math.max(0, (opts.maxDorados && opts.maxDorados())|0) });
     if(r.error) throw r.error;
-    YO = r.data; if(YO){ YO.duenio = YO.duenio || []; YO.look = YO.look || {}; }
+    YO = r.data; if(YO){ YO.duenio = YO.duenio || []; YO.look = YO.look || {}; ilimitar(); }
     return YO;
   }
   async function cargarTodos(){
@@ -171,7 +177,7 @@ ${R}.opc{display:flex;gap:8px;justify-content:center;margin:10px 0}
       try{
         const r = await sb().rpc('polen_closet_guardar', { p_look: look, p_pet: S.pet || null });
         if(r.error) throw r.error;
-        YO = Object.assign(YO, r.data); publicarMio();
+        YO = Object.assign(YO, r.data); ilimitar(); publicarMio();
       }catch(e){ toast('No se pudo guardar tu look. Revisa tu conexión.'); }
     }, 500);
   }
@@ -282,6 +288,7 @@ ${R}.opc{display:flex;gap:8px;justify-content:center;margin:10px 0}
     bind(); montarPolito();
   }
   function wallet(){
+    if(YO.ilimitado) return `<div class="wals"><span class="wal oro"><b>∞</b> Closet ilimitado</span></div>`;
     return `<div class="wals">${billetera()}</div><div style="font-size:12px;color:#4A505C;text-align:center">${porUsar()?`Elecciones por usar: <b>${porUsar()}</b> · `:''}Te alcanza para <b>${saldo()}</b> ${saldo()===1?'prenda':'prendas'}</div>`;
   }
   function pie(){
