@@ -5699,7 +5699,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 636;
+const APP_VERSION = 637;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46993,6 +46993,29 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-cover[role=button]{cursor:pointer}.ed-bk[role=button]{outline-offset:3px}
 .ed-prevl{display:flex;gap:24px;align-items:stretch}@media(max-width:600px){.ed-prevl{flex-direction:column;align-items:center}}
 .ed-sw2{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:#3A3F47;cursor:pointer;position:relative}.ed-sw2 input{position:absolute;opacity:0;width:0;height:0}.ed-sw2 span{width:38px;height:22px;border-radius:999px;background:rgba(28,31,35,.18);position:relative;transition:background .25s}.ed-sw2 span::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}.ed-sw2 input:checked+span{background:#1C1F23}.ed-sw2 input:checked+span::after{transform:translateX(16px)}.ed-sw2 input:focus-visible+span{outline:2px solid #1C1F23;outline-offset:2px}
+.ed-rb{position:relative;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.6fr);gap:26px;padding:30px;border-radius:40px;color:#fff;overflow:hidden;margin-bottom:16px;
+  background:radial-gradient(60% 90% at 0% 0%,color-mix(in srgb,var(--rc) 55%,transparent) 0%,transparent 70%),radial-gradient(50% 70% at 100% 100%,color-mix(in srgb,var(--rc) 28%,transparent) 0%,transparent 70%),#15171B;
+  box-shadow:0 30px 60px -36px color-mix(in srgb,var(--rc) 70%,#000);animation:edIn .6s cubic-bezier(.22,.8,.24,1) both}
+@media(max-width:1000px){.ed-rb{grid-template-columns:1fr}}
+.ed-rb-l{display:flex;flex-direction:column;gap:10px;align-items:flex-start;justify-content:center;--ink:#fff}
+.ed-rb-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.ed-rb-t{margin:0;font-size:46px;font-weight:650;letter-spacing:-.04em;line-height:.95}
+.ed-rb-d{margin:0;font-size:14px;line-height:1.5;opacity:.78;max-width:340px}
+.ed-rb-go{margin-top:8px}
+.ed-rb-n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1200px){.ed-rb-n{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ed-nw{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .4s cubic-bezier(.22,.8,.24,1),background .3s;animation:edIn .55s cubic-bezier(.22,.8,.24,1) both}
+.ed-nw:hover{transform:translateY(-4px);background:rgba(255,255,255,.12)}
+.ed-nw .im{position:relative;aspect-ratio:16/10;background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 70%,#fff 10%),color-mix(in srgb,var(--rc) 40%,#000));overflow:hidden}
+.ed-nw .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ed-nw .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:650;opacity:.5}
+.ed-nw .tp{position:absolute;left:10px;top:10px;z-index:2;font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#1C1F23}
+.ed-nw .tx{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
+.ed-nw .tx b{font-size:14px;font-weight:650;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ed-nw .tx span{font-size:11.5px;opacity:.65}
+.ed-nw.sk .im{background:rgba(255,255,255,.08)}.ed-nw.sk i{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.12);animation:edSk 1.2s ease-in-out infinite alternate}
+@keyframes edSk{from{opacity:.4}to{opacity:1}}
+.ed-rb-v{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:180px;border-radius:24px;border:1px dashed rgba(255,255,255,.2);font-size:13.5px;opacity:.75;text-align:center;padding:20px}
 .ed-tipo{z-index:1;position:absolute;left:8px;bottom:8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.85);color:#1C1F23}
 .ed-sug{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:26px 30px;border-radius:32px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .ed-mis{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -47035,7 +47058,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 (function(){
   const CUENTA_DEF = 'info@pausa.com.ec';
   const BUCKET = 'polen-educacion';
-  const ED = window._ED = { cursos:[], libros:[], sugs:[], urls:{}, conClave:new Set(), vista:'lomos', porTema:false, q:'', listo:false };
+  const ED = window._ED = { cursos:[], libros:[], sugs:[], urls:{}, conClave:new Set(), vista:'lomos', porTema:false, q:'', listo:false, fuentes:[], conFeed:new Set(), radar:{}, radarListo:false };
   const S = () => window.sbAuth;
   const aviso = m => { try{ (window._polenAviso||showStatus)(m); }catch(e){} };
   const err = m => { try{ showStatus(m, true); }catch(e){} };
@@ -47086,13 +47109,17 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 
   // ── Datos
   async function cargar(){
-    const [c,l,s,k] = await Promise.all([
+    const [c,l,s,k,fu,ff] = await Promise.all([
       S().from('polen_edu_cursos').select('*').is('deleted_at',null).order('orden').order('created_at'),
       S().from('polen_edu_libros').select('*').is('deleted_at',null).order('orden').order('created_at'),
       S().from('polen_edu_sugerencias').select('*').order('created_at',{ascending:false}),
-      S().rpc('polen_edu_tiene_clave')
+      S().rpc('polen_edu_tiene_clave'),
+      S().from('polen_edu_fuentes').select('id,nombre,editor,descripcion,sitio,color,orden,cache,cache_at').is('deleted_at',null).order('orden'),
+      S().rpc('polen_edu_fuentes_con_feed')
     ]);
     if(c.error) throw c.error; if(l.error) throw l.error;
+    ED.fuentes=fu.data||[]; ED.conFeed=new Set((ff.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_fuentes_con_feed||x)));
+    ED.fuentes.forEach(f=>{ if(!ED.radar[f.id] && f.cache && (f.cache.items||[]).length) ED.radar[f.id]=f.cache.items; });
     ED.cursos=c.data||[]; ED.libros=l.data||[]; ED.sugs=s.data||[];
     ED.conClave=new Set((k.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_tiene_clave||x)));
     const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path)].filter(p=>p && !ED.urls[p]);
@@ -47117,7 +47144,73 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     if(!S()){ root.innerHTML='<div class="ed-vacio">Para ver esta sección, cierra sesión y vuelve a entrar con tu correo.</div>'; return; }
     try{ await cargar(); }catch(e){ console.error('[Polen] educación', e); root.innerHTML='<div class="ed-vacio">No pude cargar Educación. Revisa tu conexión.<br><br><button class="ed-b sm" onclick="goToEducacion()">Reintentar</button></div>'; return; }
     pintar();
+    cargarRadar(false);
   };
+  // ── Radar: últimas publicaciones de las suscripciones (edge function «radar»)
+  async function cargarRadar(refrescar){
+    if(!ED.fuentes.length){ ED.radarListo=true; pintarRadar(); return; }
+    try{
+      const { data:{ session } } = await S().auth.getSession(); if(!session) throw new Error('sin sesión');
+      const r = await fetch(SB_URL+'/functions/v1/radar', { method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token, apikey:SB_KEY }, body: JSON.stringify({ refrescar:!!refrescar }) });
+      const j = await r.json(); if(!r.ok || j.error) throw new Error(j.error||('Error '+r.status));
+      (j.fuentes||[]).forEach(f=>{ if((f.items||[]).length || !ED.radar[f.id]) ED.radar[f.id]=f.items||[]; ED.radarErr=ED.radarErr||{}; ED.radarErr[f.id]=f.error||null; });
+    }catch(e){ console.warn('[Radar]', e); ED.radarFallo=true; }
+    ED.radarListo=true; pintarRadar();
+  }
+  const cuando = iso => { if(!iso) return ''; const d=new Date(iso), h=new Date(); const dias=Math.round((new Date(h.getFullYear(),h.getMonth(),h.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+    return dias<=0?'Hoy':dias===1?'Ayer':dias<7?'Hace '+dias+' días':d.toLocaleDateString('es-EC',{day:'numeric',month:'short'}); };
+  function pintarRadar(){
+    const el=document.getElementById('ed-radar'); if(!el) return; const adm=puede();
+    if(!ED.fuentes.length){ el.innerHTML = adm ? `<div class="ed-sech"><h2 class="ed-h2">Radar</h2><button class="ed-b sm gl" data-fu="nueva">+ Fuente</button></div><div class="ed-vacio">Agrega la primera suscripción para ver sus últimas noticias aquí.</div>` : ''; enlazarRadar(el); return; }
+    el.innerHTML = `<div class="ed-sech"><h2 class="ed-h2">Radar<span class="ed-cnt">lo último de lo que seguimos</span></h2>${adm?`<div style="display:flex;gap:8px"><button class="ed-b sm gl" data-fu="refrescar">Actualizar</button><button class="ed-b sm gl" data-fu="nueva">+ Fuente</button></div>`:''}</div>
+      ${ED.fuentes.map(f=>{ const it=ED.radar[f.id]||[], cargando=!ED.radarListo && !it.length; const c=/^#[0-9a-f]{6}$/i.test(f.color||'')?f.color:'#7B5CFF';
+        const u=/^https?:\/\//i.test(f.sitio||'')?f.sitio:'';
+        return `<div class="ed-rb" style="--rc:${c}">
+          <div class="ed-rb-l">
+            ${f.editor?`<span class="ed-rb-k">${esc(f.editor)}</span>`:''}
+            <h3 class="ed-rb-t">${esc(f.nombre)}</h3>
+            ${f.descripcion?`<p class="ed-rb-d">${esc(f.descripcion)}</p>`:''}
+            ${u?`<a class="ed-open ed-rb-go" href="${esc(u)}" target="_blank" rel="noopener">Ir a ${esc(f.nombre)} <span class="ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`:''}
+            ${adm?`<button data-fu="${f.id}" style="background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:12.5px;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px">Editar fuente${ED.conFeed.has(f.id)?' · enlace privado conectado':''}</button>`:''}
+          </div>
+          <div class="ed-rb-n">${cargando ? [0,1,2,3].map(()=>`<div class="ed-nw sk"><div class="im"></div><div class="tx"><i></i><i></i><i style="width:40%"></i></div></div>`).join('')
+            : it.length ? it.slice(0,4).map((n,i)=>`<a class="ed-nw" href="${esc(n.url)}" target="_blank" rel="noopener" style="animation-delay:${i*70}ms">
+                <div class="im">${n.imagen?`<img src="${esc(n.imagen)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="ph">${esc((n.titulo||'').slice(0,1))}</span>${n.tipo?`<span class="tp">${esc(n.tipo)}</span>`:''}</div>
+                <div class="tx"><b>${esc(n.titulo)}</b><span>${esc(cuando(n.fecha))}</span></div></a>`).join('')
+            : `<div class="ed-rb-v">${ED.radarFallo?'No pude traer las noticias ahora. Igual puedes entrar con el botón.':'Todavía no hay publicaciones para mostrar.'}</div>`}</div>
+        </div>`; }).join('')}`;
+    enlazarRadar(el);
+  }
+  function enlazarRadar(el){
+    el.querySelectorAll('[data-fu]').forEach(b=>b.onclick=e=>{ e.preventDefault(); const v=b.dataset.fu; if(v==='refrescar'){ ED.radarListo=false; ED.radar={}; pintarRadar(); cargarRadar(true); } else formFuente(v==='nueva'?null:ED.fuentes.find(f=>f.id===v)); });
+  }
+  function formFuente(f){
+    const ed=!!f; f=f||{ color:'#7B5CFF' }; const tiene=ed&&ED.conFeed.has(f.id);
+    const ov=modal(`<h3>${ed?'Editar fuente':'Nueva fuente'}</h3>
+      <div class="ed-2"><label class="ed-f">Nombre<input id="ed-fn" value="${esc(f.nombre)}" placeholder="Brand New"></label><label class="ed-f">De quién es <small>(opcional)</small><input id="ed-fe" value="${esc(f.editor)}" placeholder="UnderConsideration"></label></div>
+      <label class="ed-f">Sitio<input id="ed-fs" type="url" value="${esc(f.sitio)}" placeholder="https://…"></label>
+      <label class="ed-f">Descripción corta<textarea id="ed-fd" rows="2">${esc(f.descripcion)}</textarea></label>
+      <label class="ed-f">Enlace RSS privado de suscriptor <small>(opcional · en la cuenta de la suscripción · nadie del equipo lo ve)</small><input id="ed-ff" type="password" autocomplete="off" placeholder="${tiene?'Conectado ✓ — pega otro para cambiarlo':'https://…'}"></label>
+      ${tiene?'<button class="ed-del" id="ed-fq" style="align-self:flex-start;padding:0">Quitar el enlace privado</button>':''}
+      <label class="ed-f">Color del banner<input id="ed-fc" type="color" value="${esc(f.color||'#7B5CFF')}" style="height:46px;padding:4px 8px"></label>
+      <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Quitar fuente</button>':'<span></span>'}<div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar':'Agregar'}</button></div></div>`);
+    ov.querySelector('#ed-can').onclick=cerrarModal;
+    if(ed) ov.querySelector('#ed-borrar').onclick=()=>borrar('polen_edu_fuentes', f.id, f.nombre);
+    const q=ov.querySelector('#ed-fq'); if(q) q.onclick=async()=>{ const r=await S().rpc('polen_edu_fuente_feed',{p_fuente:f.id,p_url:''}); if(r.error){ err(r.error.message); return; } ED.conFeed.delete(f.id); cerrarModal(); aviso('Enlace privado quitado'); };
+    ov.querySelector('#ed-ok').onclick=async e=>{
+      const b=e.currentTarget, nombre=val(ov,'ed-fn').trim(), sitio=val(ov,'ed-fs').trim();
+      if(!nombre){ err('Ponle nombre'); return; } if(!url(sitio)){ err('Pega el enlace del sitio'); return; }
+      b.disabled=true; b.textContent='Guardando…';
+      try{
+        const fila={ nombre, editor:val(ov,'ed-fe').trim()||null, sitio:url(sitio), descripcion:val(ov,'ed-fd').trim()||null, color:val(ov,'ed-fc'), cache_at:null };
+        let id=f.id;
+        if(ed){ const r=await S().from('polen_edu_fuentes').update(fila).eq('id',id); if(r.error) throw r.error; }
+        else { fila.orden=ED.fuentes.length; const r=await S().from('polen_edu_fuentes').insert(fila).select('id').single(); if(r.error) throw r.error; id=r.data.id; }
+        const feed=val(ov,'ed-ff').trim(); if(feed){ const r=await S().rpc('polen_edu_fuente_feed',{p_fuente:id,p_url:feed}); if(r.error) throw r.error; }
+        cerrarModal(); aviso(ed?'Fuente actualizada':'Fuente agregada'); delete ED.radar[id]; ED.radarListo=false; await cargar(); pintar(); cargarRadar(true);
+      }catch(x){ console.error(x); err('No se pudo guardar: '+(x.message||x)); b.disabled=false; b.textContent=ed?'Guardar':'Agregar'; }
+    };
+  }
 
   const coincide = (o,campos) => { const q=ED.q.trim().toLowerCase(); return !q || campos.some(k=>String(o[k]||'').toLowerCase().includes(q)); };
 
@@ -47137,7 +47230,8 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
           <button class="ed-b gl" data-a="libro">+ Libro</button><button class="ed-b" data-a="curso">+ Curso</button>`:''}
         </div>
       </div>
-      <section class="ed-sec" style="margin-top:6px">
+      <section class="ed-sec" id="ed-radar" style="margin-top:6px"></section>
+      <section class="ed-sec">
         <div class="ed-sech"><h2 class="ed-h2">Cursos<span class="ed-cnt">${cursos.length}</span></h2></div>
         <div class="ed-row">${cursos.length ? cursos.map((c,i)=>tarjeta(c,i)).join('') : `<div class="ed-vacio">${ED.q?'No hay cursos con esa búsqueda.':(adm?'Todavía no hay cursos. Agrega el primero con «+ Curso».':'Todavía no hay cursos aquí. Pronto los admins los van a subir.')}</div>`}</div>
       </section>
@@ -47157,6 +47251,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     const q=root.querySelector('#ed-q'); q.oninput=()=>{ ED.q=q.value; const p=q.selectionStart; pintar(); const n=document.getElementById('ed-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
     root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ ED.vista=b.dataset.v; pintar(); });
     root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a==='curso') formCurso(); if(a==='libro') formLibro(); if(a==='sugerir') formSugerir(); if(a==='sugs') verSugerencias(); });
+    pintarRadar();
     root.querySelectorAll('[data-ec]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formCurso(ED.cursos.find(c=>c.id===b.dataset.ec)); });
     root.querySelectorAll('[data-el]').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); formLibro(ED.libros.find(c=>c.id===b.dataset.el)); });
     root.querySelectorAll('[data-lb]').forEach(b=>{ const abre=()=>vistaLibro(ED.libros.find(c=>c.id===b.dataset.lb)); b.onclick=abre; b.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abre(); } }; });
