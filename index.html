@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 602;
+const APP_VERSION = 604;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20321,7 +20321,26 @@ function _tripCSS(){
     'label.trip-ph{cursor:pointer}',
     'label.trip-ph .edit{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:.58rem;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}',
     'label.trip-ph:hover .edit{opacity:1}',
-    '.trip-pres{position:absolute;display:none}',
+    '.trip-pres{position:absolute;display:none;z-index:3}',
+    '.trip-flip{width:78px;height:78px;position:relative;flex-shrink:0;perspective:520px;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '.trip-flip .in{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;transition:transform .85s cubic-bezier(.22,.8,.24,1)}',
+    '@media (hover:hover){.trip-orb:hover .trip-flip.listo .in{transform:rotateY(180deg);transition-delay:.06s}}',
+    '.trip-flip.vuelta .in{transform:rotateY(180deg)}',
+    '.trip-flip .cara{position:absolute;inset:0;border-radius:50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}',
+    '.trip-flip .atras{transform:rotateY(180deg);overflow:hidden;background:radial-gradient(90% 90% at 50% 30%,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 55%,#E9ECF6));box-shadow:0 0 0 2px var(--bg-card2)}',
+    '.trip-flip .atras img{position:absolute;left:-5%;top:1%;width:110%;height:110%;object-fit:contain;display:block}',
+    '.trip-flip .atras .est{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.85}',
+    '.trip-flip.dor .atras{background:radial-gradient(90% 90% at 50% 30%,#FFF6D6,#F7D77A);box-shadow:0 0 0 2px #F2C14E,0 0 14px -2px rgba(242,182,48,.55)}',
+    '.trip-rb{position:absolute;left:50%;bottom:-7px;z-index:4;transform:translateX(-50%) scale(.6);opacity:0;transition:opacity .35s .2s ease,transform .45s .2s cubic-bezier(.22,.8,.24,1);font:700 .56rem var(--font);white-space:nowrap;padding:.12rem .42rem;border-radius:99px;background:#1C1F23;color:#fff;pointer-events:none}',
+    '.trip-rb.dor{background:linear-gradient(180deg,#FFE27A,#F2B630);color:#3A2A00}',
+    '@media (hover:hover){.trip-orb:hover .trip-flip.listo~.trip-rb{opacity:1;transform:translateX(-50%) scale(1)}}',
+    '.trip-flip.vuelta~.trip-rb{opacity:1;transform:translateX(-50%) scale(1)}',
+    '.trip-cam{position:absolute;right:-2px;bottom:-2px;z-index:5;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}',
+    '.trip-card:hover .trip-cam,.trip-cam:focus-within{opacity:1}',
+    '.trip-cam svg{width:12px;height:12px}',
+    '.trip-flip.ola .in{animation:tripOla 2.2s cubic-bezier(.45,0,.35,1) both}',
+    '@keyframes tripOla{0%{transform:rotateY(0)}30%,66%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}',
+    '@media (prefers-reduced-motion:reduce){.trip-flip .in{transition-duration:.01s}.trip-flip.ola .in{animation:none}}',
     '.trip-pres.dot{right:0;bottom:1px;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--bg-card2)}',
     '.trip-pres.ago{right:-8px;bottom:0;font:700 .54rem ui-monospace,"SF Mono",Menlo,monospace;color:var(--text3);background:var(--bg-card);border:1px solid var(--border);border-radius:99px;padding:.05rem .3rem;white-space:nowrap}',
     '.trip-nm{font-size:.88rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:.35rem;justify-content:center;margin-bottom:.25rem;line-height:1.2;max-width:100%}',
@@ -20531,6 +20550,76 @@ function _tripPaleta(m){
   return h + '</div>';
 }
 
+// ── Polito en la Tripulación: la foto de cada persona se voltea (hover / toque) y atrás está su Polito.
+// Liviano: no hay 3D en vivo aquí. Se toma UNA foto fija por cada "look" (cara + dorada + prenda), se guarda
+// en el navegador y se reusa para todos los que se ven igual. Se dibujan de a una, cuando el equipo está libre.
+const POLITO_FOTO_V = 'v1'; // + la versión del diseño (Polito3D.version)
+window._politoFotos = window._politoFotos || {};
+function _tripMoneda(m, fotoInner, esYo){
+  const estrellas = '<i class="est" style="left:22%;top:20%"></i><i class="est" style="left:74%;top:28%;opacity:.6"></i><i class="est" style="left:62%;top:12%;width:3px;height:3px"></i>';
+  return '<div class="trip-flip" data-polito="'+m.id+'" onclick="_tripVoltear(this)" title="'+(esYo?'Tu Polito':'Ver su Polito')+'"><div class="in">'
+    + '<div class="cara trip-ph">'+fotoInner+'</div>'
+    + '<div class="cara atras">'+estrellas+'</div></div></div>'
+    + '<span class="trip-rb" data-polito-rb="'+m.id+'"></span>';
+}
+function _tripVoltear(el){
+  if(!el.classList.contains('listo')) return;
+  if(window.matchMedia && window.matchMedia('(hover:hover)').matches) return; // en compu basta el hover
+  const on = !el.classList.contains('vuelta');
+  document.querySelectorAll('.trip-flip.vuelta').forEach(x=>x.classList.remove('vuelta'));
+  if(on) el.classList.add('vuelta');
+}
+function _politoFotoKey(o){ return [POLITO_FOTO_V, (window.Polito3D && window.Polito3D.version) || '0', o.face, o.dorado?1:0, o.accesorio||'-'].join(':'); }
+function _politoFoto(o){
+  const k = _politoFotoKey(o);
+  if(window._politoFotos[k]) return window._politoFotos[k];
+  try{ const g = localStorage.getItem('polito-foto:'+k); if(g){ window._politoFotos[k]=g; return g; } }catch(e){}
+  if(!window.Polito3D) return '';
+  const url = window.Polito3D.foto(Object.assign({ zoom: 1.15 }, o), 176, 'image/webp', .9);
+  if(url){
+    window._politoFotos[k] = url;
+    try{ localStorage.setItem('polito-foto:'+k, url); }catch(e){}
+  }
+  return url;
+}
+// Prenda puesta de cada persona (llega con el armario; por ahora ninguna)
+function _tripAccDe(id){ const a = window._politoArmario && window._politoArmario[id]; return a || null; }
+async function _tripPolitos(cont){
+  const els = [...cont.querySelectorAll('.trip-flip[data-polito]')];
+  if(!els.length || !window.RACHA || !window.RACHA.de) return;
+  const esperar3D = ()=> window.Polito3D ? Promise.resolve() : new Promise(r=>{ window.addEventListener('polito3d-ready', r, { once:true }); setTimeout(r, 9000); });
+  const libre = ()=> new Promise(r=> window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 120));
+  await esperar3D();
+  for(const el of els){
+    if(!el.isConnected) return;
+    const id = el.dataset.polito;
+    let r = null; try{ r = await window.RACHA.de(id); }catch(e){}
+    if(!r || !r.juega) continue;
+    const o = { face: r.cara, dorado: r.nd > 0, accesorio: _tripAccDe(id) };
+    let url = window._politoFotos[_politoFotoKey(o)];
+    if(!url){ await libre(); url = _politoFoto(o); }
+    if(!url || !el.isConnected) continue;
+    const atras = el.querySelector('.atras');
+    if(!atras.querySelector('img')){
+      const img = new Image(); img.alt = 'Polito'; img.decoding = 'async'; img.src = url;
+      try{ await img.decode(); }catch(e){}
+      if(!el.isConnected) continue;
+      atras.appendChild(img);
+    }
+    el.classList.toggle('dor', o.dorado);
+    el.classList.add('listo');
+    const rb = cont.querySelector('[data-polito-rb="'+id+'"]');
+    if(rb){ rb.className = 'trip-rb'+(o.dorado?' dor':''); rb.textContent = o.dorado ? (r.nd+(r.nd===1?' día dorado':' días dorados')) : (r.n ? r.n+(r.n===1?' día':' días')+' de racha' : 'Sin racha aún'); }
+  }
+  // Una sola vez por sesión: la tripulación "saluda" volteándose en ola, para que sepan que atrás está Polito
+  try{
+    if(!sessionStorage.getItem('trip-ola')){
+      sessionStorage.setItem('trip-ola','1');
+      cont.querySelectorAll('.trip-flip.listo').forEach((el,i)=>{ setTimeout(()=>{ el.classList.add('ola'); setTimeout(()=>el.classList.remove('ola'), 2000); }, 300 + i*140); });
+    }
+  }catch(e){}
+}
+
 // Conexión compacta: punto (en línea / otra pestaña) o etiqueta con el tiempo desde la última conexión
 function _presCorto(iso){
   const min = Math.floor((Date.now()-new Date(iso).getTime())/60000);
@@ -20579,10 +20668,11 @@ function renderRinconSocial(){
     h += '<div class="trip-nz">'+_tripZonaNota(m, esYo)+'</div>';
     h += '<div class="trip-orb"><span class="trip-ring"><span class="trip-sat"></span></span>';
     if(esYo){
-      h += '<label class="trip-ph" title="Cambiar foto">'+fotoInner+'<span class="edit">Cambiar</span>'
+      h += _tripMoneda(m, fotoInner, true)
+        + '<label class="trip-cam" title="Cambiar mi foto" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
         + '<input type="file" accept="image/*" onchange="_cambiarMiFotoSocial(event)" style="display:none"></label>';
     } else {
-      h += '<div class="trip-ph">'+fotoInner+'<span class="trip-pres" data-pres-mini="'+m.id+'"></span></div>';
+      h += _tripMoneda(m, fotoInner, false) + '<span class="trip-pres" data-pres-mini="'+m.id+'"></span>';
     }
     h += '</div>';
     const verHist = _tripVePresencia();
@@ -20612,6 +20702,7 @@ function renderRinconSocial(){
     if(r.left < 8) el.style.marginLeft = (-125 + (8 - r.left))+'px';
     else if(r.right > window.innerWidth - 8) el.style.marginLeft = (-125 - (r.right - window.innerWidth + 8))+'px';
   });
+  _tripPolitos(cont);
   if(_trip.escribiendo){ const t=document.getElementById('trip-nt'); if(t) t.focus(); }
   if(_trip.editando){ const t=document.getElementById('trip-me'); if(t){ t.focus(); const L=t.value.length; try{ t.setSelectionRange(L,L); }catch(e){} _tripGrow(t); } }
 }
@@ -46140,6 +46231,7 @@ ${cara}${delante}</g></g></svg>`;
   function moodPorDias(n){ return n>=80?'leyenda':n>=50?'supernova':n>=30?'cohete':n>=15?'relax':n>=10?'canta':n>=5?'fuerte':n>=1?'lista':'arranque'; }
   // Caras del Polito 3D según días de racha
   function caraDias(n){ return n>=50?'explosivo':n>=30?'euforico':n>=15?'enfocado':n>=10?'muyfeliz':n>=5?'contento':n>=1?'motivado':'neutral'; }
+  let rachaDe = null;
   function calcular(){
     const hoy = hoyStr(), ahora = new Date();
     const uso = {}, labs = {}, com = {};
@@ -46188,6 +46280,7 @@ ${cara}${delante}</g></g></svg>`;
       if(!hoyOk){ if(h>=17) cara='susto'; else if(h>=16.5) cara='enojado'; else if(h>=15.5) cara='cansado'; }
       else if(doradaRiesgo && h>=16.5) cara='enojado';
     }
+    rachaDe = (m)=>({ n: racha(m).length, nd: RACHA_LABS ? cadena(m, ambos).length : 0 });
     ST = { hoy, n, seq, nd, seqD, prev, perdioAyer, antes, perdioDoradaAyer, antesD, semana, sig, sigD, equipo, hoyOk, hoyAmbos, hoySys, hoyLab, doradaRiesgo, cara, moodHoy:cara, hora:h, minSys:(uso[me]||{})[hoy]||0, minLab:(labs[me]||{})[hoy]||0 };
     return ST;
   }
@@ -46242,7 +46335,8 @@ ${cara}${delante}</g></g></svg>`;
         const h = window.Polito3D && window.Polito3D.mount(el, { face: el.dataset.face, dorado: !!el.dataset.dorado, special: el.dataset.special || null, zoom: +el.dataset.zoom || 1 });
         if(!h) el.innerHTML = politoSVG(VIEJO[el.dataset.face]||'lista', el.clientWidth||104, !!el.dataset.dorado);
       };
-      if(window.Polito3D) go();
+      const luego = (fn)=> (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 300));
+      if(window.Polito3D) luego(go);
       else { let hecho=false; const f=()=>{ if(hecho) return; hecho=true; go(); }; window.addEventListener('polito3d-ready', f, {once:true}); setTimeout(f, 8000); }
     });
   }
@@ -46252,7 +46346,11 @@ ${cara}${delante}</g></g></svg>`;
     if(document.getElementById('racha-css')) return;
     const st=document.createElement('style'); st.id='racha-css';
     st.textContent = `
-.rch-card{position:relative;box-sizing:border-box;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow);padding:0.9rem 1.2rem 0.9rem 0.6rem;display:flex;align-items:center;gap:0.9rem;grid-column:span 2;min-height:100%;cursor:pointer}
+.rch-card{position:relative;box-sizing:border-box;border-radius:16px;background:var(--bg-card);border:1px solid var(--border);box-shadow:var(--shadow);padding:0.8rem 1.2rem 0.8rem 0.6rem;display:flex;align-items:center;gap:0.9rem;grid-column:span 2;height:100%;overflow:hidden;cursor:pointer}
+#rch-info{gap:0.6rem!important;justify-content:center}
+#racha-mod .rch-dots{gap:0.3rem}
+.rch-eqchip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:0.7rem;font-weight:700;background:#1C1F23;color:#fff}
+@media (max-width:1300px){#rch-pol{width:116px!important;height:116px!important;margin:-8px -6px -8px -14px!important}#racha-mod .rch-num{font-size:2.6rem}#racha-mod .rch-dot{width:19px!important;height:19px!important}#racha-mod{padding-right:0.9rem!important}}
 .rch-num{font-size:3.2rem;font-weight:250;letter-spacing:-2px;line-height:0.85}
 .rch-dots{display:flex;gap:0.4rem;align-items:center}
 .rch-dot{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700}
@@ -46330,19 +46428,22 @@ ${cara}${delante}</g></g></svg>`;
     if(!D.juego){ if(mod) mod.remove(); if(cR) cR.style.display=''; if(cP) cP.style.display=''; return; }
     if(cR) cR.style.display='none'; if(cP) cP.style.display='none';
     if(!mod){ mod=document.createElement('div'); mod.id='racha-mod'; mod.className='rch-card'; mod.onclick=()=>abrirSemana(); grid.appendChild(mod);
-      mod.innerHTML = '<div id="rch-pol" style="flex:none;width:190px;height:190px;margin:-40px -16px -40px -26px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
+      mod.innerHTML = '<div id="rch-pol" style="flex:none;width:148px;height:148px;margin:-22px -6px -22px -16px"></div><div id="rch-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:0.55rem"></div>'; }
     const st = ST; const sig = st.sig, dor = RACHA_LABS && st.nd>0;
     const slot = mod.querySelector('#rch-pol'), clave = st.cara+'|'+(dor?1:0);
-    if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 190, dor, null, 1.3); montar(slot); }
+    if(slot.dataset.k !== clave){ slot.dataset.k = clave; slot.innerHTML = politoHTML(st.cara, 148, dor, null, 1.3); montar(slot); }
     mod.classList.toggle('calma', !!(st.hoySys && !st.hoyLab && !st.hoyAmbos));
+    // Módulo compacto y de altura fija: solo lo esencial. El detalle («pasa 5 minutos por…») sale al darle clic.
+    mod.title = lineaHoy() + ' · Toca para ver tu semana';
     mod.querySelector('#rch-info').innerHTML = `
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.4rem 0.6rem;flex-wrap:wrap">
-    <div style="display:flex;align-items:flex-end;gap:0.5rem"><span class="rch-num">${st.n}</span><span style="font-size:0.78rem;color:var(--text2);line-height:1.1;padding-bottom:2px;white-space:nowrap">${st.n===1?'día de':'días de'}<br>racha</span></div>
-    ${RACHA_LABS ? pillDorada(st.nd) : '<div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Tu racha</div>'}
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem">
+    <div style="display:flex;align-items:flex-end;gap:0.5rem;flex:none"><span class="rch-num">${st.n}</span><span style="font-size:0.8rem;color:var(--text2);line-height:1.1;padding-bottom:2px;white-space:nowrap">${st.n===1?'día de':'días de'}<br>racha</span></div>
+    <div class="rch-dots">${st.semana.map(d=>dotHTML(d,22)).join('')}</div>
   </div>
-  <div class="rch-dots">${st.semana.map(d=>dotHTML(d,24)).join('')}</div>
-  ${chipsSys(true)}
-  <div style="font-size:0.72rem;color:var(--text3)">${esc(lineaHoy())}</div>`;
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${chipsSys(false)}${st.equipo ? `<span class="rch-eqchip" title="Racha del equipo: ${st.equipo.n} ${st.equipo.n===1?'día':'días'} con todos en los dos sistemas"><svg width="15" height="12" viewBox="0 0 30 22" aria-hidden="true"><circle cx="10" cy="6" r="4.5" fill="currentColor"/><circle cx="21" cy="7" r="3.6" fill="currentColor" opacity=".7"/><path d="M1.5 21c0-5 3.8-8 8.5-8s8.5 3 8.5 8z" fill="currentColor"/><path d="M17 21c.3-3.6 2-6.2 4.3-6.2 3.4 0 6.2 2.4 6.2 6.2z" fill="currentColor" opacity=".7"/></svg>${st.equipo.n}</span>` : ''}</div>
+    ${RACHA_LABS ? pillDorada(st.nd) : ''}
+  </div>`;
   }
 
   /* ───────────── Pop-ups ───────────── */
@@ -46353,7 +46454,7 @@ ${cara}${delante}</g></g></svg>`;
     ov.onclick = e=>{ if(e.target===ov) cerrar(); };
     ov.innerHTML = `<div class="rch-pop" role="dialog" aria-modal="true">
 <button class="rch-x" aria-label="Cerrar" onclick="RACHA.cerrar()">✕</button>
-<div class="rch-top"><div style="flex:none;width:150px;height:150px;margin:-10px 0 -10px -10px">${politoHTML(cara,150,dorado,special)}</div>
+<div class="rch-top"><div style="flex:none;width:184px;height:184px;margin:-26px -10px -26px -22px">${politoHTML(cara,184,dorado,special,1.3)}</div>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-right:28px">${pill||''}<h2 class="rch-h">${titulo}</h2>${sub?`<p class="rch-p">${sub}</p>`:''}</div></div>
 ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
 <div class="rch-foot">${pie}</div></div>`;
@@ -46362,16 +46463,15 @@ ${medio?`<div style="margin-top:16px">${medio}</div>`:''}
   }
   function abrirSemana(){
     if(!ST) return; const st=ST, sig=st.sig, dor = RACHA_LABS && st.nd>0;
-    const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`
-      + `<div style="margin-top:14px;display:flex;justify-content:center">${chipsSys(false).replace('>Polen System<','>Polen System hoy<').replace('>Polen Labs<','>Polen Labs hoy<')}</div>`
-      + (st.equipo ? `<div style="margin-top:14px;font-size:12.5px;color:#4A505C;text-align:center">Racha del equipo: <b style="color:#1C1F23">${st.equipo.n} ${st.equipo.n===1?'día':'días'}</b>${st.equipo.sig?` · faltan ${st.equipo.sig[0]-st.equipo.n} para ${esc(st.equipo.sig[1].toLowerCase())}`:''}</div>` : '');
-    const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:170px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>`
-      : st.sigD ? `<span style="font-size:12.5px;color:#4A505C">Faltan <b style="color:#1C1F23">${st.sigD[0]-st.nd} días dorados</b> para ${esc(st.sigD[1].toLowerCase())}</span>` : `<span style="font-size:12.5px;color:#4A505C">¡Eres leyenda!</span>`;
-    const sub = esc(lineaHoy());
+    // Versión corta: número grande, la semana y una sola línea de qué sigue.
+    const sub = !st.hoyOk ? 'Quédate 5 minutos y hoy cuenta.' : (RACHA_LABS && !st.hoyAmbos ? `Falta ${st.hoySys?'Polen Labs':'Polen System'} para que hoy sea dorado.` : (st.hoyAmbos ? '¡Hoy es dorado!' : ''));
+    const medio = `<div style="display:flex;justify-content:space-between;padding:0 4px">${st.semana.map(d=>dotHTML(d,40)).join('')}</div>`;
+    const izq = sig ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12.5px;color:#4A505C"><b style="color:#1C1F23">${sig[0]-st.n} ${sig[0]-st.n===1?'día':'días'}</b> para ${esc(sig[1].toLowerCase())}</span><span style="width:150px;height:6px;border-radius:999px;background:rgba(28,31,35,.08);overflow:hidden;display:block"><span style="display:block;width:${Math.round(100*st.n/sig[0])}%;height:100%;border-radius:999px;background:${N}"></span></span></div>`
+      : st.sigD ? `<span style="font-size:12.5px;color:#4A505C"><b style="color:#1C1F23">${st.sigD[0]-st.nd} días dorados</b> para ${esc(st.sigD[1].toLowerCase())}</span>` : `<span style="font-size:12.5px;color:#4A505C">¡Eres leyenda!</span>`;
     pop(st.cara, dor, RACHA_LABS ? pillDorada(st.nd, true) : '',
       `<span style="display:flex;align-items:flex-end;gap:12px"><span style="font-size:96px;font-weight:200;letter-spacing:-0.06em;line-height:.8">${st.n}</span><span style="font-size:17px;font-weight:600;color:#4A505C;line-height:1.05;margin-bottom:-3px">${st.n===1?'día de':'días de'}<br>racha</span></span>`,
       sub, medio,
-      izq + `<span style="display:flex;gap:6px;align-items:center">${RACHA_LABS?'<button class="rch-btn2" onclick="RACHA.muro()">Muro flash</button>':''}<button class="rch-btn" style="padding:0 32px" onclick="RACHA.cerrar()">¡Vamos!</button></span>`);
+      izq + `<span style="display:flex;gap:4px;align-items:center">${RACHA_LABS?'<button class="rch-btn2" onclick="RACHA.muro()" title="Las respuestas creativas con las que el equipo salvó su racha dorada">Ideas del equipo</button>':''}<button class="rch-btn" style="padding:0 30px" onclick="RACHA.cerrar()">¡Vamos!</button></span>`);
   }
   function abrirSusto(){
     pop('susto', RACHA_LABS && ST.nd>0, `<span class="rch-pill" style="background:#7B5CE0;color:#fff">Último minuto</span>`, '¡Uf, por poquito!',
@@ -46502,7 +46602,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     if(r && r.ok){
       cargar(true).then(()=>pintarModulo());
       pop('felicidad', dor, pillC('#EAF8EF','#1F7A45', dor?'Comodín dorado usado':'Comodín usado'), dor ? '¡Racha dorada salvada!' : '¡Racha salvada!',
-        dor ? `${flashJ && flashJ.feedback ? esc(flashJ.feedback)+' ' : ''}Tu respuesta quedó en el <b>Muro flash</b> del equipo.` : 'Polito está feliz. Sigue como si nada.', '',
+        dor ? `${flashJ && flashJ.feedback ? esc(flashJ.feedback)+' ' : ''}Tu respuesta quedó en <b>Ideas del equipo</b>.` : 'Polito está feliz. Sigue como si nada.', '',
         `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">¡Vamos!</button>`, dor ? 'galactico' : 'felicidad');
       return;
     }
@@ -46534,7 +46634,7 @@ ${p.opciones.map((o,k)=>`<button class="rch-opt${sel===k?' sel':''}" onclick="RA
     pop('enfocado', false, pillC('#E6E9FF','#4B56A8','En revisión'), '¡Gracias! Lo revisamos', 'Tu racha queda en pausa mientras el equipo decide. Te avisamos.', '', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Listo</button>`);
   }
   async function abrirMuro(){
-    pop('locura', false, pillC(G,'#5A3D00','⚡ Muro flash'), 'Lo mejor del ejercicio flash', 'Las respuestas que salvaron rachas doradas en las últimas dos semanas.', '<div class="rch-muro" id="rch-muro">Cargando…</div>', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Cerrar</button>`);
+    pop('locura', false, pillC(G,'#5A3D00','⚡ Ideas del equipo'), 'Ideas que salvaron rachas', 'Cuando alguien usa un comodín dorado, responde un mini reto creativo. Aquí están las respuestas de las últimas dos semanas.', '<div class="rch-muro" id="rch-muro">Cargando…</div>', `<span></span><button class="rch-btn" onclick="RACHA.cerrar()">Cerrar</button>`);
     let m = []; try{ const r = await S().rpc('polen_racha_flash_muro', { p_dias:14 }); m = (r && r.data) || []; }catch(e){}
     const box = document.getElementById('rch-muro'); if(!box) return;
     box.innerHTML = Array.isArray(m) && m.length ? m.map(x=>`<div class="rch-mi"><small>${esc(x.nombre)} · ${esc(x.tipo||'')}</small><span>${esc(x.reto)}</span><b>«${esc(x.respuesta)}»</b>${x.feedback?`<em>${esc(x.feedback)}</em>`:''}</div>`).join('') : '<span style="font-size:12.5px;color:#4A505C">Todavía no hay respuestas. La primera puede ser la tuya.</span>';
@@ -46612,7 +46712,10 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
   }
 
   window.RACHA = { dashboard, admin, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
-    semana:abrirSemana, _test:{ abrirSusto, abrirHito, abrirComodin, abrirComodinDorado, abrirDorado, abrirMuro, abrirRiesgo, abrirEquipo, flash:()=>{ Q={ tipo:'dorado', n:3, preguntas:[], i:0, resp:[], fecha:ST&&ST.prev }; return flash(); }, calcular:()=>ST } };
+    semana:abrirSemana,
+    // Para la Tripulación: racha de cualquier miembro (carga los datos si hace falta)
+    de: async (id)=>{ if(!D) await cargar(); if(!D || !rachaDe) return null; const r = rachaDe(id); r.cara = caraDias(r.n); r.juega = (D.miembros||[]).some(x=>x.id===id); return r; },
+    _test:{ abrirSusto, abrirHito, abrirComodin, abrirComodinDorado, abrirDorado, abrirMuro, abrirRiesgo, abrirEquipo, flash:()=>{ Q={ tipo:'dorado', n:3, preguntas:[], i:0, resp:[], fecha:ST&&ST.prev }; return flash(); }, calcular:()=>ST } };
 })();
 
 </script>
@@ -46621,6 +46724,7 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (u) => (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46641,11 +46745,134 @@ const SHARED = {
 const BODY_NEGRO = { color: 0x0B0C0E, roughness: .42, metalness: 0, clearcoat: .8, clearcoatRoughness: .3, envMapIntensity: .55 };
 const BODY_DORADO = { color: 0xD9A21B, roughness: .3, metalness: .35, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: 1.1, emissive: 0x3A2600, emissiveIntensity: .25 };
 let vivos = 0;
+
+// ── Íconos de las prendas (tienda y armario): estilo plastilina suave, como las referencias. No dependen del cuerpo de Polito. ──
+function iconoPrenda(a) {
+  const C = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .58, clearcoat: .3, clearcoatRoughness: .45, sheen: .5, sheenRoughness: .6, sheenColor: new THREE.Color(c).lerp(new THREE.Color(0xffffff), .2), side: THREE.DoubleSide }, o));
+  const F = (c) => C(c, { roughness: .85, clearcoat: 0, sheen: 1 });
+  const g = new THREE.Group(); g.userData.icono = true;
+  const latheR = (pts, n = 64) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n);
+  // cilindro de bordes redondeados (perfil para torno)
+  const cilR = (r, h, b, n = 64) => { const pts = [[0, -h / 2], [r - b, -h / 2]]; for (let k = 1; k <= 6; k++) { const t = k / 6 * Math.PI / 2; pts.push([r - b + Math.sin(t) * b, -h / 2 + b - Math.cos(t) * b]); } for (let k = 0; k <= 6; k++) { const t = k / 6 * Math.PI / 2; pts.push([r - b + Math.cos(t) * b, h / 2 - b + Math.sin(t) * b]); } pts.push([0, h / 2]); return latheR(pts, n); };
+  const desplazar = (geo, fn) => { const p = geo.attributes.position, v = new THREE.Vector3(); for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k); fn(v); p.setXYZ(k, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; };
+  const tubo = (pts, r, mat, cerrado = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), cerrado), Math.max(32, pts.length * 12), r, 12, cerrado), mat);
+  const caja = (w, h, d, r, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat);
+
+  if (a === 'santa') {
+    const rojo = F(0xDD2B2B), blanco = F(0xF3EFE7);
+    const H = 1.75; const pts = []; for (let k = 0; k <= 30; k++) { const t = k / 30; pts.push([.6 * Math.pow(1 - t, .85) + .05, t * H]); }
+    const cono = new THREE.Mesh(desplazar(latheR(pts, 72), (v) => { const t = v.y / H, ang = Math.atan2(v.z, v.x), w = 1 + .06 * Math.sin(v.y * 8.5 + ang * 1.2) * (1 - t * .4); v.x *= w; v.z *= w; v.x += .5 * Math.pow(t, 2.4); v.y -= .18 * Math.pow(t, 3); }), rojo);
+    cono.position.y = .15; g.add(cono);
+    const borde = new THREE.Mesh(cilR(.72, .42, .14), blanco); borde.position.y = .05; g.add(borde);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(.27, 32, 24), blanco); pom.position.set(.55, .15 + H - .2, 0); g.add(pom);
+    g.rotation.y = -.25;
+  }
+  if (a === 'sombrero') {
+    const amar = C(0xF5B12E), coral = C(0xDE5E3D), amar2 = C(0xF2A51E);
+    const copa = []; for (let k = 0; k <= 24; k++) { const y = k / 24 * .78; copa.push([.64 * Math.pow(Math.max(0, 1 - Math.pow(y / .8, 2.2)), 1 / 2.2) + .001, y]); }
+    copa.push([0, .8]); g.add(new THREE.Mesh(latheR(copa), amar));
+    const ala = new THREE.Mesh(latheR([[.6, .02], [.95, -.01], [1.18, .03], [1.3, .13], [1.31, .19], [1.25, .17], [1.15, .1], [.95, .07], [.6, .08]], 72), amar2); g.add(ala);
+    const cinta = new THREE.Mesh(cilR(.66, .2, .04), coral); cinta.position.y = .2; g.add(cinta);
+    const tab = caja(.16, .24, .08, .03, coral); tab.position.set(.42, .19, .5); tab.rotation.y = .7; g.add(tab);
+    g.rotation.x = .38; g.rotation.z = -.12;
+  }
+  if (a === 'gorro') {
+    const rosa = F(0xF4A3C0), rosa2 = F(0xF59CBC), pomM = F(0xF7AECB);
+    const dom = []; for (let k = 0; k <= 30; k++) { const y = k / 30 * 1.0; dom.push([.7 * Math.pow(Math.max(0, 1 - Math.pow(y / 1.02, 2.6)), 1 / 2.6) + .001, y]); }
+    g.add(new THREE.Mesh(desplazar(latheR(dom, 120), (v) => { const ang = Math.atan2(v.z, v.x), w = 1 + .05 * Math.pow(Math.abs(Math.cos(ang * 9)), 3) * (1 - v.y); v.x *= w; v.z *= w; }), rosa));
+    g.add(new THREE.Mesh(desplazar(cilR(.78, .46, .15, 160), (v) => { const rr = Math.hypot(v.x, v.z); if (rr > .5) { const ang = Math.atan2(v.z, v.x), w = 1 + .045 * Math.max(0, Math.cos(ang * 24)); v.x *= w; v.z *= w; } }), rosa2));
+    const pom = new THREE.Group(); const N = 80; for (let k = 0; k < N; k++) { const y = 1 - 2 * (k + .5) / N, r = Math.sqrt(1 - y * y), th = k * 2.39996; const d = new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r); const c = new THREE.Mesh(new THREE.ConeGeometry(.05, .2, 8), pomM); c.position.copy(d.clone().multiplyScalar(.2)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); pom.add(c); }
+    pom.add(new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 14), pomM)); pom.position.y = 1.12; g.add(pom);
+    g.position.y = -.25; g.rotation.x = .3; g.rotation.z = -.25;
+  }
+  if (a === 'bufanda') {
+    const rojo = F(0xDA2B2B), rojo2 = F(0xC52222), blanco = F(0xF7F3EC);
+    const lazo = new THREE.Mesh(new THREE.TorusGeometry(.42, .17, 20, 56), rojo); lazo.position.y = 1.0; lazo.rotation.x = .25; g.add(lazo);
+    const lazo2 = new THREE.Mesh(new THREE.TorusGeometry(.36, .15, 20, 56, Math.PI * 1.3), rojo2); lazo2.position.set(.03, 1.0, .08); lazo2.rotation.set(.25, 0, -.6); g.add(lazo2);
+    const nudo = caja(.34, .3, .2, .1, rojo); nudo.position.set(.08, .62, .2); nudo.rotation.z = -.3; g.add(nudo);
+    const copo = (s) => { const c = new THREE.Group(); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; const brazo = tubo([[0, 0, 0], [Math.sin(an) * s, Math.cos(an) * s, 0]], .016, blanco); c.add(brazo); [.55, .8].forEach((f) => { [-1, 1].forEach((sg) => { const bx = Math.sin(an) * s * f, by = Math.cos(an) * s * f, a2 = an + sg * .7, l = s * .28 * (1.2 - f); c.add(tubo([[bx, by, 0], [bx + Math.sin(a2) * l, by + Math.cos(a2) * l, 0]], .013, blanco)); }); }); } return c; };
+    [[-.3, .22], [.34, -.18]].forEach(([x, ang], i) => {
+      const cola = new THREE.Group(); const W = .44, L = 1.15;
+      const tira = caja(W, L, .11, .05, rojo); tira.position.y = -L / 2; cola.add(tira);
+      for (let q = 0; q < 6; q++) { const r = caja(.06, .2, .13, .025, rojo2); r.position.set(-W / 2 + .05 + q * .068, -L + .12, 0); cola.add(r); }
+      [-.25, -.62].forEach((yz) => { const pts = []; for (let q = 0; q <= 8; q++) pts.push([-W / 2 + .03 + q * (W - .06) / 8, yz + (q % 2 ? .04 : -.04), .065]); cola.add(tubo(pts, .015, blanco)); });
+      const cp = copo(.11); cp.position.set(0, -.44, .065); cola.add(cp);
+      cola.position.set(x, .62, .12 + i * .04); cola.rotation.z = ang; g.add(cola);
+    });
+    g.position.y = -.35;
+  }
+  if (a === 'hoodie' || a === 'saco') {
+    const hood = a === 'hoodie';
+    const base = hood ? C(0xF2832F) : C(0x25272C, { sheenColor: new THREE.Color(0x60646E) }), oscuro = hood ? C(0xCF6620) : C(0x1C1D21), puno = hood ? C(0xE4762A) : C(0xF4F4F2);
+    const torso = caja(1.3, 1.3, .72, .32, base); torso.position.y = .1; g.add(torso);
+    [-1, 1].forEach((sg) => { const m = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(.23, .72, 12, 24), base); m.add(b); const p = new THREE.Mesh(cilR(.22, .16, .06), puno); p.position.y = -.5; m.add(p); m.position.set(sg * .78, .05, 0); m.rotation.z = sg * .4; g.add(m); });
+    const bajo = caja(1.28, .16, .74, .07, hood ? oscuro : base); bajo.position.y = -.53; g.add(bajo);
+    const zf = .37;
+    if (hood) {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(.5, 40, 28, Math.PI * .5 + .85, Math.PI * 2 - 1.7, 0, Math.PI * .8), base); cap.position.set(0, .88, -.05); cap.scale.set(1, 1.08, .95); g.add(cap);
+      const dentro = new THREE.Mesh(new THREE.SphereGeometry(.47, 32, 24), C(0xA9501A)); dentro.position.set(0, .88, -.08); dentro.scale.set(.95, 1.03, .85); g.add(dentro);
+      const zip = caja(.05, 1.0, .04, .02, C(0xD8D5D1)); zip.position.set(0, .05, zf + .01); g.add(zip);
+      const tir = caja(.06, .14, .04, .02, C(0xD8D5D1)); tir.position.set(0, .48, zf + .04); g.add(tir);
+      [-1, 1].forEach((sg) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.04, .24, 8, 12), oscuro); b.position.set(sg * .34, -.16, zf + .01); b.rotation.z = sg * .6; g.add(b); });
+    } else {
+      const blanco = C(0xF7F7F5), rojo = C(0xD92B2B), oro = C(0xF3C233);
+      const v = new THREE.Shape(); v.moveTo(-.28, .76); v.lineTo(.28, .76); v.lineTo(0, .05); v.closePath();
+      const vm = new THREE.Mesh(new THREE.ExtrudeGeometry(v, { depth: .03, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2 }), blanco); vm.position.z = zf - .01; g.add(vm);
+      const cu = new THREE.Shape(); cu.moveTo(-.05, .66); cu.lineTo(.05, .66); cu.lineTo(.08, .2); cu.lineTo(0, .12); cu.lineTo(-.08, .2); cu.closePath();
+      const cm = new THREE.Mesh(new THREE.ExtrudeGeometry(cu, { depth: .04, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 3 }), rojo); cm.position.z = zf + .02; g.add(cm);
+      const nudo = caja(.13, .1, .06, .03, rojo); nudo.position.set(0, .68, zf + .05); g.add(nudo);
+      [-1, 1].forEach((sg) => { const col = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .05, 32, 1, false, 0, Math.PI), blanco); col.rotation.x = Math.PI / 2; col.rotation.y = 0; col.rotation.z = sg > 0 ? -.35 : Math.PI + .35; col.position.set(sg * .14, .76, zf - .02); g.add(col);
+        const sol = new THREE.Shape(); sol.moveTo(sg * .28, .76); sol.lineTo(sg * .44, .66); sol.lineTo(sg * .05, .02); sol.lineTo(sg * .02, .08); sol.closePath(); const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(sol, { depth: .04, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 3 }), oscuro); sm.position.z = zf + .005; g.add(sm); });
+      [-.12, -.34].forEach((y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.065, 20, 14), oro); b.scale.z = .6; b.position.set(.13, y, zf + .03); g.add(b); });
+    }
+    g.rotation.y = -.35;
+  }
+  if (a === 'audifonos') {
+    const crema = C(0xF4E1C0), nar = C(0xEE8A5C), nar2 = C(0xF29A6E);
+    const arco = []; for (let k = 0; k <= 24; k++) { const t = Math.PI * k / 24; arco.push([Math.cos(t) * .82, .25 + Math.sin(t) * .95, 0]); }
+    g.add(tubo(arco, .15, crema));
+    [-1, 1].forEach((sg) => {
+      const sl = caja(.32, .24, .32, .09, nar); sl.position.set(sg * .82, .24, 0); g.add(sl);
+      const cop = new THREE.Group(); const back = new THREE.Mesh(cilR(.44, .3, .12), crema); back.rotation.z = Math.PI / 2; cop.add(back);
+      const coj = new THREE.Mesh(new THREE.TorusGeometry(.32, .17, 20, 40), nar); coj.rotation.y = Math.PI / 2; coj.position.x = -sg * .2; cop.add(coj);
+      const tapa = new THREE.Mesh(cilR(.3, .08, .03), nar2); tapa.rotation.z = Math.PI / 2; tapa.position.x = sg * .17; cop.add(tapa);
+      cop.position.set(sg * .86, -.22, 0); g.add(cop);
+    });
+    g.rotation.y = -.55; g.rotation.x = .1;
+  }
+  if (a === 'casco') {
+    const blanco = C(0xF5F5F3, { roughness: .4 }), nar = C(0xF2A12B, { roughness: .45 }), vidrio = C(0x1E3A72, { roughness: .12, clearcoat: 1, clearcoatRoughness: .05, sheen: 0 });
+    const R = .92; const cas = new THREE.Mesh(new THREE.SphereGeometry(R, 64, 48), blanco); g.add(cas);
+    const VW = .95, T0 = .95, T1 = 2.15, TC = (T0 + T1) / 2, TH = (T1 - T0) / 2;
+    const pv = []; for (let k = 0; k < 96; k++) { const t = k / 96 * Math.PI * 2, c = Math.cos(t), s2 = Math.sin(t); const ph = Math.PI / 2 + VW * Math.sign(c) * Math.abs(c) ** .45, th = TC + TH * Math.sign(s2) * Math.abs(s2) ** .45; pv.push([-R * Math.cos(ph) * Math.sin(th) * 1.02, R * Math.cos(th) * 1.02, R * Math.sin(ph) * Math.sin(th) * 1.02]); }
+    g.add(tubo(pv, .1, nar, true));
+    const vg = new THREE.SphereGeometry(R * 1.005, 48, 36, Math.PI / 2 - VW + .05, (VW - .05) * 2, T0 + .05, (TH - .05) * 2);
+    const vm = new THREE.Mesh(desplazar(vg, () => {}), vidrio); g.add(vm);
+    const brillo = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), C(0xffffff, { transparent: true, opacity: .55, sheen: 0 })); brillo.scale.set(1.6, .7, .3); brillo.position.set(-.32, .42, R * .82); g.add(brillo);
+    const cuello = new THREE.Mesh(cilR(.78, .24, .1), nar); cuello.position.y = -R * .8; g.add(cuello);
+    const per = new THREE.Mesh(cilR(.2, .14, .05), nar); per.rotation.z = Math.PI / 2; per.position.set(R + .02, .02, -.05); g.add(per);
+    const asa = new THREE.Mesh(new THREE.TorusGeometry(.14, .05, 14, 30), C(0xDCDCDA)); asa.position.set(R + .12, -.22, -.05); asa.rotation.y = Math.PI / 2; g.add(asa);
+    g.rotation.y = -.5;
+  }
+  if (a === 'corbatin') {
+    const lima = C(0xC6EA3A), lima2 = C(0xAFD52A);
+    const ala = new THREE.Shape(); ala.moveTo(0, .06); ala.bezierCurveTo(.12, .2, .3, .24, .36, .12); ala.bezierCurveTo(.4, .04, .4, -.04, .36, -.12); ala.bezierCurveTo(.3, -.24, .12, -.2, 0, -.06); ala.closePath();
+    const geo = new THREE.ExtrudeGeometry(ala, { depth: .14, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 10, curveSegments: 32, steps: 2 }); geo.translate(0, 0, -.07);
+    desplazar(geo, (v) => { const t = Math.min(1, Math.max(0, v.x / .38)); v.y *= .42 + .58 * Math.pow(t, .7); v.z *= .55 + .45 * Math.sin(Math.PI * Math.min(1, t * 1.15)); });
+    [-1, 1].forEach((sg) => { const m = new THREE.Mesh(geo, lima); m.scale.set(sg * 1.6, 1.6, 1.6); m.position.x = sg * .06; m.rotation.y = sg * -.3; g.add(m); });
+    const nudo = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 18), lima2); nudo.scale.set(.9, 1.1, .9); nudo.position.z = .08; g.add(nudo);
+    g.rotation.y = -.25;
+  }
+  return g;
+}
 function create(el, opts) {
   opts = opts || {};
   const stage = el;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opts.foto });
   vivos++;
+  // Movimiento liviano: quieto casi siempre; se anima con el mouse, al clic y con un gesto cada ~20 s. (opts.movimiento='siempre' para el modo anterior)
+  const quieto = opts.movimiento !== 'siempre';
+  let Tfx = 0;
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -46655,14 +46882,15 @@ function create(el, opts) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environment = envTex;
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-  const zoom = opts.zoom || 1; camera.position.set(0, 1.45, 8.6 / zoom); camera.lookAt(0, 1.3, 0);
+  const zoom = opts.zoom || 1, alto = opts.dorado ? .2 : 0; camera.position.set(0, 1.45 + alto, (8.6 + alto * 3) / zoom); camera.lookAt(0, 1.3 + alto, 0);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 5, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xB79BFF, 1.6); rim.position.set(4, 3, -4); scene.add(rim);
   const rim2 = new THREE.DirectionalLight(0xD4F542, 1.0); rim2.position.set(-4, 1, -3); scene.add(rim2);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xdddddd, .6));
   function resize() { const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const ro = new ResizeObserver(resize); ro.observe(stage);
-  const M = Object.assign({}, SHARED, { body: new THREE.MeshPhysicalMaterial(opts.dorado ? BODY_DORADO : BODY_NEGRO) });
+  // Racha dorada: el cuerpo sigue negro y Polito se pone una corona dorada.
+  const M = Object.assign({}, SHARED, { body: new THREE.MeshPhysicalMaterial(BODY_NEGRO) });
 // sombra suave en el piso
 const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(20,22,28,.45)'); gr.addColorStop(1, 'rgba(20,22,28,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
@@ -46696,6 +46924,159 @@ const armL = arm(-1), armR = arm(1);
 // piernas: pivote en la cadera, pie redondito
 function leg(side) { const piv = new THREE.Group(); piv.position.set(side * .34, .5, 0); const l = cap(.2, .22); l.position.y = -.2; piv.add(l); const f = sph(.24); f.scale.set(1.05, .55, 1.25); f.position.set(0, -.44, .06); piv.add(f); bodyG.add(piv); return piv; }
 const legL = leg(-1), legR = leg(1);
+// Corona dorada (racha dorada): una sola pieza con borde ondulado de 5 puntas, bolitas en las puntas y aro grueso abajo.
+// Va SENTADA sobre la cabeza: su radio es mayor que el de la cabeza a esa altura, así no la atraviesa.
+const ACC_CABEZA = ['santa', 'sombrero', 'gorro', 'audifonos', 'casco'];
+if (opts.dorado && !ACC_CABEZA.includes(opts.accesorio)) {
+  const oro = new THREE.MeshPhysicalMaterial({ color: 0xE9B53C, metalness: .85, roughness: .26, clearcoat: .6, clearcoatRoughness: .25, envMapIntensity: 1.25, side: THREE.DoubleSide });
+  const R0 = .5, R1 = .62, HB = .22, AMP = .34, NP = 5;
+  const borde = (t, amp) => HB + amp * Math.pow(.5 + .5 * Math.cos(NP * (t - Math.PI / 2)), 2.2);
+  const radio = (y) => R0 + (R1 - R0) * (y / (HB + AMP));
+  function pared(amp, dr) {
+    const seg = 180, rows = 8, pos = [], idx = [];
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= seg; i++) { const t = i / seg * Math.PI * 2, y = j / rows * borde(t, amp), r = radio(y) + dr; pos.push(Math.cos(t) * r, y, Math.sin(t) * r); }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const grp = new THREE.Group(); grp.add(new THREE.Mesh(g, oro));
+    const pts = []; for (let i = 0; i < 120; i++) { const t = i / 120 * Math.PI * 2, y = borde(t, amp), r = radio(y) + dr; pts.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r)); }
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 240, .022, 8, true), oro));
+    return grp;
+  }
+  const corona = new THREE.Group();
+  corona.add(pared(AMP, 0));
+  corona.add(pared(AMP * .5, .018));                       // segunda capa ondulada, como en la referencia
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(R0 + .02, .05, 14, 64), oro); aro.rotation.x = Math.PI / 2; aro.position.y = .02; corona.add(aro);
+  for (let k = 0; k < NP; k++) { const t = Math.PI / 2 + k / NP * Math.PI * 2, y = HB + AMP, r = radio(y); const b = new THREE.Mesh(new THREE.SphereGeometry(.068, 20, 14), oro); b.position.set(Math.cos(t) * r, y + .045, Math.sin(t) * r); corona.add(b); }
+  corona.position.set(0, 2.27, .01); corona.rotation.z = -.06; corona.rotation.x = .05;
+  bodyG.add(corona);
+}
+// ── Accesorios de Polito (se ganan con la racha dorada: día 5, 10, 20, 30…). Solo se construye el que lleva puesto. ──
+let accG = null;
+if (opts.accesorio) {
+  const fel = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .9, sheen: 1, sheenRoughness: .5, sheenColor: new THREE.Color(c).lerp(new THREE.Color(0xffffff), .35), side: THREE.DoubleSide });
+  const plas = (c, r = .35) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: .7, clearcoatRoughness: .3, side: THREE.DoubleSide });
+  const acc = new THREE.Group(); const a = opts.accesorio;
+  const latheY = (fn, y0, y1, n = 24) => { const pts = []; for (let k = 0; k <= n; k++) { const y = y0 + (y1 - y0) * k / n; pts.push(new THREE.Vector2(fn(y), y)); } return pts; };
+  // Ropa: una funda un poco más grande que el cuerpo, de la cadera hasta debajo de la boca.
+  const RO = .07, ROPA_TOP = 1.13, ROPA_BOT = .46;
+  const rRopa = (y) => radiusAt(y) + RO;
+  const zRopa = (x, y) => Math.sqrt(Math.max(0, rRopa(y) ** 2 - x * x)) * .88;
+  function funda(mat) { const g = new THREE.LatheGeometry(latheY(rRopa, ROPA_BOT, ROPA_TOP), 72); g.scale(1, 1, .88); return new THREE.Mesh(g, mat); }
+  function aro(y, tubo, mat, extra = 0) { const m = new THREE.Mesh(new THREE.TorusGeometry(rRopa(y) + extra, tubo, 16, 64), mat); m.rotation.x = Math.PI / 2; m.scale.set(1, .88, 1); m.position.y = y; return m; }
+  // Pega una figura plana sobre el frente de la ropa (sigue la curva del cuerpo).
+  function sobreRopa(shape, off, mat, depth = 0) {
+    const g = depth ? new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2, curveSegments: 12 }) : new THREE.ShapeGeometry(shape, 16);
+    const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); p.setZ(k, p.getZ(k) + zRopa(x, y) + off); }
+    g.computeVertexNormals(); return new THREE.Mesh(g, mat);
+  }
+  const rect = (x0, y0, x1, y1) => { const sh = new THREE.Shape(); sh.moveTo(x0, y0); sh.lineTo(x1, y0); sh.lineTo(x1, y1); sh.lineTo(x0, y1); sh.closePath(); return sh; };
+  // Gorros: van SOBRE la cabeza, con radio mayor que la cabeza a esa altura (no la atraviesan).
+  const rCab = (y) => radiusAt(y);
+
+  if (a === 'santa') {                                   // Sombrero de Santa: felpa roja que cae de lado + borde y pompón blancos
+    const rojo = fel(0xD8262C), blanco = fel(0xF6F1E7);
+    const H = 1.05, perfil = []; for (let k = 0; k <= 24; k++) { const t = k / 24; perfil.push(new THREE.Vector2(.5 * (1 - t) ** 1.15 + .02, t * H)); }
+    const g = new THREE.LatheGeometry(perfil, 48), p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), t = y / H, ang = Math.atan2(z, x), w = 1 + .045 * Math.sin(y * 16 + ang * 2) * (1 - t);
+      p.setXYZ(k, x * w + .75 * t * t, y - .5 * t * t * t, z * w); }
+    g.computeVertexNormals(); acc.add(new THREE.Mesh(g, rojo));
+    const borde = new THREE.Mesh(new THREE.TorusGeometry(.5, .12, 18, 48), blanco); borde.rotation.x = Math.PI / 2; borde.scale.set(1, 1, 1.25); acc.add(borde);
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 16), blanco); pom.position.set(.77, H - .48, 0); acc.add(pom);
+    acc.position.set(0, 2.2, 0); acc.rotation.z = -.12; acc.scale.setScalar(1.22);
+  }
+  if (a === 'sombrero') {                                 // Sombrero amarillo de ala ancha con cinta coral
+    const amar = plas(0xF5A623, .5), coral = plas(0xE4624A, .5);
+    const copa = new THREE.Mesh(new THREE.LatheGeometry(latheY((y) => .54 * Math.sqrt(Math.max(0, 1 - ((y) / .5) ** 2)) + .02, 0, .5), 56), amar); acc.add(copa);
+    const ala = new THREE.Mesh(new THREE.LatheGeometry([[.5, .0], [.75, -.02], [.95, .02], [1.02, .07], [1.0, .1], [.93, .06], [.74, .02], [.5, .03]].map(([x, y]) => new THREE.Vector2(x, y)), 64), amar); acc.add(ala);
+    const cinta = new THREE.Mesh(new THREE.CylinderGeometry(.555, .56, .13, 56, 1, true), coral); cinta.position.y = .1; acc.add(cinta);
+    const lazo = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, .06), coral); lazo.position.set(.3, .1, .47); lazo.rotation.y = .55; acc.add(lazo);
+    acc.position.set(0, 2.22, 0); acc.rotation.z = -.12; acc.rotation.x = .06; acc.scale.set(1.05, 1, .95);
+  }
+  if (a === 'gorro') {                                    // Gorro de lana rosado con dobladillo y pompón
+    const rosa = fel(0xF6A6C1), rosa2 = fel(0xF39BB8);
+    const g = new THREE.LatheGeometry(latheY((y) => .74 * Math.sqrt(Math.max(0, 1 - ((y - 0) / .62) ** 2)) + .02, 0, .62, 30), 96), p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), ang = Math.atan2(z, x), w = 1 + .035 * Math.cos(ang * 22); p.setXYZ(k, x * w, y, z * w); }
+    g.computeVertexNormals(); const domo = new THREE.Mesh(g, rosa); acc.add(domo);
+    const cg = new THREE.CylinderGeometry(.8, .78, .26, 96, 3, true), cp = cg.attributes.position;
+    for (let k = 0; k < cp.count; k++) { const x = cp.getX(k), z = cp.getZ(k), ang = Math.atan2(z, x), w = 1 + .05 * Math.max(0, Math.cos(ang * 22)); cp.setXYZ(k, x * w, cp.getY(k), z * w); }
+    cg.computeVertexNormals(); const dob = new THREE.Mesh(cg, rosa2); dob.position.y = .02; acc.add(dob);
+    const borde = new THREE.Mesh(new THREE.TorusGeometry(.8, .05, 12, 96), rosa2); borde.rotation.x = Math.PI / 2; borde.position.y = .15; acc.add(borde);
+    const pg = new THREE.IcosahedronGeometry(.2, 4), pp = pg.attributes.position;
+    for (let k = 0; k < pp.count; k++) { const v = new THREE.Vector3(pp.getX(k), pp.getY(k), pp.getZ(k)); v.multiplyScalar(1 + .14 * Math.abs(Math.sin(v.x * 60) * Math.sin(v.y * 60) * Math.sin(v.z * 60))); pp.setXYZ(k, v.x, v.y, v.z); }
+    pg.computeVertexNormals(); const pom = new THREE.Mesh(pg, rosa); pom.position.y = .74; acc.add(pom);
+    acc.position.set(0, 1.86, 0); acc.rotation.z = -.08; acc.scale.set(1, 1, .9);
+  }
+  if (a === 'casco') {                                    // Casco de astronauta: esfera grande y gruesa, visor de vidrio, aro y cuello naranjas
+    const blanco = plas(0xF4F4F2, .32), nar = plas(0xF39A1E, .38);
+    const R = 1.16, C = 1.6, YC = 1.02, tMax = Math.acos((YC - C) / R);    // el cuello queda abajo, la cabeza entera adentro
+    const VW = .82, T0 = Math.PI * .27, T1 = Math.PI * .58, TC = (T0 + T1) / 2, TH = (T1 - T0) / 2;
+    const enVisor = (ph, th) => ((ph - Math.PI / 2) / VW) ** 4 + ((th - TC) / TH) ** 4 < 1;
+    const sg = new THREE.SphereGeometry(R, 72, 48, 0, Math.PI * 2, 0, tMax), sp = sg.attributes.position, idx = sg.index.array, keep = [];
+    const angulos = (k) => { const x = sp.getX(k), y = sp.getY(k), z = sp.getZ(k); return [Math.atan2(z, -x), Math.acos(Math.max(-1, Math.min(1, y / R)))]; };
+    for (let k = 0; k < idx.length; k += 3) { let ph = 0, th = 0; for (let q = 0; q < 3; q++) { const [a1, a2] = angulos(idx[k + q]); ph += (a1 < -Math.PI / 2 ? a1 + Math.PI * 2 : a1) / 3; th += a2 / 3; } if (!enVisor(ph, th)) keep.push(idx[k], idx[k + 1], idx[k + 2]); }
+    sg.setIndex(keep); sg.computeVertexNormals(); const cas = new THREE.Mesh(sg, blanco); cas.position.y = C; acc.add(cas);
+    const vg = new THREE.SphereGeometry(R - .01, 48, 32, Math.PI / 2 - VW - .05, (VW + .05) * 2, T0 - .05, (TH + .05) * 2);
+    const vidrio = new THREE.Mesh(vg, new THREE.MeshPhysicalMaterial({ color: 0x2B4C8C, transparent: true, opacity: .28, roughness: .04, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide })); vidrio.position.y = C; acc.add(vidrio);
+    const borde = []; for (let k = 0; k < 96; k++) { const t = k / 96 * Math.PI * 2, c = Math.cos(t), s2 = Math.sin(t); const ph = Math.PI / 2 + VW * Math.sign(c) * Math.abs(c) ** .5, th = TC + TH * Math.sign(s2) * Math.abs(s2) ** .5; borde.push(new THREE.Vector3(-R * Math.cos(ph) * Math.sin(th), C + R * Math.cos(th), R * Math.sin(ph) * Math.sin(th))); }
+    acc.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(borde, true), 192, .08, 12, true), nar));
+    const cuello = new THREE.Mesh(new THREE.TorusGeometry(R * Math.sin(tMax) + .02, .14, 18, 64), nar); cuello.rotation.x = Math.PI / 2; cuello.position.y = YC; acc.add(cuello);
+    [-1, 1].forEach((sgn) => { const per = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .1, 28), nar); per.rotation.z = Math.PI / 2; per.position.set(sgn * (R + .03), C - .05, -.05); acc.add(per); });
+    const asa = new THREE.Mesh(new THREE.TorusGeometry(.12, .035, 10, 24), blanco); asa.position.set(R + .08, C - .28, -.05); asa.rotation.y = Math.PI / 2; acc.add(asa);
+  }
+  if (a === 'audifonos') {                                // Audífonos rosados, gruesos
+    const rosa = plas(0xF47FB0, .4), rosaClaro = plas(0xFFC3DA, .55);
+    const banda = new THREE.Mesh(new THREE.TorusGeometry(.94, .11, 18, 56, Math.PI), rosa); banda.position.y = 1.6; banda.scale.set(1, 1.02, 1.5); acc.add(banda);
+    [-1, 1].forEach((sg) => { const cop = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .24, 40), rosa); cop.rotation.z = Math.PI / 2; cop.position.set(sg * .98, 1.56, 0); acc.add(cop);
+      const coj = new THREE.Mesh(new THREE.TorusGeometry(.25, .1, 16, 36), rosaClaro); coj.rotation.y = Math.PI / 2; coj.position.set(sg * .86, 1.56, 0); acc.add(coj);
+      const tapa = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .06, 36), rosaClaro); tapa.rotation.z = Math.PI / 2; tapa.position.set(sg * 1.12, 1.56, 0); acc.add(tapa);
+      const cl = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .12, 8, 16), rosa); cl.position.set(sg * .95, 1.92, 0); acc.add(cl); });
+  }
+  if (a === 'bufanda') {                                  // Bufanda navideña: roja con zigzag blanco y copos de nieve en las puntas
+    const rojo = fel(0xD8262C), blanco = fel(0xF6F1E7);
+    const vuelta = new THREE.Mesh(new THREE.TorusGeometry(.93, .16, 18, 64), rojo); vuelta.rotation.x = Math.PI / 2; vuelta.scale.set(1, .9, 1); vuelta.position.y = 1.2; acc.add(vuelta);
+    const nudo = new THREE.Mesh(new THREE.SphereGeometry(.19, 20, 14), rojo); nudo.scale.set(1.2, .9, .8); nudo.position.set(.2, 1.15, .76); acc.add(nudo);
+    const copo = (r) => { const g = new THREE.Group(); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.018, r * 2, .02), blanco); b.rotation.z = k * Math.PI / 3; g.add(b); [-1, 1].forEach((sgn) => { for (const d of [r * .55]) { const ra = new THREE.Mesh(new THREE.BoxGeometry(.014, r * .45, .02), blanco); const ang = k * Math.PI / 3; ra.position.set(-Math.sin(ang) * d * sgn, Math.cos(ang) * d * sgn, 0); ra.rotation.z = ang + .7; g.add(ra); const rb = ra.clone(); rb.rotation.z = ang - .7; g.add(rb); } }); } return g; };
+    [[.06, -.08], [.36, .1]].forEach(([x, ang]) => { const cola = new THREE.Group(); const W = .3, L = .78;
+      const tira = new THREE.Mesh(new THREE.BoxGeometry(W, L, .08, 2, 8, 1), rojo); tira.position.y = -L / 2; cola.add(tira);
+      for (let q = 0; q < 6; q++) { const zz = new THREE.Mesh(new THREE.BoxGeometry(.075, .02, .02), blanco); zz.position.set(-W / 2 + .03 + q * .05, -.2 + (q % 2 ? .025 : -.025), .045); zz.rotation.z = q % 2 ? -.8 : .8; cola.add(zz); }
+      const cp = copo(.085); cp.position.set(0, -.42, .045); cola.add(cp);
+      for (let q = 0; q < 6; q++) { const zz = new THREE.Mesh(new THREE.BoxGeometry(.075, .02, .02), blanco); zz.position.set(-W / 2 + .03 + q * .05, -.62 + (q % 2 ? .025 : -.025), .045); zz.rotation.z = q % 2 ? -.8 : .8; cola.add(zz); }
+      for (let q = 0; q < 5; q++) { const fl = new THREE.Mesh(new THREE.BoxGeometry(.045, .07, .08), rojo); fl.position.set(-W / 2 + .03 + q * .06, -L - .03, 0); cola.add(fl); }
+      cola.position.set(x, 1.12, .82); cola.rotation.z = ang; cola.rotation.x = -.16; acc.add(cola); });
+  }
+  if (a === 'corbatin') {                                // Corbatín verde limón, acolchado y con volumen (alas que se angostan al nudo)
+    const lima = plas(0xC6EA3A, .42), lima2 = plas(0xAFD52A, .45);
+    const ala = new THREE.Shape(); ala.moveTo(0, .06); ala.bezierCurveTo(.12, .2, .3, .24, .36, .12); ala.bezierCurveTo(.4, .04, .4, -.04, .36, -.12); ala.bezierCurveTo(.3, -.24, .12, -.2, 0, -.06); ala.closePath();
+    const g = new THREE.ExtrudeGeometry(ala, { depth: .14, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 10, curveSegments: 32, steps: 2 }); g.translate(0, 0, -.07);
+    const p = g.attributes.position;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), t = Math.min(1, Math.max(0, x / .38)); p.setY(k, p.getY(k) * (.42 + .58 * Math.pow(t, .7))); p.setZ(k, p.getZ(k) * (.55 + .45 * Math.sin(Math.PI * Math.min(1, t * 1.15)))); }
+    g.computeVertexNormals();
+    const yC = .98, zC = surfZ(0, yC) + .13;
+    [-1, 1].forEach((sg) => { const m = new THREE.Mesh(g, lima); m.scale.set(sg * 1.02, 1.02, 1.02); m.position.set(sg * .05, yC, zC); m.rotation.y = sg * -.38; m.rotation.z = sg * .06; acc.add(m); });
+    const nudo = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 18), lima2); nudo.scale.set(.9, 1.1, .9); nudo.position.set(0, yC, zC + .06); acc.add(nudo);
+  }
+  if (a === 'hoodie') {                                   // Hoodie naranja con capucha atrás, cierre y bolsillos
+    const nar = fel(0xF07A2B), nar2 = fel(0xE06A1E), cierre = plas(0xD9D6D2, .3);
+    acc.add(funda(nar));
+    acc.add(aro(ROPA_BOT + .02, .06, nar2)); acc.add(aro(ROPA_TOP, .07, nar2));
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(.92, 48, 32, Math.PI, Math.PI, Math.PI * .18, Math.PI * .6), nar); cap.scale.set(1, 1.05, .62); cap.position.set(0, 1.62, -.22); acc.add(cap);
+    const capB = new THREE.Mesh(new THREE.TorusGeometry(.9, .06, 12, 48, Math.PI), nar2); capB.rotation.x = Math.PI / 2 + .25; capB.rotation.z = Math.PI; capB.position.set(0, 1.25, -.02); capB.scale.set(1, .62, 1); acc.add(capB);
+    acc.add(sobreRopa(rect(-.018, ROPA_BOT, .018, ROPA_TOP), .01, cierre, .015));
+    [-1, 1].forEach((sgn) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.035, .2, 6, 12), nar2); b.position.set(sgn * .33, .68, zRopa(sgn * .33, .68) + .02); b.rotation.z = sgn * .5; acc.add(b); });
+  }
+  if (a === 'saco') {                                     // Saco negro con camisa blanca, corbata roja y botones dorados
+    const saco = new THREE.MeshPhysicalMaterial({ color: 0x2A2C31, roughness: .55, sheen: .6, sheenColor: new THREE.Color(0x5A5E68), side: THREE.DoubleSide }), blanco = plas(0xF7F7F5, .5), rojo = plas(0xD9262B, .4), oro = plas(0xF1C232, .3);
+    acc.add(funda(saco));
+    const v = new THREE.Shape(); v.moveTo(-.3, ROPA_TOP); v.lineTo(.3, ROPA_TOP); v.lineTo(0, .7); v.closePath(); acc.add(sobreRopa(v, .02, blanco, .01));
+    [-1, 1].forEach((sgn) => { const c = new THREE.Shape(); c.moveTo(0, ROPA_TOP + .02); c.lineTo(sgn * .3, ROPA_TOP + .02); c.lineTo(sgn * .12, ROPA_TOP - .16); c.closePath(); acc.add(sobreRopa(c, .045, blanco, .015));
+      const sol = new THREE.Shape(); sol.moveTo(sgn * .3, ROPA_TOP); sol.lineTo(sgn * .42, ROPA_TOP - .05); sol.lineTo(sgn * .05, .68); sol.lineTo(sgn * .02, .72); sol.closePath(); acc.add(sobreRopa(sol, .035, saco, .015)); });
+    const corb = new THREE.Shape(); corb.moveTo(-.05, ROPA_TOP - .06); corb.lineTo(.05, ROPA_TOP - .06); corb.lineTo(.07, .78); corb.lineTo(0, .72); corb.lineTo(-.07, .78); corb.closePath(); acc.add(sobreRopa(corb, .06, rojo, .02));
+    const nudo = new THREE.Mesh(new THREE.SphereGeometry(.055, 16, 12), rojo); nudo.scale.set(1.1, .9, .6); nudo.position.set(0, ROPA_TOP - .05, zRopa(0, ROPA_TOP - .05) + .1); acc.add(nudo);
+    [.6, .5].forEach((y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.045, 16, 12), oro); b.position.set(.09, y, zRopa(.09, y) + .05); acc.add(b); });
+  }
+  bodyG.add(acc); accG = acc;
+  if (opts.solo) { bodyG.remove(acc); const ic = iconoPrenda(a); bodyG.add(ic); accG = ic; }
+}
 
 // ---------- Caras ----------
 const face = new THREE.Group(); bodyG.add(face);
@@ -46868,9 +47249,10 @@ function idleAct(T, dt, mood) {
   let burst = 0, baseFace = opts.face || 'contento';
   const clock = new THREE.Clock(); let T = 0, vivo = true, raf = 0;
   const tmpV = new THREE.Vector3();
-  let blinkAt = 1.5, blinkT = -1;
+  let blinkAt = 1.5, blinkT = -1, acum = 0, enPantalla = true;
+  const io = new IntersectionObserver((e) => { enPantalla = e[0].isIntersecting; }); io.observe(stage);
   function dispose() {
-    if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); vivos--;
+    if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); vivos--;
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     M.body.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();
     try { renderer.forceContextLoss(); } catch (e) {}
@@ -46879,9 +47261,11 @@ function idleAct(T, dt, mood) {
   function loop() {
     if (!vivo) return;
     if (!stage.isConnected) { dispose(); return; }
-    raf = requestAnimationFrame(loop);
-    if (document.hidden) { clock.getDelta(); return; }
-    const dt = Math.min(.05, clock.getDelta()); T += dt;
+    if (!opts.foto) raf = requestAnimationFrame(loop);
+    // Liviano: máximo 30 cuadros por segundo y en pausa si la pestaña está oculta o Polito no se ve.
+    acum += clock.getDelta(); if (opts.foto) acum = 1 / 30;
+    if (!opts.foto && (document.hidden || !enPantalla || acum < 1 / 30)) { if (document.hidden || !enPantalla) acum = 0; return; }
+    const dt = Math.min(.05, acum); acum = 0; T += dt;
     if (mouseIn) { ray.setFromCamera(mouse, camera); hover = ray.intersectObject(root, true).length > 0; const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.3); mouseW = ray.ray.intersectPlane(pl, tmpV.clone()); if (mouseW) mouseW.sub(root.position); }
     if (interactivo) stage.style.cursor = hover ? 'pointer' : '';
     const mood = baseFace;
@@ -46896,7 +47280,8 @@ function idleAct(T, dt, mood) {
     } else if (hover) {
       hoverT += dt; scream = hoverT > .1; f = scream ? 'grito' : mood; const k = scream ? 1 : 0; act = null;
       tg = { sx: 1.04 + Math.sin(T * 38) * .02 * k, sy: .97 + Math.sin(T * 41) * .03 * k, rot: Math.sin(T * 33) * 3 * k, dx: homeX + Math.sin(T * 47) * .03 * k, dy: 0, arm: 1.3 + Math.sin(T * 24) * .5, armR: 1.1 + Math.sin(T * 21) * .6, legL: Math.max(0, Math.sin(T * 16)) * .5, legR: -Math.max(0, Math.sin(T * 16 + Math.PI)) * .3, wig: scream ? .45 : 0, face: 0 };
-    } else { hoverT = 0; tg = idleAct(T, dt, FACES[mood] && IDLE0[mood] ? mood : mood); }
+    } else { hoverT = 0; const habia = !!act; tg = idleAct(T, dt, mood);
+      if (quieto) { if (habia && !act) nextAct = 14 + Math.random() * 10; if (!act) { const [, , tl, sag] = IDLE[mood]; Object.assign(tg, { sx: 1, sy: sag, rot: tl, dy: 0, arm: .3, armR: 0 }); } } }
     if (calm) Object.assign(tg, { sx: 1, sy: 1, rot: 0, dy: 0, wig: 0 });
     setFace(f); buildFx(f);
     const sx = spring('sx', tg.sx, dt, 240, 13), sy = spring('sy', tg.sy, dt, 240, 13), rot = spring('rot', tg.rot, dt, 160, 14), dx = spring('dx', tg.dx, dt, 300, 18), dy = spring('dy', tg.dy, dt, 260, 15);
@@ -46918,26 +47303,51 @@ function idleAct(T, dt, mood) {
     else if (bodyMesh.userData.dirty) { arr.set(basePos); pos.needsUpdate = true; bodyGeo.computeVertexNormals(); bodyMesh.userData.dirty = false; }
     { const k = .71, y = 1.72; face.position.set(Math.sin(y * 4.2 + T * 11) * wig * .09 * k, Math.cos(T * 9) * wig * .035 * k, Math.cos(y * 3.6 + T * 10) * wig * .06 * k); }
     bodyMesh.position.set(scream ? (Math.random() - .5) * .02 : 0, 0, 0);
-    const look = mouseW ? [clamp(mouseW.x * .03, -.035, .035), clamp((mouseW.y - 1.78) * .03, -.025, .025)] : [Math.sin(T * .7) * .025, Math.sin(T * .43) * .012];
+    const look = mouseW ? [clamp(mouseW.x * .03, -.035, .035), clamp((mouseW.y - 1.78) * .03, -.025, .025)] : quieto ? [0, 0] : [Math.sin(T * .7) * .025, Math.sin(T * .43) * .012];
     const lx = spring('lx', look[0], dt, 120, 14), ly = spring('ly', look[1], dt, 120, 14);
     pupils.forEach((p) => { const b0 = p.userData.base; if (tg.spinEyes) p.position.set(b0.x + Math.cos(T * 14) * .035, b0.y + Math.sin(T * 14) * .035, b0.z); else p.position.set(b0.x + lx, b0.y + ly, b0.z); });
     blinkAt -= dt; if (blinkAt <= 0 && blinkT < 0) { blinkT = .14; blinkAt = 2.5 + Math.random() * 3; }
     let bs = 1; if (blinkT >= 0) { blinkT -= dt; bs = Math.max(.08, Math.abs(blinkT / .07 - 1)); }
     eyesBlink.forEach((e) => { e.scale.set(eyeS, eyeS * bs, 1); if (e.userData.spin) e.userData.spin.rotation.z = T * 6; });
     burst += (0 - burst) * Math.min(1, dt * 5);
-    animFx(calm ? 0 : T, mouseW, burst);
+    // ¿Hay algo moviéndose? Si no, no se vuelve a dibujar (ahorra tarjeta gráfica y batería).
+    let vel = 0; for (const k in S) vel += Math.abs(S[k][1]);
+    const activo = !quieto || opts.foto || spT >= 0 || hover || act || blinkT >= 0 || vel > .02 || burst > .01 || T < 1.5;
+    if (!activo) return;
+    Tfx += dt;
+    animFx(calm ? 0 : Tfx, mouseW, burst);
     renderer.render(scene, camera);
+  }
+  // Solo el accesorio, flotando (fotos de la tienda y del armario): se esconde a Polito y se encuadra la prenda.
+  if (opts.solo && accG) {
+    bodyMesh.visible = false; face.visible = false; fxG.visible = false; shadow.visible = false;
+    [armL, armR, legL, legR].forEach((o) => { o.visible = false; });
+    root.updateMatrixWorld(true);
+    const deCabeza = false;
+    // luz de estudio pareja para los íconos
+    rim.intensity = .35; rim2.intensity = .15; key.intensity = 2.3; const fill = new THREE.DirectionalLight(0xffffff, .9); fill.position.set(2, 2, 6); scene.add(fill);
+    root.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(accG), c = caja.getCenter(new THREE.Vector3()), tam = caja.getSize(new THREE.Vector3()).length();
+    const dist = tam / (2 * Math.tan(camera.fov * Math.PI / 360)) * .92;
+    camera.position.set(c.x, c.y + tam * (deCabeza ? .12 : .02), c.z + dist); camera.lookAt(c);
   }
   resize(); loop();
   if (opts.special) setTimeout(() => fire(opts.special), 350);
-  return { setFace: (k) => { if (FACES[k]) baseFace = k; }, fire, dispose };
+  return { setFace: (k) => { if (FACES[k]) baseFace = k; }, fire, dispose, captura: (tipo, q) => { for (let i = 0; i < 3; i++) loop(); return renderer.domElement.toDataURL(tipo || 'image/png', q); } };
 }
 function mount(el, opts) {
   if (!el || el.__polito) return el && el.__polito;
   if (vivos >= 6) return null;
   try { const h = create(el, opts); el.__polito = h; return h; } catch (e) { console.warn('[Polito 3D]', e); return null; }
 }
-window.Polito3D = { mount, get vivos() { return vivos; } };
+// Foto fija de Polito (para el armario y la tienda): un solo dibujo, sin animación; se borra al terminar.
+function foto(opts, size = 160, tipo, calidad) {
+  const el = document.createElement('div'); el.style.cssText = `position:fixed;left:-9999px;top:0;width:${size}px;height:${size}px`; document.body.appendChild(el);
+  try { const h = create(el, Object.assign({}, opts, { interactive: false, foto: true })); const url = h.captura(tipo, calidad); h.dispose(); return url; } catch (e) { console.warn('[Polito foto]', e); return ''; } finally { el.remove(); }
+}
+// Cambia DISENO cada vez que se rediseñe a Polito o a sus prendas: las fotos guardadas (Tripulación, armario) se rehacen solas.
+const DISENO = '600.1';
+window.Polito3D = { mount, foto, version: DISENO, get vivos() { return vivos; } };
 window.dispatchEvent(new Event('polito3d-ready'));
 
 </script>
