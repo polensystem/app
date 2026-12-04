@@ -2815,6 +2815,14 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 .pl-seg>button.on{color:#fff}
 .pl-ball{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#1C1F23;box-shadow:0 8px 18px -10px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.34,1.25,.5,1),width .5s cubic-bezier(.34,1.25,.5,1),height .3s ease,opacity .2s}
 @media (prefers-reduced-motion:reduce){.pl-ball{transition:none}}
+/* Selector general v647: el select cerrado con flecha de línea, sin emojis */
+select:not([multiple]):not([size]):not([data-nativo]){-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235F6570' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px 12px!important;padding-right:28px!important;cursor:pointer}
+#vc-pop .ps-ic{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#3A3F47;box-shadow:inset 0 0 0 1px rgba(28,31,35,.08)}
+#vc-pop .vc-l button.on .ps-ic{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+#vc-pop .vc-l button.kb{background:rgba(28,31,35,.07)}
+#vc-pop .vc-l button.on.kb{background:#1C1F23}
+#vc-pop .vc-l button[disabled]{opacity:.4;cursor:default}
+#vc-pop .ps-g{font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:#8A9099;padding:8px 12px 2px}
 /* Selector «Ver Polen System de…» v645 */
 .vc-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.78);color:#5F6570;font:400 13px var(--font);cursor:pointer;box-shadow:0 10px 26px -20px rgba(28,31,35,.35);transition:background .2s,transform .2s}
 .vc-btn:hover{background:#fff}.vc-btn b{font-weight:650;color:#1C1F23;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5776,7 +5784,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 646;
+const APP_VERSION = 647;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -21227,6 +21235,108 @@ function _renderMiTrabajoEnvuelto(){
   if(slot) slot.innerHTML = puede ? _mtSelectorHTML() : '';
   try{ _pillAnimar(document.getElementById('mi-trabajo-module')); }catch(e){}
 }
+
+// ════════════════════════════════════════════════════════════════════════
+// Selector general v647: TODOS los menús desplegables (<select>) abren el menú de vidrio
+// de Polen (como «Ver Polen System de…»). Personas → foto; objetos → ícono de línea.
+// Los emojis de las opciones se cambian por íconos vectoriales. En celular se deja el nativo.
+// Para dejar un select con el menú del sistema: data-nativo.
+// ════════════════════════════════════════════════════════════════════════
+(function(){
+  const P=d=>`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const DOT=c=>`<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="${c}"/></svg>`;
+  const IC={
+    users:P('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.3.2 4 1.8 4.5 4.6"/>'),
+    user:P('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.7-6 7.5-6s6.7 2.2 7.5 6"/>'),
+    hand:P('<path d="M3 12l4-4 3 2 3-3 4 1 4 4"/><path d="M7 8l5 5c.8.8 2 .8 2.8 0M10 11l3 3c.8.8 2 .8 2.8 0l2-2"/><path d="M3 12l5 5c.8.8 2 .8 2.8 0"/>'),
+    phone:P('<path d="M5 4h3.5l1.6 4-2.2 1.4a11 11 0 0 0 6.7 6.7l1.4-2.2 4 1.6V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'),
+    chat:P('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/>'),
+    mail:P('<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>'),
+    tool:P('<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5l3-3"/>'),
+    file:P('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/>'),
+    palette:P('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.9 1.4-1.9-.5-1.3.4-2.6 1.8-2.6H17a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>'),
+    cake:P('<path d="M4 20.5h16M5 20.5v-6.5h14v6.5"/><path d="M5 16.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0"/><path d="M12 14v-3M12 8.5c.9-.8.9-1.8 0-3-.9 1.2-.9 2.2 0 3z"/>'),
+    pencil:P('<path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/>'),
+    gear:P('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
+    star:P('<path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6L12 16.6l-5.1 2.6 1-5.6-4-3.9 5.6-.8z"/>'),
+    leaf:P('<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>'),
+    box:P('<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>'),
+    alert:P('<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>'),
+    bolt:P('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>'),
+    calendar:P('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'),
+    briefcase:P('<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5h6v2M3.5 12.5h17"/>'),
+    target:P('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>'),
+    aire:DOT('#3B6FD8'), agua:DOT('#1E9C8F'), tierra:DOT('#9A6A1E'), fuego:DOT('#E2613F'),
+    rojo:DOT('#E2613F'), amarillo:DOT('#F2C14E'), verde:DOT('#5BB85D'), azul:DOT('#3B6FD8'), gris:DOT('#9AA0A6'), naranja:DOT('#F08A3C'), morado:DOT('#8C6FE0')
+  };
+  const EMO=[[/👥/,'users'],[/👤/,'user'],[/🤝/,'hand'],[/📞|☎/,'phone'],[/💬|🗨/,'chat'],[/✉|📧|📨/,'mail'],[/🛠|🔧|🔨/,'tool'],[/📄|📃|📝/,'file'],[/🎨/,'palette'],[/🍰|🎂|🧁/,'cake'],[/✏|🖊|✍/,'pencil'],[/⚙/,'gear'],[/⭐|🌟/,'star'],[/🌿|🍃/,'leaf'],[/📦/,'box'],[/🆘|⚠|🚨/,'alert'],[/⚡/,'bolt'],[/📅|🗓/,'calendar'],[/💼/,'briefcase'],[/🎯/,'target'],
+    [/🌬|💨/,'aire'],[/💧/,'agua'],[/🌱/,'tierra'],[/🔥/,'fuego'],[/🔴/,'rojo'],[/🟡/,'amarillo'],[/🟢/,'verde'],[/🔵/,'azul'],[/⚪|⚫/,'gris'],[/🟠/,'naranja'],[/🟣/,'morado']];
+  const RX_EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2607}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+  const PALABRA={todos:'users',todas:'users','todas las personas':'users',aire:'aire',agua:'agua',tierra:'tierra',fuego:'fuego',alta:'rojo',media:'amarillo',baja:'verde'};
+  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+  // Limpia emojis de las opciones (los guarda como ícono en data-ic)
+  function limpiar(sel){
+    if(sel.dataset.psOk===String(sel.options.length)) return;
+    [...sel.options].forEach(o=>{ if(o.dataset.psT!=null && o.textContent===o.dataset.psT) return;
+      const t=o.textContent; if(!RX_EMO.test(t)){ RX_EMO.lastIndex=0; o.dataset.psT=t; return; } RX_EMO.lastIndex=0;
+      const hit=EMO.find(([re])=>re.test(t)); if(hit) o.dataset.ic=hit[1];
+      const limpio=t.replace(RX_EMO,'').replace(/\s{2,}/g,' ').trim(); o.textContent=limpio||t; o.dataset.psT=o.textContent; });
+    sel.dataset.psOk=String(sel.options.length);
+  }
+  function persona(o){ const ms=appData&&appData.members||[]; const v=o.value, t=norm(o.textContent);
+    return ms.find(m=>m&&m.id===v) || (t ? ms.find(m=>m&&(norm(m.apodo)===t||norm(m.nombre)===t)) : null) || null; }
+  function icono(o){ if(o.dataset.ic&&IC[o.dataset.ic]) return IC[o.dataset.ic]; const k=PALABRA[norm(o.textContent)]; return k?IC[k]:''; }
+  function abrir(sel){
+    const viejo=document.getElementById('vc-pop'); if(viejo){ const era=viejo._sel===sel; viejo._cerrar(); if(era) return; }
+    limpiar(sel);
+    const ops=[...sel.options]; const conPersona=ops.map(persona); const hayGente=conPersona.filter(Boolean).length>=2;
+    const pop=document.createElement('div'); pop.id='vc-pop'; pop.className='ps-pop'; pop.setAttribute('role','listbox'); pop._sel=sel;
+    let html='', grupo=null;
+    ops.forEach((o,i)=>{ if(o.hidden) return;
+      const g=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement:null;
+      if(g!==grupo){ grupo=g; if(g) html+=`<div class="ps-g">${escapeHtml(g.label||'')}</div>`; }
+      const m=conPersona[i]; const on=o.selected;
+      const ic = m ? _vcFoto(m,24) : (icono(o) ? `<span class="ps-ic">${icono(o)}</span>` : (hayGente?`<span class="ps-ic">${IC.user}</span>`:''));
+      html+=`<button type="button" role="option" aria-selected="${on}" class="${on?'on':''}" data-i="${i}" ${o.disabled?'disabled':''}>${ic}<span>${escapeHtml(o.textContent)}</span>${on?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>':''}</button>`; });
+    pop.innerHTML=`${ops.length>9?'<input class="vc-q" placeholder="Buscar…" aria-label="Buscar">':''}<div class="vc-l">${html}</div>`;
+    document.body.appendChild(pop);
+    const r=sel.getBoundingClientRect(); const W=Math.min(innerWidth-16, Math.max(220, r.width));
+    pop.style.width=W+'px'; pop.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left))+'px';
+    const abajo = innerHeight-r.bottom > 300 || r.top < innerHeight-r.bottom;
+    if(abajo){ pop.style.top=(r.bottom+6)+'px'; pop.style.maxHeight=Math.max(160,innerHeight-r.bottom-16)+'px'; } else { pop.style.bottom=(innerHeight-r.top+6)+'px'; pop.style.maxHeight=Math.max(160,r.top-16)+'px'; pop.classList.add('arriba'); }
+    requestAnimationFrame(()=>{ pop.classList.add('vis'); const on=pop.querySelector('button.on'); if(on) on.scrollIntoView({block:'nearest'}); });
+    const cerrar=()=>{ document.removeEventListener('mousedown',fuera,true); document.removeEventListener('keydown',tecla,true); window.removeEventListener('scroll',alScroll,true); pop.classList.remove('vis'); setTimeout(()=>pop.remove(),180); };
+    const fuera=e=>{ const t=e.composedPath?e.composedPath()[0]:e.target; if(!pop.contains(t) && t!==sel) cerrar(); };
+    const items=()=>[...pop.querySelectorAll('.vc-l button:not([disabled])')].filter(b=>b.style.display!=='none');
+    let foco=-1; const marcar=k=>{ const L=items(); if(!L.length) return; foco=(k+L.length)%L.length; L.forEach((b,j)=>b.classList.toggle('kb',j===foco)); L[foco].scrollIntoView({block:'nearest'}); };
+    const tecla=e=>{ if(e.key==='Escape'){ e.preventDefault(); cerrar(); sel.focus(); }
+      else if(e.key==='ArrowDown'){ e.preventDefault(); marcar(foco+1); } else if(e.key==='ArrowUp'){ e.preventDefault(); marcar(foco-1); }
+      else if(e.key==='Enter'){ const L=items(); if(foco>=0&&L[foco]){ e.preventDefault(); L[foco].click(); } } };
+    const alScroll=e=>{ if(!pop.contains(e.target)) cerrar(); };
+    pop._cerrar=cerrar;
+    setTimeout(()=>{ document.addEventListener('mousedown',fuera,true); document.addEventListener('keydown',tecla,true); window.addEventListener('scroll',alScroll,true); },0);
+    pop.querySelectorAll('.vc-l button[data-i]').forEach(b=>b.onclick=()=>{ const o=ops[+b.dataset.i]; cerrar(); if(!o||o.disabled) return;
+      if(sel.value!==o.value || sel.selectedIndex!==+b.dataset.i){ sel.selectedIndex=+b.dataset.i; sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); } sel.focus({preventScroll:true}); });
+    const q=pop.querySelector('.vc-q'); if(q){ q.focus(); q.oninput=()=>{ const t=norm(q.value); pop.querySelectorAll('.vc-l button').forEach(b=>{ b.style.display = !t || norm(b.textContent).includes(t) ? '' : 'none'; }); pop.querySelectorAll('.ps-g').forEach(g=>g.style.display=t?'none':''); foco=-1; }; }
+  }
+  const tactil = ()=> window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+  document.addEventListener('mousedown',e=>{
+    if(e.button!==0 || tactil()) return;
+    const t=e.composedPath?e.composedPath()[0]:e.target; const sel=t&&t.closest?t.closest('select'):null;
+    if(!sel || sel.multiple || sel.size>1 || sel.disabled || sel.hasAttribute('data-nativo')) return;
+    e.preventDefault(); sel.focus({preventScroll:true}); abrir(sel);
+  },true);
+  // Teclado: espacio / Alt+↓ abren el menú propio
+  document.addEventListener('keydown',e=>{ const t=e.composedPath?e.composedPath()[0]:e.target; if(!t||t.tagName!=='SELECT'||t.multiple||t.hasAttribute('data-nativo')) return;
+    if(e.key===' '||(e.altKey&&e.key==='ArrowDown')){ e.preventDefault(); abrir(t); } },true);
+  // Limpia emojis también en el select cerrado, cada vez que se dibuja algo nuevo
+  let pend=false; const barrer=()=>{ pend=false; document.querySelectorAll('select:not([multiple])').forEach(s=>{ try{ limpiar(s); }catch(e){} }); };
+  const obs=new MutationObserver(()=>{ if(!pend){ pend=true; requestAnimationFrame(barrer); } });
+  const iniciar=()=>{ barrer(); obs.observe(document.body,{childList:true,subtree:true}); };
+  if(document.body) iniciar(); else document.addEventListener('DOMContentLoaded',iniciar);
+  window._psAbrirSelect=abrir;
+})();
+
 // Píldora de vistas (estilo Polen Labs): la bola negra viaja desde la vista anterior hasta la elegida.
 window._pillPrev = window._pillPrev || {};
 function _pillAnimar(root){
