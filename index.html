@@ -5681,7 +5681,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 606;
+const APP_VERSION = 607;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11344,6 +11344,7 @@ function _bannerEncSet(e){ _bannerEnc=_bannerEncNorm(e); _bannerEncAplicar(); }
 
 function _bannerFondos(){
   try{
+    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(im=>{ if(im.complete && im.naturalWidth) im.style.opacity = 1; });
     const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
     (appData.banners||[]).forEach((b,i)=>{ const el = slides[i]; if(el && b && b.image) el.style.backgroundImage = 'url("'+String(b.image).replace(/"/g,'%22')+'")'; });
   }catch(e){}
@@ -11362,9 +11363,11 @@ function renderBanners(){
   slidesEl.style.position = 'relative';
   slidesEl.innerHTML = banners.map((b,i) => {
     const isImg = b.image;
-    const bgStyle = isImg ? 'background:#1C1F23 center/cover no-repeat' : `background:${b.bg}`; // v584: el fondo es la misma imagen (nunca negro)
+    const enc = _bannerEncNorm(b.encuadre);
+    // v607: el fondo es la misma imagen con el MISMO encuadre, así nunca se ve una franja distinta mientras carga
+    const bgStyle = isImg ? `background:#1C1F23 ${enc.x}% ${enc.y}%/cover no-repeat` : `background:${b.bg}`;
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
-      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
+      ${isImg ? `<img class="dash-banner-img" src="${b.image}" alt="" draggable="false" decoding="async" onload="this.style.opacity=1" onerror="this.style.display='none'" style="opacity:0;transition:opacity .35s ease;position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:none;object-fit:cover;${_bannerEncCSS(b.encuadre)}">` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
       ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-glass" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(90deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15) 45%,transparent 70%)"></div>` : ''}
       <div class="dash-banner-content">
@@ -11492,11 +11495,14 @@ function previewBannerImage(e){
     img.onload = () => {
       // Reducir a máx. 2400 px de ancho (JPEG) para que no pese de más al guardar
       let w = img.naturalWidth, h = img.naturalHeight, url = ev.target.result;
-      if(w > 2400){
-        const k = 2400 / w; const cv = document.createElement('canvas');
-        cv.width = 2400; cv.height = Math.round(h*k);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        url = cv.toDataURL('image/jpeg', 0.86);
+      // v607: siempre se recomprime (un PNG de 2 MB tardaba en dibujarse y el banner se veía cortado)
+      {
+        const k = Math.min(1, 2400 / w); const cv = document.createElement('canvas');
+        cv.width = Math.round(w*k); cv.height = Math.round(h*k);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#1C1F23'; cx.fillRect(0,0,cv.width,cv.height);
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        const jpg = cv.toDataURL('image/jpeg', 0.86);
+        if(jpg.length < url.length) url = jpg;
       }
       _bannerImageB64 = url;
       document.getElementById('banner-img-thumb').src = url;
