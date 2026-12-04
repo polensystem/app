@@ -5694,7 +5694,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 616;
+const APP_VERSION = 617;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11428,14 +11428,15 @@ function renderBanners(){
   if(_bannerIdx >= banners.length) _bannerIdx = 0;
   _bannerArrancar(false);
 }
-const BANNER_CADA = 3000;
+const BANNER_CADA = 4500;
+let _bannerPausa = false;
 let _bannerUltimo = Date.now();
 function _bannerArrancar(reiniciar){
   if(reiniciar) _bannerUltimo = Date.now();
   if(_bannerTimer) return;
   _bannerTimer = setInterval(()=>{
     const n = (appData.banners||[]).length;
-    if(n < 2 || !document.getElementById('dash-banner-slides')) return;
+    if(n < 2 || _bannerPausa || !document.getElementById('dash-banner-slides')) return;
     if(Date.now() - _bannerUltimo < BANNER_CADA - 150) return;
     _bannerUltimo = Date.now();
     _bannerIdx = (_bannerIdx + 1) % n;   // al llegar al último vuelve al primero
@@ -11449,6 +11450,14 @@ function _bannerMostrar(){
   sl.forEach((e,i)=>e.classList.toggle('active', i===_bannerIdx));
   document.querySelectorAll('#dash-banner-dots .dash-banner-dot').forEach((e,i)=>e.classList.toggle('active', i===_bannerIdx));
 }
+// v617: mientras mantienes presionado el banner, se queda quieto; al soltar vuelve a contar 4.5 s
+(function(){
+  const dentro = ev => ev.target && ev.target.closest && ev.target.closest('#dash-banner-wrap');
+  document.addEventListener('pointerdown', ev=>{ if(dentro(ev)) _bannerPausa = true; }, true);
+  const soltar = ()=>{ if(_bannerPausa){ _bannerPausa = false; _bannerUltimo = Date.now(); } };
+  document.addEventListener('pointerup', soltar, true);
+  document.addEventListener('pointercancel', soltar, true);
+})();
 function goToBanner(idx){
   _bannerIdx = idx;
   _bannerMostrar();
