@@ -1203,6 +1203,12 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
 /* v613: sin aspect-ratio (Safari calculaba mal el alto de la imagen). El alto sale del ancho con padding-top: funciona igual en todos los navegadores y es responsive. */
 #dash-banner-slides{height:0!important;padding-top:20%;aspect-ratio:auto!important;min-height:0!important;width:100%}
 .dash-banner-img{position:absolute;top:0;left:0;right:0;bottom:0;background-repeat:no-repeat;background-size:cover;background-position:50% 50%;pointer-events:none}
+/* v614: vidrio difuminado a la izquierda (color dominante de esa zona de la imagen) para que el texto se lea */
+.dash-banner-blur{position:absolute;top:0;left:0;right:0;bottom:0;background-repeat:no-repeat;background-size:cover;filter:blur(28px) saturate(1.1);transform:scale(1.08);pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 62%);mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 62%)}
+.dash-banner-tint{position:absolute;top:0;left:0;bottom:0;width:72%;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bdom,20,20,20),.85) 0%,rgba(var(--bdom,20,20,20),.72) 32%,rgba(var(--bdom,20,20,20),.3) 66%,rgba(var(--bdom,20,20,20),0) 100%)}
+.dash-banner-content{z-index:3}
+@media (max-width:768px){ .dash-banner-blur{width:100%} .dash-banner-tint{width:95%} }
 .dash-banner-slide{isolation:isolate}
 .dash-banner-slide.active{opacity:1;pointer-events:all;}
 .dash-banner-glass{
@@ -5685,7 +5691,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 613;
+const APP_VERSION = 614;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11346,10 +11352,32 @@ function _bannerEncSet(e){ _bannerEnc=_bannerEncNorm(e); _bannerEncAplicar(); }
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
 })();
 
+const _bannerDom = {};
+// Color dominante de la franja izquierda de la imagen (promedio un poco más oscuro para que el texto blanco se lea)
+function _bannerColorIzq(b, cb){
+  const k=(b.id||'')+':'+(b.image||'').length;
+  if(_bannerDom[k]) return cb(_bannerDom[k]);
+  const im=new Image();
+  im.onload=()=>{ try{
+    const c=document.createElement('canvas'); c.width=24; c.height=12; const x=c.getContext('2d');
+    x.drawImage(im, 0, 0, im.naturalWidth*0.45, im.naturalHeight, 0, 0, 24, 12);
+    const d=x.getImageData(0,0,24,12).data; let r=0,g=0,bl=0,n=0;
+    for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; bl+=d[i+2]; n++; }
+    r/=n; g/=n; bl/=n;
+    const lum=(0.299*r+0.587*g+0.114*bl)/255;
+    const claro=(b.textColor||'#fff').toLowerCase().replace('#','');
+    const textoClaro = claro==='fff'||claro==='ffffff'|| parseInt(claro.length===3?claro.split('').map(h=>h+h).join(''):claro,16) > 0x999999;
+    const f = textoClaro ? Math.min(1, 0.55/Math.max(lum,0.01)) * 0.85 : 1;   // texto claro → fondo algo más oscuro
+    const out=[r,g,bl].map(v=>Math.round(Math.max(0,Math.min(255, textoClaro ? v*f : v + (255-v)*0.35)))).join(',');
+    _bannerDom[k]=out; cb(out);
+  }catch(e){} };
+  im.src=b.image;
+}
 function _bannerFondos(){
   try{
     const bs=appData.banners||[];
-    document.querySelectorAll('#dash-banner-slides .dash-banner-img').forEach(el=>{ const b=bs[+el.dataset.bi]; if(b && b.image) el.style.backgroundImage='url("'+b.image+'")'; });
+    document.querySelectorAll('#dash-banner-slides .dash-banner-img, #dash-banner-slides .dash-banner-blur').forEach(el=>{ const b=bs[+el.dataset.bi]; if(b && b.image){ el.style.backgroundImage='url("'+b.image+'")'; if(el.classList.contains('dash-banner-blur')){ const img=el.parentNode.querySelector('.dash-banner-img'); if(img) el.style.backgroundPosition=img.style.backgroundPosition; } } });
+    document.querySelectorAll('#dash-banner-slides .dash-banner-tint').forEach(el=>{ const b=bs[+el.dataset.bi]; if(b && b.image) _bannerColorIzq(b, c=>{ el.style.setProperty('--bdom', c); }); });
     const slides = document.querySelectorAll('#dash-banner-slides .dash-banner-slide');
     /* v609: ya no se pinta la imagen de fondo en el slide (una sola capa) */
   }catch(e){}
@@ -11373,10 +11401,10 @@ function renderBanners(){
     return `<div class="dash-banner-slide ${i===_bannerIdx?'active':''}" style="${bgStyle}">
       ${isImg ? `<div class="dash-banner-img" data-bi="${i}" style="${_bannerEncCSS(b.encuadre)}"></div>` : ''}
       ${!isImg ? `<div class="dash-banner-glass" style="background:linear-gradient(135deg,rgba(0,0,0,0.15),rgba(0,0,0,0.05))"></div>` : ''}
-      ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-glass" style="backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(90deg,rgba(0,0,0,0.45),rgba(0,0,0,0.15) 45%,transparent 70%)"></div>` : ''}
+      ${(isImg && (b.text||b.subtext)) ? `<div class="dash-banner-blur" data-bi="${i}"></div><div class="dash-banner-tint" data-bi="${i}"></div>` : ''}
       <div class="dash-banner-content">
         <div class="dash-banner-title" style="color:${b.textColor||'#fff'}">${b.text||''}</div>
-        ${b.subtext ? `<div class="dash-banner-sub" style="color:${b.textColor||'#fff'}">${b.subtext}</div>` : ''}
+        ${b.subtext ? `<div class="dash-banner-sub" style="${isImg ? 'color:'+(b.textColor||'#fff')+'!important;opacity:.9!important' : 'color:'+(b.textColor||'#fff')}">${b.subtext}</div>` : ''}
       </div>
     </div>`;
   }).join('');
