@@ -5788,7 +5788,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 648;
+const APP_VERSION = 649;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -47196,6 +47196,13 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-crop .ed-vac{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5F6570;font-size:13px}
 .ed-mod.dz{outline:2px dashed #1C1F23;outline-offset:-10px}
 .ed-mod.dz::after{content:'Suelta el archivo aquí';position:absolute;inset:0;border-radius:34px;background:rgba(215,245,154,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:650;color:#1C1F23;pointer-events:none;z-index:5}
+.ed-idi{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:#F1F2EC}
+.ed-idi .b{position:absolute;left:4px;top:4px;bottom:4px;border-radius:999px;background:#1C1F23;transition:transform .45s cubic-bezier(.34,1.25,.5,1),width .45s cubic-bezier(.34,1.25,.5,1)}
+.ed-idi button{position:relative;z-index:1;height:34px;padding:0 14px;border-radius:999px;border:0;background:none;font:650 12.5px var(--font);color:#5F6570;cursor:pointer;transition:color .3s}
+.ed-idi button.on{color:#fff}.ed-idi button:not(.on):hover{color:#1C1F23}
+.ed-swap{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 4px;font:400 12px var(--font);color:#5F6570;cursor:pointer}
+.ed-swap:hover{color:#1C1F23}
+.ed-f .ed-file+.ed-file{margin-top:6px}
 .ed-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px dashed rgba(28,31,35,.22);background:rgba(255,255,255,.7);font-weight:400}
 .ed-file .ic{width:40px;height:48px;border-radius:8px;background:#1C1F23;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:650;letter-spacing:.04em;flex:none}
 .ed-swb{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 5px;border-radius:999px;border:1px solid rgba(28,31,35,.12);background:#fff;font:inherit;font-size:12.5px;font-weight:650;color:#1C1F23;cursor:pointer}
@@ -47362,7 +47369,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     ED.fuentes.forEach(f=>{ if(!ED.radar[f.id] && f.cache && (f.cache.items||[]).length) ED.radar[f.id]=f.cache.items; });
     ED.cursos=c.data||[]; ED.libros=l.data||[]; ED.sugs=s.data||[];
     ED.conClave=new Set((k.data||[]).map(x=>typeof x==='string'?x:(x.polen_edu_tiene_clave||x)));
-    const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path)].filter(p=>p && !ED.urls[p]);
+    const paths=[...ED.cursos.map(x=>x.imagen_path),...ED.libros.map(x=>x.portada_path),...ED.libros.map(x=>x.archivo_path),...ED.libros.map(x=>x.archivo_en_path)].filter(p=>p && !ED.urls[p]);
     if(paths.length){ const r=await S().storage.from(BUCKET).createSignedUrls(paths, 60*60*6); (r.data||[]).forEach(x=>{ if(x.signedUrl) ED.urls[x.path]=x.signedUrl; }); }
     ED.listo=true;
   }
@@ -47550,7 +47557,15 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   }
   // Vista previa de un libro: portada, sinopsis y botón para abrirlo
   function vistaLibro(l){
-    if(!l) return; const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
+    if(!l) return; const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path];
+    const ues=l.archivo_path&&ED.urls[l.archivo_path], uen=l.archivo_en_path&&ED.urls[l.archivo_en_path];
+    let pref='es'; try{ pref=localStorage.getItem('polen_ed_idioma')||'es'; }catch(e){}
+    const idi = (ues&&uen) ? pref : (uen?'en':'es');
+    const u = (idi==='en'?uen:ues) || ues || uen || url(l.url);
+    const archivo = !!(ues||uen);
+    const ARR='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const selIdioma = (ues&&uen) ? `<div class="ed-idi" role="tablist" aria-label="Idioma"><span class="b"></span><button role="tab" data-idi="es" class="${idi==='es'?'on':''}">Español</button><button role="tab" data-idi="en" class="${idi==='en'?'on':''}">English</button></div>`
+      : (archivo ? `<span class="ed-est" style="background:#F1F2EC">${uen?'Solo en inglés':'Solo en español'}</span>` : '');
     const ov=modal(`<div class="ed-prevl">
       <div class="ed-cover" style="--c:${t.a};--ink:${t.ink};width:180px;height:252px;flex:none;cursor:default;transform:none">${img?pic(img,l):genCover(l)}</div>
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1">
@@ -47558,10 +47573,17 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
         <h3 style="padding:0">${esc(l.titulo)}</h3>
         ${l.autor?`<div style="font-size:14px;color:#4A505C;margin-top:-6px">${esc(l.autor)}</div>`:''}
         <div style="font-size:14.5px;line-height:1.6;color:#2A2E35;white-space:pre-wrap;max-height:300px;overflow:auto">${l.sinopsis?esc(l.sinopsis):'<span style="color:#5F6570">Todavía no tiene sinopsis.</span>'}</div>
-        <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap">${u?`<a class="ed-b" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${l.archivo_path?'Abrir libro':'Ir al enlace'} <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`:'<span style="font-size:13px;color:#5F6570">Sin archivo ni enlace todavía.</span>'}
+        <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap;align-items:center">${selIdioma}${u?`<a class="ed-b" id="ed-abrir" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${archivo?(idi==='en'&&ues&&uen?'Open book':'Abrir libro'):'Ir al enlace'} ${ARR}</a>`:'<span style="font-size:13px;color:#5F6570">Sin archivo ni enlace todavía.</span>'}
         ${puede()?`<button class="ed-b gl" id="ed-ed">Editar</button>`:''}</div>
       </div></div>`, true);
     const e=ov.querySelector('#ed-ed'); if(e) e.onclick=()=>formLibro(l);
+    const sw=ov.querySelector('.ed-idi');
+    if(sw){ const ball=sw.querySelector('.b'), ab=ov.querySelector('#ed-abrir');
+      const mover=(bt,anim)=>{ if(!anim) ball.style.transition='none'; ball.style.width=bt.offsetWidth+'px'; ball.style.transform=`translateX(${bt.offsetLeft-4}px)`; if(!anim){ void ball.offsetWidth; ball.style.transition=''; } };
+      requestAnimationFrame(()=>mover(sw.querySelector('button.on'),false));
+      sw.querySelectorAll('[data-idi]').forEach(bt=>bt.onclick=()=>{ const k=bt.dataset.idi; sw.querySelectorAll('[data-idi]').forEach(x=>x.classList.toggle('on',x===bt)); mover(bt,true);
+        try{ localStorage.setItem('polen_ed_idioma',k); }catch(e){}
+        ab.href = k==='en'?uen:ues; ab.innerHTML=(k==='en'?'Open book ':'Abrir libro ')+ARR; }); }
   }
 
   async function copiar(b){
@@ -47703,20 +47725,30 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <div class="ed-2"><label class="ed-f">Tema <small>(clasifica la librería)</small><input id="ed-ca" value="${esc(l.categoria)}" placeholder="Branding, Estrategia…" list="ed-temas"><datalist id="ed-temas">${[...new Set(ED.libros.map(x=>x.categoria).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
       <label class="ed-f">Link<input id="ed-u" type="url" value="${esc(l.url)}" placeholder="https://…"></label></div>
       <label class="ed-f">Sinopsis <small>(los chicos la ven antes de abrirlo)</small><textarea id="ed-sn" rows="4" placeholder="De qué trata y por qué vale la pena leerlo">${esc(l.sinopsis)}</textarea></label>
-      <div class="ed-f">Archivo del libro <small>(opcional · PDF o EPUB hasta 100 MB · puedes soltarlo en esta ventana)</small>
-        <div class="ed-file"><span class="ic" id="ed-aic">${l.archivo_path?'✓':'PDF'}</span><div style="flex:1;min-width:0"><div id="ed-anom" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.archivo_path?esc(l.archivo_nombre||'Archivo subido'):'Arrastra el PDF o EPUB aquí'}</div><div style="font-size:12px;color:#5F6570">Si lo subes, al tocar el libro se abre este archivo.</div></div>
-        <button type="button" class="ed-b gl sm" id="ed-apick">${l.archivo_path?'Cambiar':'Elegir'}</button><input type="file" id="ed-af" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden></div></div>
+      <div class="ed-f">Archivo del libro <small>(opcional · PDF o EPUB hasta 100 MB · sube una versión o las dos; puedes soltarlas en esta ventana)</small>
+        ${[['es','Español','archivo_path','archivo_nombre'],['en','Inglés','archivo_en_path','archivo_en_nombre']].map(([k,t,p,n])=>`<div class="ed-file" data-slot="${k}"><span class="ic">${l[p]?'✓':k.toUpperCase()}</span><div style="flex:1;min-width:0"><div class="nm" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l[p]?esc(l[n]||'Archivo subido'):'Versión en '+t.toLowerCase()}</div><div style="font-size:12px;color:#5F6570">${t}</div></div>
+          <button type="button" class="ed-b gl sm" data-quitar="${k}" style="${l[p]?'':'display:none'}">Quitar</button><button type="button" class="ed-b gl sm" data-pick="${k}">${l[p]?'Cambiar':'Elegir'}</button><input type="file" data-in="${k}" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden></div>`).join('')}
+        <button type="button" class="ed-swap" id="ed-swap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Intercambiar idiomas</button></div>
       ${htmlImagen('Portada <small>(si no subes una, se genera con el título)</small>','Color del lomo')}
       <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Mover a la papelera</button>':'<span></span>'}
         <div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar cambios':'Agregar'}</button></div></div>`);
     ov.querySelector('#ed-tp').value=l.tipo||'libro';
     const img=campoImagen(ov, l.portada_path&&ED.urls[l.portada_path], ed?l:{ color:'#5B6CFF', color_fijo:true }, '150 / 210');
-    const arch={ file:null };
-    const ponArchivo=f=>{ if(f.size>100*1024*1024){ err('El archivo pesa más de 100 MB'); return; } arch.file=f;
-      ov.querySelector('#ed-anom').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB'; ov.querySelector('#ed-aic').textContent=/\.epub$/i.test(f.name)?'EPUB':'PDF';
+    // Cada idioma: {file: archivo nuevo, path/nombre: lo ya subido} (null = sin archivo)
+    const slot={ es:{ file:null, path:l.archivo_path||null, nombre:l.archivo_nombre||null }, en:{ file:null, path:l.archivo_en_path||null, nombre:l.archivo_en_nombre||null } };
+    const pintaSlot=k=>{ const el=ov.querySelector(`[data-slot="${k}"]`), x=slot[k], hay=!!(x.file||x.path), t=k==='es'?'español':'inglés';
+      el.querySelector('.ic').textContent = x.file ? (/\.epub$/i.test(x.file.name)?'EPUB':'PDF') : (x.path?'✓':k.toUpperCase());
+      el.querySelector('.nm').textContent = x.file ? x.file.name+' · '+(x.file.size/1048576).toFixed(1)+' MB' : (x.path ? (x.nombre||'Archivo subido') : 'Versión en '+t);
+      el.querySelector('[data-quitar]').style.display = hay?'':'none'; el.querySelector('[data-pick]').textContent = hay?'Cambiar':'Elegir'; };
+    const ponArchivo=(f,k)=>{ if(f.size>100*1024*1024){ err('El archivo pesa más de 100 MB'); return; }
+      if(!k) k = !(slot.es.file||slot.es.path) ? 'es' : !(slot.en.file||slot.en.path) ? 'en' : 'es';
+      slot[k].file=f; pintaSlot(k);
       const ti=ov.querySelector('#ed-ti'); if(!ti.value.trim()) ti.value=f.name.replace(/\.(pdf|epub)$/i,'').replace(/[_-]+/g,' ').trim(); };
-    ov.querySelector('#ed-apick').onclick=()=>ov.querySelector('#ed-af').click();
-    ov.querySelector('#ed-af').onchange=e=>{ const f=e.target.files[0]; if(f) ponArchivo(f); e.target.value=''; };
+    ['es','en'].forEach(k=>{ const el=ov.querySelector(`[data-slot="${k}"]`);
+      el.querySelector('[data-pick]').onclick=()=>el.querySelector('[data-in]').click();
+      el.querySelector('[data-in]').onchange=e=>{ const f=e.target.files[0]; if(f) ponArchivo(f,k); e.target.value=''; };
+      el.querySelector('[data-quitar]').onclick=()=>{ slot[k]={ file:null, path:null, nombre:null }; pintaSlot(k); }; });
+    ov.querySelector('#ed-swap').onclick=()=>{ const a=slot.es; slot.es=slot.en; slot.en=a; pintaSlot('es'); pintaSlot('en'); };
     const manejarLibro=f=>{ if(esImagen(f)){ img.setFile(f); return true; } if(esLibro(f)){ ponArchivo(f); return true; } return false; }; manejarLibro.libro=true;
     zonaArrastre(ov, manejarLibro);
     ov.querySelector('#ed-can').onclick=cerrarModal;
@@ -47726,7 +47758,12 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       b.disabled=true; b.textContent='Guardando…';
       try{
         const fila={ titulo, autor:val(ov,'ed-au').trim()||null, tipo:val(ov,'ed-tp')||'libro', categoria:val(ov,'ed-ca').trim()||null, url:val(ov,'ed-u').trim()||null, sinopsis:val(ov,'ed-sn').trim()||null, updated_at:new Date().toISOString() };
-        if(arch.file){ b.textContent='Subiendo archivo…'; fila.archivo_path=await subirImagen(arch.file); fila.archivo_nombre=arch.file.name; b.textContent='Guardando…'; }
+        for(const [k,p,n] of [['es','archivo_path','archivo_nombre'],['en','archivo_en_path','archivo_en_nombre']]){
+          const x=slot[k];
+          if(x.file){ b.textContent='Subiendo '+(k==='es'?'español':'inglés')+'…'; fila[p]=await subirImagen(x.file); fila[n]=x.file.name; }
+          else { fila[p]=x.path; fila[n]=x.path?x.nombre:null; }
+        }
+        b.textContent='Guardando…';
         if(img.file){ fila.portada_path=await subirImagen(img.file); }
         if(img.color){ fila.color=img.color; fila.color_fijo=!!img.fijo; }
         Object.assign(fila, img.campos());
