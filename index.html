@@ -5699,7 +5699,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 633;
+const APP_VERSION = 634;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46938,6 +46938,11 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .ed-mod.dz::after{content:'Suelta el archivo aquí';position:absolute;inset:0;border-radius:34px;background:rgba(215,245,154,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:650;color:#1C1F23;pointer-events:none;z-index:5}
 .ed-file{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px dashed rgba(28,31,35,.22);background:rgba(255,255,255,.7);font-weight:400}
 .ed-file .ic{width:40px;height:48px;border-radius:8px;background:#1C1F23;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:650;letter-spacing:.04em;flex:none}
+.ed-swb{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 5px;border-radius:999px;border:1px solid rgba(28,31,35,.12);background:#fff;font:inherit;font-size:12.5px;font-weight:650;color:#1C1F23;cursor:pointer}
+.ed-swb .ed-sw{width:24px;height:24px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ed-swb:not(:has(input)):not([data-auto]){padding:0 5px}
+.ed-swb.on{border-color:#1C1F23;box-shadow:0 0 0 1px #1C1F23}
+.ed-prev{width:30px;height:46px;border-radius:5px 5px 2px 2px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:650;box-shadow:inset -4px 0 6px rgba(0,0,0,.12);margin-right:4px}
 .ed-zoom{display:flex;align-items:center;gap:10px;font-size:12px;color:#5F6570;font-weight:400}
 .ed-zoom input{flex:1;accent-color:#1C1F23;height:auto;padding:0;border:0}
 .ed-edit{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;z-index:2}
@@ -47028,7 +47033,9 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function rgbHex(r,g,b){ return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
   function rgbHsl(r,g,b){ r/=255;g/=255;b/=255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2; if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h/=6; } return [h,s,l]; }
   function hslRgb(h,s,l){ if(!s) return [l*255,l*255,l*255]; const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q; const f=t=>{ t<0&&(t+=1); t>1&&(t-=1); return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; }; return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]; }
-  function tono(hex){ // base con contraste + segundo color del degradado + tinta legible
+  function tono(hex, fijo){ // base con contraste + segundo color del degradado + tinta legible
+    if(fijo){ const rgb=hexRgb(hex); let [h,s,l]=rgbHsl(...rgb); const lum=(0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2])/255, claro=lum>0.6;
+      return { a:rgbHex(...rgb), b:rgbHex(...hslRgb(h,s,Math.max(0.06,l-0.12))), ink:claro?'#1C1F23':'#fff', dk:!claro, sh:rgbHex(...hslRgb(h,s,Math.max(0.08,l-0.25))) }; }
     const rgb=hexRgb(hex), cro=Math.max(...rgb)-Math.min(...rgb); let [h,s,l]=rgbHsl(...rgb);
     if(cro<28) s=Math.min(s,0.1); else if(s<0.35) s=0.35;
     if(l>0.62) l=0.62; if(l<0.2) l=0.24;
@@ -47045,10 +47052,12 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
         const d=x.getImageData(0,0,48,48).data, cub={};
         for(let i=0;i<d.length;i+=4){ if(d[i+3]<200) continue; const r=d[i],g=d[i+1],b=d[i+2]; const [,s,l]=rgbHsl(r,g,b); if(l>0.93||l<0.06) continue;
           const k=(r>>4)+','+(g>>4)+','+(b>>4); const w=1+s*3; const o=cub[k]||(cub[k]={n:0,r:0,g:0,b:0}); o.n+=w; o.r+=r*w; o.g+=g*w; o.b+=b*w; }
-        let best=null; for(const k in cub) if(!best||cub[k].n>best.n) best=cub[k];
-        res(best ? rgbHex(best.r/best.n,best.g/best.n,best.b/best.n) : '#8A94A6');
-      }catch(e){ res('#8A94A6'); } };
-      im.onerror=()=>res('#8A94A6'); im.src=src;
+        const L=Object.values(cub).sort((a,b)=>b.n-a.n).map(o=>[o.r/o.n,o.g/o.n,o.b/o.n]), pal=[];
+        for(const c of L){ if(pal.every(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])+Math.abs(p[2]-c[2])>70)) pal.push(c); if(pal.length>=6) break; }
+        const hx=pal.map(c=>rgbHex(...c));
+        res({ c: hx[0]||'#8A94A6', pal: hx });
+      }catch(e){ res({ c:'#8A94A6', pal:[] }); } };
+      im.onerror=()=>res({ c:'#8A94A6', pal:[] }); im.src=src;
     });
   }
 
@@ -47132,7 +47141,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   const EST = { nueva:'En revisión', comprado:'Comprado', ahora_no:'Ahora no', ya_tenemos:'Ya lo tenemos' };
 
   function tarjeta(c,i){
-    const t=tono(c.color||'#8A94A6'), img=c.imagen_path&&ED.urls[c.imagen_path], u=url(c.url);
+    const t=tono(c.color||'#8A94A6', c.color_fijo), img=c.imagen_path&&ED.urls[c.imagen_path], u=url(c.url);
     let acc='';
     const abrir = u ? `<a class="ed-open" href="${esc(u)}" target="_blank" rel="noopener">Abrir curso <span class="ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>` : '';
     if(c.acceso==='google'){
@@ -47163,7 +47172,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function genCover(l){ return `<div class="ed-gen"><b>${esc(l.titulo)}</b><i>${esc(l.autor||'')}</i></div>`; }
   function lomos(libros){
     const alt=l=>{ let h=0; for(const ch of String(l.id)) h=(h*31+ch.charCodeAt(0))>>>0; return 230+(h%50); };
-    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url), H=alt(l);
+    return `<div class="ed-shelf">${libros.map(l=>{ const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url), H=alt(l);
       return `<a class="ed-bk" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:'tabindex="0"'} title="${esc(l.titulo)}${l.autor?' — '+esc(l.autor):''}" style="--c:${t.a};--ink:${t.ink};--wc:${Math.round(H*0.7)}px;height:${H}px">
         <div class="sp"><span>${esc(l.titulo)}</span></div>
         <div class="cv">${img?pic(img,l):genCover(l)}</div>
@@ -47172,7 +47181,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
   function portadas(libros){
     const cats={}; libros.forEach(l=>{ const k=l.categoria||'Sin categoría'; (cats[k]=cats[k]||[]).push(l); });
     return Object.keys(cats).map(k=>`<div class="ed-cat"><div class="ed-catt">${esc(k)}</div>
-      <div class="ed-covers">${cats[k].map(l=>{ const t=tono(l.color||'#8A94A6'), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
+      <div class="ed-covers">${cats[k].map(l=>{ const t=tono(l.color||'#8A94A6', l.color_fijo), img=l.portada_path&&ED.urls[l.portada_path], u=(l.archivo_path&&ED.urls[l.archivo_path])||url(l.url);
         return `<a class="ed-cover" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''} title="${esc(l.titulo)}" style="--c:${t.a};--ink:${t.ink}">${img?pic(img,l):genCover(l)}<span class="ed-tipo">${({libro:'Libro',articulo:'Artículo',material:'Material'})[l.tipo]||'Libro'}</span>${puede()?`<button class="ed-edit" data-el="${l.id}" aria-label="Editar" style="top:8px;right:8px;width:30px;height:30px">${ICO.edit}</button>`:''}</a>`; }).join('')}</div>
       <div class="ed-plank"></div></div>`).join('');
   }
@@ -47217,16 +47226,28 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     if(r.error) throw r.error; return path;
   }
   function campoImagen(ov, actual, o, ratio){
-    o=o||{}; const st={ file:null, color:o.color||null, x:+(o.img_x??50), y:+(o.img_y??50), z:+(o.img_zoom??1), src:actual||null };
+    o=o||{}; const st={ file:null, color:o.color||null, fijo:!!o.color_fijo, auto:null, pal:[], x:+(o.img_x??50), y:+(o.img_y??50), z:+(o.img_zoom??1), src:actual||null };
     const inp=ov.querySelector('#ed-file'), box=ov.querySelector('.ed-crop'), sw=ov.querySelector('#ed-sw'), zr=ov.querySelector('#ed-z'), tx=ov.querySelector('#ed-ftx');
     box.style.aspectRatio=ratio; const rn=ratio.split('/').map(Number); if(rn[0]/rn[1]<1){ box.style.width='190px'; box.style.alignSelf='center'; }
     const pinta=()=>{ box.innerHTML = st.src ? `<img class="ed-pic" src="${esc(st.src)}" alt="" draggable="false" style="object-position:${st.x}% ${st.y}%;transform:scale(${st.z});transform-origin:${st.x}% ${st.y}%"><div class="ed-ch"></div>` : '<div class="ed-vac">Todavía no hay imagen</div>'; zr.value=st.z; zr.disabled=!st.src; tx.textContent = st.src ? 'Cambiar imagen' : 'Elegir imagen'; };
-    if(st.color) sw.style.background=st.color;
+    const cols=ov.querySelector('#ed-cols'), pk=ov.querySelector('#ed-pk');
+    const pintaCols=()=>{
+      const sel=c=>st.color&&c&&st.color.toLowerCase()===c.toLowerCase();
+      cols.innerHTML = (st.auto?`<button type="button" class="ed-swb ${!st.fijo?'on':''}" data-auto="1" title="Automático: el que más se repite en la imagen"><span class="ed-sw" style="background:${st.auto}"></span>Auto</button>`:'')
+        + st.pal.slice(1).map(c=>`<button type="button" class="ed-swb ${st.fijo&&sel(c)?'on':''}" data-c="${c}" title="${c}"><span class="ed-sw" style="background:${c}"></span></button>`).join('')
+        + (st.fijo&&st.color&&!st.pal.some(sel)?`<button type="button" class="ed-swb on" title="${esc(st.color)}"><span class="ed-sw" style="background:${esc(st.color)}"></span></button>`:'');
+      cols.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{ st.fijo=false; st.color=st.auto; pintaCols(); });
+      cols.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ st.fijo=true; st.color=b.dataset.c; pintaCols(); });
+      if(st.color) pk.value=st.color;
+      const tt=tono(st.color||'#8A94A6', st.fijo); sw.style.background=`linear-gradient(165deg,${tt.a},${tt.b})`; sw.style.color=tt.ink;
+    };
+    pk.oninput=()=>{ st.fijo=true; st.color=pk.value; pintaCols(); };
+    const leerPaleta=async src=>{ const r=await colorDeImagen(src); st.auto=r.c; st.pal=r.pal; if(!st.fijo) st.color=r.c; pintaCols(); };
+    pintaCols(); if(st.src) leerPaleta(st.src);
     pinta();
     ov.querySelector('#ed-pick').onclick=()=>inp.click();
     st.setFile=async f=>{ if(!f) return; if(!/^image\//.test(f.type)){ err('Eso no es una imagen'); return; } if(f.size>8*1024*1024){ err('La imagen pesa más de 8 MB'); return; }
-      st.file=f; st.src=URL.createObjectURL(f); st.x=50; st.y=50; st.z=1; pinta();
-      st.color=await colorDeImagen(st.src); sw.style.background=st.color; };
+      st.file=f; st.src=URL.createObjectURL(f); st.x=50; st.y=50; st.z=1; st.fijo=false; pinta(); await leerPaleta(st.src); };
     inp.onchange=()=>{ st.setFile(inp.files[0]); inp.value=''; };
     zr.oninput=()=>{ st.z=+zr.value; const im=box.querySelector('img'); if(im) im.style.transform=`scale(${st.z})`; };
     let d=null;
@@ -47239,11 +47260,13 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     st.campos=()=>({ img_x:Math.round(st.x*10)/10, img_y:Math.round(st.y*10)/10, img_zoom:Math.round(st.z*100)/100 });
     return st;
   }
-  const htmlImagen = (lbl) => `<div class="ed-f">${lbl} <small>Puedes soltar la imagen aquí. Arrástrala para moverla y usa el zoom para encuadrarla.</small>
+  const htmlImagen = (lbl, colLbl) => `<div class="ed-f">${lbl} <small>Puedes soltar la imagen aquí. Arrástrala para moverla y usa el zoom para encuadrarla.</small>
       <div class="ed-crop"></div>
       <div class="ed-zoom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg><input id="ed-z" type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:400"><button type="button" class="ed-b gl sm" id="ed-pick"><span id="ed-ftx">Elegir imagen</span></button>
-      <span style="font-size:12px;color:#5F6570">Color: <span class="ed-sw" id="ed-sw" style="background:#E3E6EC"></span></span></div>
+      <div style="display:flex;align-items:center;gap:10px;font-weight:400"><button type="button" class="ed-b gl sm" id="ed-pick"><span id="ed-ftx">Elegir imagen</span></button></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">${colLbl||'Color'} <small>«Auto» toma el color que más se repite. También puedes elegir otro de la imagen o uno propio.</small>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:400"><span class="ed-prev" id="ed-sw">Aa</span><span id="ed-cols" style="display:contents"></span>
+        <label class="ed-swb" title="Elegir otro color" style="cursor:pointer"><span class="ed-sw" style="background:conic-gradient(#F2641A,#F7DC1F,#5BD08A,#3FBFAF,#2E86DE,#7B61FF,#E04FC0,#F2641A)"></span>Otro<input type="color" id="ed-pk" style="position:absolute;opacity:0;width:0;height:0;border:0;padding:0"></label></div></div>
       <input type="file" id="ed-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>`;
 
   function formCurso(c){
@@ -47254,7 +47277,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <label class="ed-f">Tema<input id="ed-ca" value="${esc(c.categoria)}" placeholder="Branding, Motion…"></label></div>
       <label class="ed-f">Link del curso<input id="ed-u" type="url" value="${esc(c.url)}" placeholder="https://…"></label>
       <label class="ed-f">Descripción corta <small>(opcional)</small><textarea id="ed-de" rows="2">${esc(c.descripcion)}</textarea></label>
-      ${htmlImagen('Imagen del curso')}
+      ${htmlImagen('Imagen del curso','Color de la tarjeta')}
       <div class="ed-f">¿Cómo se entra?
         <div class="ed-seg">
           <label><input type="radio" name="ed-acc" value="google" ${c.acceso==='google'?'checked':''}> Con Google</label>
@@ -47281,7 +47304,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
           acceso, cuenta_google: acceso==='google' ? (val(ov,'ed-cg').trim()||CUENTA_DEF) : null, usuario: acceso==='clave' ? (val(ov,'ed-us').trim()||null) : null, updated_at:new Date().toISOString() };
         if(img.file){ fila.imagen_path=await subirImagen(img.file); }
         Object.assign(fila, img.campos());
-        if(img.color) fila.color=img.color;
+        if(img.color) fila.color=img.color; fila.color_fijo=!!img.fijo;
         let id=c.id;
         if(ed){ const r=await S().from('polen_edu_cursos').update(fila).eq('id',id); if(r.error) throw r.error; }
         else { fila.creado_por=yo(); fila.orden=ED.cursos.length; const r=await S().from('polen_edu_cursos').insert(fila).select('id').single(); if(r.error) throw r.error; id=r.data.id; }
@@ -47304,12 +47327,11 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <div class="ed-f">Archivo del libro <small>(opcional · PDF o EPUB hasta 100 MB · puedes soltarlo en esta ventana)</small>
         <div class="ed-file"><span class="ic" id="ed-aic">${l.archivo_path?'✓':'PDF'}</span><div style="flex:1;min-width:0"><div id="ed-anom" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.archivo_path?esc(l.archivo_nombre||'Archivo subido'):'Arrastra el PDF o EPUB aquí'}</div><div style="font-size:12px;color:#5F6570">Si lo subes, al tocar el libro se abre este archivo.</div></div>
         <button type="button" class="ed-b gl sm" id="ed-apick">${l.archivo_path?'Cambiar':'Elegir'}</button><input type="file" id="ed-af" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden></div></div>
-      ${htmlImagen('Portada <small>(si no subes una, se genera con el título)</small>')}
-      <label class="ed-f">Color de la portada generada <small>(si no hay imagen)</small><input id="ed-co" type="color" value="${esc(l.color||'#5B6CFF')}" style="height:46px;padding:4px 8px"></label>
+      ${htmlImagen('Portada <small>(si no subes una, se genera con el título)</small>','Color del lomo')}
       <div class="ed-foot">${ed?'<button class="ed-del" id="ed-borrar">Mover a la papelera</button>':'<span></span>'}
         <div style="display:flex;gap:8px"><button class="ed-b gl" id="ed-can">Cancelar</button><button class="ed-b" id="ed-ok">${ed?'Guardar cambios':'Agregar'}</button></div></div>`);
     ov.querySelector('#ed-tp').value=l.tipo||'libro';
-    const img=campoImagen(ov, l.portada_path&&ED.urls[l.portada_path], l.portada_path?l:{img_x:l.img_x,img_y:l.img_y,img_zoom:l.img_zoom}, '150 / 210');
+    const img=campoImagen(ov, l.portada_path&&ED.urls[l.portada_path], ed?l:{ color:'#5B6CFF', color_fijo:true }, '150 / 210');
     const arch={ file:null };
     const ponArchivo=f=>{ if(f.size>100*1024*1024){ err('El archivo pesa más de 100 MB'); return; } arch.file=f;
       ov.querySelector('#ed-anom').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB'; ov.querySelector('#ed-aic').textContent=/\.epub$/i.test(f.name)?'EPUB':'PDF';
@@ -47326,8 +47348,8 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       try{
         const fila={ titulo, autor:val(ov,'ed-au').trim()||null, tipo:val(ov,'ed-tp')||'libro', categoria:val(ov,'ed-ca').trim()||null, url:val(ov,'ed-u').trim()||null, updated_at:new Date().toISOString() };
         if(arch.file){ b.textContent='Subiendo archivo…'; fila.archivo_path=await subirImagen(arch.file); fila.archivo_nombre=arch.file.name; b.textContent='Guardando…'; }
-        if(img.file){ fila.portada_path=await subirImagen(img.file); fila.color=img.color; }
-        else if(!l.portada_path) fila.color=val(ov,'ed-co');
+        if(img.file){ fila.portada_path=await subirImagen(img.file); }
+        if(img.color){ fila.color=img.color; fila.color_fijo=!!img.fijo; }
         Object.assign(fila, img.campos());
         if(ed){ const r=await S().from('polen_edu_libros').update(fila).eq('id',l.id); if(r.error) throw r.error; }
         else { fila.creado_por=yo(); fila.orden=ED.libros.length; const r=await S().from('polen_edu_libros').insert(fila); if(r.error) throw r.error; }
