@@ -5788,7 +5788,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 649;
+const APP_VERSION = 650;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -47898,7 +47898,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .mt-et .lb{position:absolute;left:8px;top:2px;font-size:10.5px;font-weight:650;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 12px)}
 .mt-et .bl{position:absolute;top:17px;height:19px;border-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 24%,#fff),color-mix(in srgb,var(--c) 12%,#fff));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-sizing:border-box;font-size:10.5px;font-weight:650;line-height:17px;text-align:center;overflow:hidden;white-space:nowrap}
 .mt-et .hi{position:absolute;top:21px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);border-radius:3px;background:#1C1F23;box-shadow:0 0 0 2px #fff}
-@media(max-width:700px){.mt-gantt{grid-template-columns:110px 1fr}.mt-hoyl{display:none}}
+
 .mt-hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
 .mt-h1{margin:0;font-size:44px;font-weight:250;letter-spacing:-.04em}
 .mt-sub{font-size:13.5px;color:#5F6570;max-width:640px;line-height:1.5;margin:6px 0 0}
@@ -47964,7 +47964,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 .mt-escucha{font-size:12px;color:#E2613F;font-weight:650;padding:0 6px 6px;display:none}
 @media(max-width:600px){#match-host{padding:8px 14px 90px}.mt-h1{font-size:34px}#mt-chat{right:12px;bottom:76px}#mt-fab{right:12px;bottom:12px}}
 </style>
-<div id="mt-fab" role="button" tabindex="0" aria-label="Abrir el chat de desahogo"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>Desahogo<span class="dot" id="mt-fab-dot"></span></div>
+<div id="mt-fab" role="button" tabindex="0" aria-label="Abrir el chat de desahogo"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="tx">Desahogo</span><span class="dot" id="mt-fab-dot"></span></div>
 <div id="mt-chat" role="dialog" aria-label="Chat de desahogo"></div>
 <script>
 /* ══════════ MATCH DE DOMOS + CHAT DE DESAHOGO + DIRECTORIA ══════════
@@ -48123,7 +48123,7 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
     el.innerHTML=`<section class="mt-white mt-mapa">
       <div class="mt-mh"><div><h2>Todas las combinaciones</h2><p>Filas: redacción. Columnas: diseño. Toca un cuadro para verlo con lupa.</p></div>
         <div class="mt-seg" role="tablist"><button class="${MT.vistaMapa==='nota'?'on':''}" data-v="nota">Puntaje</button><button class="${MT.vistaMapa==='marcas'?'on':''}" data-v="marcas">Marcas juntos</button></div></div>
-      ${reds.length&&diss.length?`<div class="mt-hscroll"><div class="mt-hgrid" style="grid-template-columns:110px repeat(${diss.length},minmax(${MT.vistaMapa==='marcas'?150:96}px,1fr))">
+      ${reds.length&&diss.length?`<div class="mt-hscroll"><div class="mt-hgrid" style="--nc:${diss.length};--mwm:${MT.vistaMapa==='marcas'?130:76}px;grid-template-columns:110px repeat(${diss.length},minmax(${MT.vistaMapa==='marcas'?150:96}px,1fr))">
         <span></span>${diss.map(d=>`<span class="mt-hcol">${avatar(d,26,26)}${esc(nom(d))}</span>`).join('')}
         ${reds.map(r=>`<span class="mt-hrow">${avatar(r,26,26)}${esc(nom(r))}</span>${diss.map(d=>celda(r,d)).join('')}`).join('')}
       </div></div>`:'<div class="mt-vacio">Todavía no hay personas de redacción y diseño para cruzar.</div>'}
@@ -48173,10 +48173,10 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
       <div class="mt-mh"><div><h2>Carga del equipo</h2><p>La franja clara es la etapa de la marca. Adentro, el bloque son los días que esa persona realmente trabaja, según las actividades del cronograma que le tocan a su rol (pasa el mouse para ver cuál). El rombo es una presentación al cliente. El % es cuántos días de trabajo tiene esta semana sobre 5.</p></div>
         <div class="mt-seg">${[['todos','Todos'],['red','Redacción'],['dis','Diseño']].map(([k,t])=>`<button class="${MT.cargaRol===k?'on':''}" data-r="${k}">${t}</button>`).join('')}</div></div>
       <div class="mt-ley">${Object.values(ET_C).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i class="et"></i>Etapa</span><span><i class="bl"></i>Días de trabajo</span><span><i class="hi"></i>Presentación</span></div>
-      <div class="mt-gantt"><div class="mt-cp hd"></div><div class="mt-sem">${sem}<span class="hoy" style="left:${hoyX}">hoy</span></div>
+      <div class="mt-gscroll"><div class="mt-gantt"><div class="mt-cp hd"></div><div class="mt-sem">${sem}<span class="hoy" style="left:${hoyX}">hoy</span></div>
         ${grupos.map(([rol,t])=>`<div class="mt-gk">${t}</div>${gente(rol).map(m=>filaPersona(m,rol)).join('')||'<div class="mt-gk" style="text-transform:none;letter-spacing:0;font-weight:400">Nadie</div>'}`).join('')}
         <span class="mt-hoyl" style="left:calc(190px + (100% - 190px) * ${((hoy-ini)/864e5+.5)/DIAS})"></span>
-      </div></section>`;
+      </div></div></section>`;
     el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ MT.cargaRol=b.dataset.r; pintarCarga(); });
   }
 
@@ -48585,5 +48585,42 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 })();
 </script>
 
+<style>
+/* ═══ Celular v650: ajustes responsive ═══ */
+@media(max-width:640px){
+  .pl-seg{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pl-seg::-webkit-scrollbar{display:none}
+  .pl-seg>button{height:34px;padding:0 14px;font-size:13px;flex:none}
+  .ar-col{grid-template-columns:1fr!important}
+  .ar-p .zona{min-height:40px!important}
+  #domos-view{padding:12px 2px!important}#domos-pm-host{padding:0 0 .4rem!important}.dm-tg-row{padding:10px 12px 4px}
+  .ar-sin .t{flex-wrap:wrap}.ar-sin .t>span:last-child,.ar-sin .t .r{flex-basis:100%;margin-left:0!important}
+  .ar-dir .r{display:none}
+  .ar-hd{align-items:flex-start}
+  .ar-mas button{width:100%;justify-content:center}
+  #mt-fab{padding:0 7px!important;width:48px;justify-content:center}#mt-fab .tx{display:none}
+  #mt-fab .dot{position:absolute;top:-2px;right:-2px}
+  .mt-hoy{flex-wrap:wrap;align-items:flex-start}
+  .mt-hoy .tx{flex-basis:calc(100% - 90px)}
+  .mt-hoy>.mt-btn{flex-basis:100%;justify-content:center}
+  .mt-hoy-pie{flex-wrap:wrap}.mt-hoy-pie button{margin-left:0}
+  .mt-rk>span:nth-child(1){font-size:58px!important;width:44px!important}
+  .mt-rk>span:nth-child(2){display:none!important}
+  .mt-rk>span:nth-child(3){margin-left:10px!important}
+  .mt-rk>span:nth-child(3)>span:first-child{font-size:17px!important;white-space:normal!important}
+  .mt-rk>span:nth-child(4){font-size:24px!important}
+  #mt-top,#mt-rev{min-height:0!important;padding:24px 20px!important;border-radius:32px!important}
+  #mt-rev .mt-gt{font-size:54px!important}
+  .mt-g12 .mt-tile{min-height:0!important}
+  .mt-mapa,.mt-carga{padding:20px 16px!important;border-radius:28px!important}
+  .mt-gscroll{overflow-x:auto;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
+  .mt-gscroll .mt-gantt{min-width:880px}
+  .mt-hgrid{grid-template-columns:78px repeat(var(--nc,3),minmax(var(--mwm,76px),1fr))!important}
+  .mt-hrow{font-size:11.5px;gap:5px}
+  .ed-file{flex-wrap:wrap}
+  .ed-file>div{flex-basis:calc(100% - 60px)!important}
+  .ed-file>button{flex:1;justify-content:center}
+}
+</style>
 </body>
 </html>
