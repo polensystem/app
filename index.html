@@ -2,7 +2,7 @@
 <html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<script id="polito-engine" src="polito-engine.js?v=1.1.0" defer></script>
+<script id="polito-engine" src="polito-engine.js?v=1.2.0" defer></script>
 <script id="polito-closet" src="polito-closet.js?v=1.0.2" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -5695,7 +5695,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 623;
+const APP_VERSION = 624;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -46378,7 +46378,19 @@ return {go,set,render,cambiarTipo,cambiarCausa,puntMan,marcarComp,calcular};
     return { dias: s.n|0, diasDorados: RACHA_LABS ? (s.nd|0) : 0, contadoHoy: !!s.hoyOk, doradaHoy: !!s.hoyAmbos,
       hora: String(ah.getHours()).padStart(2,'0')+':'+String(ah.getMinutes()).padStart(2,'0'),
       comodines: (D && D.disp && D.disp.mes!=null) ? +D.disp.mes : 1, congelada: !!s.congHoy,
-      cortada: !!s.cortada, diasSinRacha: s.diasSinRacha|0, evento: evento || null };
+      cortada: !!s.cortada, diasSinRacha: s.diasSinRacha|0, evento: evento || null,
+      // v624: llegar tarde a Polen System (8:30–9:30) y volver a lo largo del día (mañana / mediodía / tarde)
+      sistemaHoy: !!s.hoySys, diaHabil: !esDiaNoHabil(ah), franjas: franjasHoy(D && D.yo) };
+  }
+  function franjasHoy(id){
+    if(!D || !D.uso || !id) return 0; const hoy = (ST && ST.hoy) || hoyStr();
+    const u = D.uso.find(x=>x.m===id && x.f===hoy); return u && Array.isArray(u.fr) ? new Set(u.fr).size : 0;
+  }
+  // Entrada completa de Polito para cualquier miembro (Tripulación): mismas reglas que tu dashboard.
+  function entradaDe(id){
+    if(!D || !id) return null; const yo = D.yo;
+    try{ D.yo = id; calcular(); return entradaPolito(); }
+    finally{ D.yo = yo; calcular(); }
   }
   function conPolito(fn){
     if(window.Polito) return fn();
@@ -46813,7 +46825,7 @@ ${filas.map(f=>`<div style="display:flex;justify-content:space-between;font-size
   window.RACHA = { dashboard, admin, cerrar, quiz, muro:abrirMuro, flashEnviar, otroReto:()=>flash(), elegir:(k)=>{ const ov=document.getElementById('rch-ov'); if(!ov){ pintarPregunta(k); return; } ov.querySelectorAll('.rch-opt').forEach((b,i)=>b.classList.toggle('sel', i===k)); const bt=ov.querySelector('.rch-foot .rch-btn'); if(bt){ bt.disabled=false; bt.style.opacity=''; bt.onclick=()=>siguiente(k); } }, siguiente, reportar, motivo, enviarReporte, entregar, resolver,
     semana:abrirSemana, closet:(v)=>abrirCloset(v),
     // Para la Tripulación: racha de cualquier miembro (carga los datos si hace falta)
-    de: async (id)=>{ if(!D) await cargar(); if(!D || !rachaDe) return null; const r = rachaDe(id); r.estado = window.Polito ? window.Polito.stateFor({ dias: r.n, diasDorados: r.nd }).estado : null; r.juega = (D.miembros||[]).some(x=>x.id===id); return r; },
+    de: async (id)=>{ if(!D) await cargar(); if(!D || !rachaDe) return null; const r = rachaDe(id); r.estado = window.Polito ? window.Polito.stateFor(entradaDe(id) || { dias: r.n, diasDorados: r.nd }).estado : null; r.juega = (D.miembros||[]).some(x=>x.id===id); return r; },
     _test:{ abrirSusto, abrirHito, abrirComodin, abrirComodinDorado, abrirDorado, abrirMuro, abrirRiesgo, abrirEquipo, flash:()=>{ Q={ tipo:'dorado', n:3, preguntas:[], i:0, resp:[], fecha:ST&&ST.prev }; return flash(); }, calcular:()=>ST } };
 })();
 

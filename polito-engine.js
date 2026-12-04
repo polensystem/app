@@ -137,17 +137,27 @@ function estadoBase(dias){
 function stateFor(i){
   i=i||{};const h=min(i.hora),dias=+i.dias||0,dd=+i.diasDorados||0,com=i.comodines==null?1:+i.comodines;
   let estado,regla;
+  const fuera = i.sistemaHoy!=null ? !i.sistemaHoy : !i.contadoHoy;   /* todavía no entra (con sus 5 min) a Polen System hoy */
   if(i.cortada){
     if((+i.diasSinRacha||0)>=5){estado='lapida';regla='5+ días hábiles sin recuperar la racha'}
     else if(com<=0){estado='chancla';regla='Se cortó y no quedan comodines → extremo enojo'}
     else if((+i.diasSinRacha||0)>=2){estado='muerto';regla='2–4 días hábiles sin recuperar la racha'}
     else {estado='llora';regla='Se cortó la racha (agotado)'}
-  }else if(i.congelada){estado='neutral';regla='Racha congelada (feriado o día libre)'}
-  else if(!i.contadoHoy&&h!=null&&h>=17*60){estado='ansioso';regla='Desde las 17:00 sin contar el día (susto)'}
-  else if(!i.contadoHoy&&h!=null&&h>=16*60+30){estado=com<=0?'fuego':'enojado';regla=com<=0?'16:30 sin contar el día y sin comodines':'16:30 sin contar el día (enojado)'}
+  }else if(i.congelada||i.diaHabil===false){estado=i.congelada?'neutral':estadoBase(dias);regla=i.congelada?'Racha congelada (feriado o día libre)':'Día no hábil: sin presión'}
+  /* v1.2 — Si no entra a Polen System entre 8:30 y 9:30, empeora cada 2 horas (nunca tanto como faltar varios días) */
+  else if(fuera&&h!=null&&h>=17*60+30){estado='molesto';regla='17:30 sin entrar a Polen System (máximo del día)'}
+  else if(fuera&&h!=null&&h>=15*60+30){estado=com<=0?'fuego':'estresado';regla=com<=0?'15:30 sin entrar y sin comodines':'15:30 sin entrar a Polen System'}
+  else if(fuera&&h!=null&&h>=13*60+30){estado='enojado';regla='13:30 sin entrar a Polen System'}
+  else if(fuera&&h!=null&&h>=11*60+30){estado='ansioso';regla='11:30 sin entrar a Polen System'}
+  else if(fuera&&h!=null&&h>=9*60+30){estado='bajon';regla='9:30 sin entrar a Polen System'}
   else if(i.contadoHoy&&dd>0&&!i.doradaHoy&&h!=null&&h>=16*60+30){estado='enojado';regla='Racha dorada en riesgo después de las 16:30'}
-  else if(!i.contadoHoy&&h!=null&&h>=15*60+30){estado='bajon';regla='15:30 sin contar el día (cansado)'}
-  else {estado=estadoBase(dias);regla=`${dias} días de racha`}
+  else {
+    /* v1.2 — Mientras más vuelve a lo largo del día (mañana, mediodía, tarde), más feliz. Gana lo más feliz entre esto y su racha. */
+    const ORD=['neutral','contento','alegre','enamorado','diosa','euforico','florecido'];
+    const n=fuera?0:Math.min(3,+i.franjas||0), porDia=n>=3?'euforico':n===2?'enamorado':n===1?'alegre':'neutral', base=estadoBase(dias);
+    if(ORD.indexOf(porDia)>ORD.indexOf(base)){estado=porDia;regla=`Volvió en ${n} ${n===1?'parte':'partes'} del día`}
+    else {estado=base;regla=`${dias} días de racha`}
+  }
   const out={estado,regla};
   const ev=i.evento;
   if(ev==='flash')out.evento={estado:'euforico',ms:7000,gesto:'spin',regla:'Ejercicio flash (locura)'};
@@ -586,7 +596,7 @@ class Polito{
 
 /* ================= 8. EXPORT ================= */
 window.Polito={
- version:'1.1',
+ version:'1.2',
  mount:(el,opt)=>new Polito(el,opt),
  stateFor,materialPara,estadoBase,eleccionesGanadas,mascotaDesbloqueada,
  STATES,EJES,CATALOG,PET_COLS:PET_COLS.map(c=>({id:c[0],nombre:c[1],color:c[2]})),
