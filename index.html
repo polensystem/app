@@ -1199,11 +1199,12 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
   display:flex;align-items:center;padding:2rem 2.5rem;
   opacity:0;transition:opacity 0.6s ease;pointer-events:none;
 }
-/* Medida estándar: 6:1 (diseñar a 2400×400 px). En celular 3:1 (recorta los lados). */
-#dash-banner-slides{aspect-ratio:6/1;min-height:0;width:100%}
-@supports not (aspect-ratio:1/1){ #dash-banner-slides{height:0;padding-top:16.667%} }
-@media (max-width:768px){ @supports not (aspect-ratio:1/1){ #dash-banner-slides{padding-top:33.333%!important} } }
-.dash-banner-slide{isolation:isolate}
+/* Medida estándar: 5:1 (diseñar a 2400×480 px). En celular 2.5:1 (recorta los lados). */
+#dash-banner-slides{aspect-ratio:5/1;min-height:0;width:100%}
+@supports not (aspect-ratio:1/1){ #dash-banner-slides{height:0;padding-top:20%} }
+@media (max-width:768px){ @supports not (aspect-ratio:1/1){ #dash-banner-slides{padding-top:40%!important} } }
+.dash-banner-slide{isolation:isolate;will-change:opacity}
+.dash-banner-img{backface-visibility:hidden}
 .dash-banner-slide.active{opacity:1;pointer-events:all;}
 .dash-banner-glass{
   position:absolute;inset:0;
@@ -1646,7 +1647,7 @@ body.portal-mode #loading-skip-btn{ display:none!important; }
 
   /* --- Banner carrusel: más compacto, controles en una esquina --- */
   #dash-banner-wrap{border-radius:14px;}
-  #dash-banner-slides{aspect-ratio:3/1 !important;min-height:0 !important;}
+  #dash-banner-slides{aspect-ratio:5/2 !important;min-height:0 !important;}
   .dash-banner-title{font-size:1.05rem !important;line-height:1.25;}
   .dash-banner-sub{font-size:0.74rem !important;}
   .dash-banner-content{max-width:80%;padding:1rem;}
@@ -5682,7 +5683,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 611;
+const APP_VERSION = 612;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11519,9 +11520,9 @@ function previewBannerImage(e){
       const av = document.getElementById('banner-img-aviso');
       if(av){
         const r6 = w / h; let msg = '';
-        if(r6 < 5.4) msg = 'Tu imagen es más alta que 6:1 ('+w+' × '+h+' px): se recortará arriba y abajo.';
-        else if(r6 > 6.6) msg = 'Tu imagen es más ancha que 6:1 ('+w+' × '+h+' px): se recortarán los lados.';
-        else if(w < 1800) msg = 'La imagen es pequeña ('+w+' px de ancho) y puede verse pixelada. Ideal: 2400 × 400 px.';
+        if(r6 < 4.5) msg = 'Tu imagen es más alta que 5:1 ('+w+' × '+h+' px): se recortará arriba y abajo.';
+        else if(r6 > 5.5) msg = 'Tu imagen es más ancha que 5:1 ('+w+' × '+h+' px): se recortarán los lados.';
+        else if(w < 1800) msg = 'La imagen es pequeña ('+w+' px de ancho) y puede verse pixelada. Ideal: 2400 × 480 px.';
         av.textContent = msg; av.style.display = msg ? 'block' : 'none';
       }
     };
@@ -44224,12 +44225,12 @@ window.diagnosePolen = function(){
       <!-- Image upload -->
       <div id="banner-image-section" style="display:none">
         <label style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.8rem;border:1px dashed var(--border);border-radius:10px;cursor:pointer;font-size:0.8rem;color:var(--text3)">
-          📸 Subir imagen (JPG/PNG) · medida ideal <b style="color:var(--text2)">2400 × 400 px</b> (6:1)
+          📸 Subir imagen (JPG/PNG) · medida ideal <b style="color:var(--text2)">2400 × 480 px</b> (5:1)
           <input type="file" id="banner-img-input" accept="image/*" style="display:none" onchange="previewBannerImage(event)">
         </label>
         <div id="banner-img-preview" style="margin-top:0.5rem;display:none">
           <div style="font-size:0.66rem;color:var(--text3);margin-bottom:0.25rem">Así se verá en el dashboard:</div>
-          <div id="banner-crop" title="Arrastra para mover la imagen" style="position:relative;width:100%;aspect-ratio:6/1;overflow:hidden;border-radius:10px;border:1px solid var(--border);cursor:grab;touch-action:none;background:#000">
+          <div id="banner-crop" title="Arrastra para mover la imagen" style="position:relative;width:100%;aspect-ratio:5/1;overflow:hidden;border-radius:10px;border:1px solid var(--border);cursor:grab;touch-action:none;background:#000">
             <img id="banner-img-thumb" draggable="false" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none">
           </div>
           <div style="display:flex;align-items:center;gap:0.55rem;margin-top:0.45rem">
