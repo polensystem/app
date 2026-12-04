@@ -2808,6 +2808,10 @@ dialog.snake-dialog::backdrop{background:rgba(232,236,232,.42);backdrop-filter:b
 </style>
 <style>
 
+/* Botón Comprimir/Expandir de Domos v648 */
+.dm-tg-row{display:flex;justify-content:flex-end;padding:14px 22px 6px}
+.dm-tg{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 16px 0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.78);color:#3A3F47;font:650 12.5px var(--font);cursor:pointer;box-shadow:0 8px 20px -16px rgba(28,31,35,.4);transition:transform .2s,background .2s}
+.dm-tg:hover{background:#fff;transform:translateY(-1px)}
 /* Píldora de vistas estilo Polen Labs v645 */
 .pl-seg{position:relative;display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 26px -20px rgba(28,31,35,.35)}
 .pl-seg>button{position:relative;z-index:1;height:36px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:#5F6570;font:400 13.5px var(--font);cursor:pointer;white-space:nowrap;transition:color .35s ease,background-color .25s ease}
@@ -5784,7 +5788,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 647;
+const APP_VERSION = 648;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -20997,6 +21001,7 @@ function setMiTrabajoVista(v){
   try{ if(window._pExpand) window._pExpand.clear(); }catch(e){}
   // Si salimos de "domos" y la PM tenía el panel real montado, devolverlo a su lugar
   if(_miTrabajoVista==='domos' && v!=='domos'){ try{ _restaurarDomosPM(); }catch(e){} }
+  if(v==='domos' && _miTrabajoVista!=='domos'){ const c=document.getElementById('mi-trabajo-contenido'); window._domosAnim={ desde: c ? Math.min(400, c.getBoundingClientRect().height) : 400 }; }
   _miTrabajoVista = v; renderMiTrabajo();
 }
 function miSemanaShift(d){ _miSemanaOffset += d; renderMiTrabajo(); }
@@ -21234,6 +21239,7 @@ function _renderMiTrabajoEnvuelto(){
   const slot = document.getElementById('mt-vercomo-slot');
   if(slot) slot.innerHTML = puede ? _mtSelectorHTML() : '';
   try{ _pillAnimar(document.getElementById('mi-trabajo-module')); }catch(e){}
+  try{ _domosAnimarCaja(); }catch(e){}
 }
 
 // ════════════════════════════════════════════════════════════════════════
@@ -21488,7 +21494,7 @@ function _renderMiTrabajoInterno(){
   h1 += `</div>`;
 
   // ── Contenido según la vista (tope de altura con scroll interno: el módulo NUNCA crece infinito) ──
-  const expandido = _miTrabajoVista==='domos' && _veDomosEquipo() && window._domosExpandido;
+  const expandido = _miTrabajoVista==='domos' && _veDomosEquipo() && window._domosExpandido!==false; // v648: Domos abre expandido por defecto
   try{ h1 += _pBloqueAprobacionesAdmin(); }catch(e){}
   h1 += `<div id="mi-trabajo-contenido" style="padding:0;${expandido?'':((_modoGeneral||_miTrabajoVista==='avance')?'max-height:720px;overflow-y:auto;':'max-height:400px;overflow-y:auto;')}scrollbar-width:thin">`;
   if(_miTrabajoVista==='p_hoy') h1 += _pVistaHoy();
@@ -23246,11 +23252,10 @@ function _miTrabajoDomos(user){
   if(_veDomosEquipo()){
     // Contenedor destino; tras render, reubicamos el panel real de domos aquí.
     setTimeout(()=>{ try{ _montarDomosPMenDashboard(); }catch(e){ console.warn('domos PM:', e); } }, 0);
-    const exp = !!window._domosExpandido;
-    return `<div style="display:flex;justify-content:flex-end;padding:0.15rem 0.6rem 0">
-        <button onclick="_toggleDomosExpand()" style="display:flex;align-items:center;gap:0.35rem;padding:0.3rem 0.7rem;border-radius:99px;border:1px solid var(--border);background:var(--bg-card2);color:var(--text2);font-size:0.7rem;font-weight:700;cursor:pointer;font-family:var(--font)">
-          ${exp?'↕ Comprimir':'↕ Expandir'}
-        </button>
+    const exp = window._domosExpandido!==false;
+    const ic = exp ? '<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/>' : '<path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/>';
+    return `<div class="dm-tg-row">
+        <button class="dm-tg" onclick="_toggleDomosExpand()" aria-expanded="${exp}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${exp?'Comprimir':'Expandir'}</button>
       </div>
       <div id="domos-pm-host" style="padding:0 0.3rem 0.6rem"><div style="font-size:0.72rem;color:var(--text3);padding:0.6rem 1rem">Cargando herramienta de domos…</div></div>`;
   }
@@ -23259,8 +23264,28 @@ function _miTrabajoDomos(user){
 
 // Alternar expansión del módulo de domos de la PM (para arrastrar cómodo)
 function _toggleDomosExpand(){
-  window._domosExpandido = !window._domosExpandido;
+  const c=document.getElementById('mi-trabajo-contenido');
+  window._domosAnim = { desde: c ? c.getBoundingClientRect().height : 400 };
+  window._domosExpandido = !(window._domosExpandido!==false);
   renderMiTrabajo(); // restaura y vuelve a montar el panel automáticamente
+}
+// Animación de la caja de Domos: crece suave al entrar (o al expandir) y se encoge suave al comprimir.
+function _domosAnimarCaja(){
+  const a=window._domosAnim; window._domosAnim=null;
+  if(!a || _miTrabajoVista!=='domos' || !_veDomosEquipo()) return;
+  const c=document.getElementById('mi-trabajo-contenido'); if(!c) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const exp = window._domosExpandido!==false;
+  const finalMax = exp ? null : 400;
+  const ov = c.style.overflowY;
+  c.style.transition='none'; c.style.overflow='hidden'; c.style.maxHeight=Math.round(a.desde)+'px';
+  setTimeout(()=>{ // espera a que el panel real de domos quede montado para medir su alto
+    const destino = exp ? c.scrollHeight : 400;
+    c.style.transition='max-height .7s cubic-bezier(.22,.8,.24,1)';
+    requestAnimationFrame(()=>{ c.style.maxHeight=destino+'px'; });
+    const fin=()=>{ c.removeEventListener('transitionend',fin); c.style.transition=''; c.style.overflow=''; c.style.overflowY=ov||(exp?'':'auto'); c.style.maxHeight = finalMax ? finalMax+'px' : ''; if(!exp) c.style.overflowY='auto'; };
+    c.addEventListener('transitionend',fin); setTimeout(fin,900);
+  },80);
 }
 
 // Reubica el panel real de Domos (con su drag & drop) dentro del dashboard de la PM.
