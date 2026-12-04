@@ -5691,7 +5691,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 614;
+const APP_VERSION = 615;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -11421,15 +11421,23 @@ function renderBanners(){
   const na=document.getElementById('banner-arrow-next');
   if(pa) pa.style.display = banners.length>1?'flex':'none';
   if(na) na.style.display = banners.length>1?'flex':'none';
-  // Auto-slide
-  clearInterval(_bannerTimer);
-  if(banners.length > 1){
-    // v609: cada 5 s, y solo se cambia cuál está activo (no se vuelven a dibujar las imágenes)
-    _bannerTimer = setInterval(()=>{
-      _bannerIdx = (_bannerIdx + 1) % banners.length;
-      _bannerMostrar();
-    }, 5000);
-  }
+  // Auto-slide (v615): un solo reloj que no se reinicia con cada redibujo
+  if(_bannerIdx >= banners.length) _bannerIdx = 0;
+  _bannerArrancar(false);
+}
+const BANNER_CADA = 3000;
+let _bannerUltimo = Date.now();
+function _bannerArrancar(reiniciar){
+  if(reiniciar) _bannerUltimo = Date.now();
+  if(_bannerTimer) return;
+  _bannerTimer = setInterval(()=>{
+    const n = (appData.banners||[]).length;
+    if(n < 2 || !document.getElementById('dash-banner-slides')) return;
+    if(Date.now() - _bannerUltimo < BANNER_CADA - 150) return;
+    _bannerUltimo = Date.now();
+    _bannerIdx = (_bannerIdx + 1) % n;   // al llegar al último vuelve al primero
+    _bannerMostrar();
+  }, 250);
 }
 
 function _bannerMostrar(){
@@ -11440,8 +11448,8 @@ function _bannerMostrar(){
 }
 function goToBanner(idx){
   _bannerIdx = idx;
-  clearInterval(_bannerTimer);
   _bannerMostrar();
+  _bannerArrancar(true);   // sigue pasando solo; cuenta 3 s desde el clic
 }
 
 function openBannerEditor(mode){
