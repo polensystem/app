@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.0.1' };
+const V = window.Vibrin = { version:'1.1.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -121,6 +121,45 @@ function css(){
 .vbn-tool.on{opacity:1;pointer-events:auto}
 .vbn-tool button{height:34px;padding:0 13px;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer}.vbn-tool button.ai{background:#E04FC0;font-weight:650}
 @media (max-width:900px){.vbn{grid-template-columns:minmax(0,1fr);height:auto}.vbn-chat{height:620px}.vbn-tasks{order:-1}.vbn-bento{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.vbn-t,.vbn-t.big{flex:0 0 220px;scroll-snap-align:start;min-height:0;flex-direction:row;align-items:center}.vbn-t .art,.vbn-t.big .art{width:44px;height:44px}.vbn-t .p,.vbn-t .bars{display:none}.vbn-t .d b{font-size:24px}}
+/* pestaña Hoy (A: una a la vez · B: lista limpia) */
+.vh{--ink:#1C1F23;--ink2:#4B5058;--ink3:#6B7280;--red:#C8323C;--org:#C2600C;--grn:#22A06B;--ai-soft:#FCE8F7;--ai-text:#A3237F;--sp:cubic-bezier(.34,1.56,.64,1);--in:cubic-bezier(.16,1,.3,1);padding:18px 20px 22px;font-family:var(--font,Aspekta,system-ui,sans-serif);color:var(--ink)}
+.vh *{box-sizing:border-box;min-width:0}
+.vh-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.vh-top h3{margin:0;font-weight:250;font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.vh-top .sum{font-size:13.5px;color:var(--ink3)}
+.vh-seg{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #fff}
+.vh-seg button{height:38px;padding:0 16px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer}
+.vh-seg button.on{background:var(--ink);color:#fff;font-weight:650}
+.vh-pill{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:650;white-space:nowrap;align-self:flex-start}
+.vh-pill.late{background:#FDECEE;color:var(--red)}.vh-pill.today{background:#FFF1E2;color:var(--org)}.vh-pill.week,.vh-pill.later{background:#EEF0F8;color:var(--ink2)}
+.vh-proj{font-size:12.5px;color:#7A4FE0}
+.vh-art{display:block}.vh-art svg{width:100%;height:100%;display:block}
+.vh-steps{list-style:none;margin:0;padding:0}
+.vh-steps li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #F0F1F3;cursor:pointer}.vh-steps li:first-child{border-top:0}
+.vh-ck{width:26px;height:26px;border-radius:50%;border:2px solid #D9DBEA;display:grid;place-items:center;flex:none;color:#fff;font-size:14px;font-weight:650}
+.vh-steps li.ok .vh-ck{background:var(--grn);border-color:var(--grn)}.vh-steps li.ok span{color:var(--ink3);text-decoration:line-through}.vh-steps li.nx span{font-weight:650}
+.vh-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.vh-acts button{height:44px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-weight:650;cursor:pointer;transition:transform .12s var(--in)}.vh-acts button:active{transform:scale(.97)}
+.vh-vib{background:var(--ai-soft);color:var(--ai-text)}.vh-ok{background:var(--ink);color:#fff}
+.vh-hero{display:grid;grid-template-columns:128px minmax(0,1fr);gap:22px;align-items:start;padding:22px;border-radius:26px;background:#fff;box-shadow:0 1px 2px rgba(28,31,35,.04),0 22px 46px -30px rgba(48,56,78,.5);animation:vbnPop .5s var(--sp) both}
+.vh-hero .vh-art{width:128px;height:128px;border-radius:28px;background:#F4F1FF;padding:16px}
+.vh-hero h4{margin:2px 0 6px;font-weight:650;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.vh-after{margin-top:18px}.vh-after h5{margin:0 0 8px;font-weight:650;font-size:15px}
+.vh-row{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.vh-mini{flex:0 0 210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;text-align:left;padding:14px;border:0;border-radius:20px;background:#fff;box-shadow:0 10px 24px -20px rgba(48,56,78,.5);font:inherit;color:inherit;cursor:pointer;transition:transform .18s var(--in);animation:vbnPop .5s var(--sp) both}
+.vh-mini:hover{transform:translateY(-2px)}.vh-mini .vh-art{width:42px;height:42px}.vh-mini b{font-weight:650;font-size:14.5px;line-height:1.3}
+.vh-g{margin-bottom:16px}.vh-g h5{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:650;font-size:14.5px}.vh-g h5 i{width:8px;height:8px;border-radius:50%}.vh-g h5 span{font-weight:400;color:var(--ink3)}
+.vh-card{border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(28,31,35,.04),0 12px 26px -24px rgba(48,56,78,.5);margin-bottom:9px;overflow:hidden;animation:vbnPop .45s var(--sp) both}
+.vh-card>button{width:100%;display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vh-card .vh-art{width:40px;height:40px;flex:none}.vh-card .tt{flex:1}.vh-card .tt b{display:block;font-weight:650;font-size:15px;line-height:1.3}
+.vh-ring{width:30px;height:30px;flex:none}.vh-ring circle{fill:none;stroke-width:4}
+.vh-chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink3);stroke-width:1.8;stroke-linecap:round;transition:transform .25s var(--in)}.vh-card.open .vh-chev{transform:rotate(180deg)}
+.vh-card .in{padding:0 14px 14px 68px}
+.vh-add{display:flex;gap:8px;margin-top:18px}
+.vh-add input{flex:1;height:46px;border:2px dashed #d6d2e6;border-radius:16px;padding:0 14px;font:inherit;font-size:16px;background:rgba(255,255,255,.6)}
+.vh-add button{height:46px;padding:0 18px;border:0;border-radius:16px;background:var(--ink);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+.vh-empty{padding:22px;border-radius:22px;background:#EEF8F1;color:#1c6b3c;font-weight:650}
+@media (max-width:700px){.vh-hero{grid-template-columns:minmax(0,1fr);padding:18px}.vh-hero .vh-art{width:84px;height:84px;padding:10px;border-radius:22px}.vh-card .in{padding:0 14px 14px}.vh-seg{margin-left:0}}
 /* aviso grande */
 .vbn-take{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(40,30,80,.3);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);opacity:0;transition:opacity .3s cubic-bezier(.16,1,.3,1);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23}
 .vbn-take.on{opacity:1}
@@ -253,7 +292,7 @@ async function pedirIconos(lista){
   const faltan=lista.filter(t=>!iconoDe(t)); if(!faltan.length||S.pedidos) return; S.pedidos=true;
   try{ const r=await api('iconos',{tareas:faltan.map(t=>({id:t.id,titulo:t.titulo,diasTarde:t.diasTarde}))});
     (r.items||[]).forEach(x=>{ const t=faltan.find(y=>y.id===x.id); if(t) S.iconos[t.id+'|'+t.titulo]={svg:x.svg,frase:x.frase}; });
-    ls.set('vibrin-iconos',S.iconos); pintarTareas();
+    ls.set('vibrin-iconos',S.iconos); pintarTareas(); if(document.getElementById('vbn-hoy')) rerender();
   }catch(e){ console.warn('[Vibrin] íconos:',e.message); }
 }
 function svgSeguro(s){ return s && /^<svg[\s\S]*<\/svg>$/i.test(s.trim()) && !/<(script|foreignObject|image|use|style|a)\b|\son\w+=|href=/i.test(s) ? s : ICO.task; }
@@ -345,7 +384,7 @@ function construir(){
     const done=e.target.closest('.vbn-guide .done');
     if(done){ const id=done.closest('.vbn-guide').dataset.id; try{ _pToggle(id); }catch(err){} done.disabled=true; done.textContent='Hecho'; decir('¡Eso, Carlitos! Tarea lista. Ahora avísale a quien te la pidió, con una foto o un mensaje corto.'); reaccion('bien'); setTimeout(pintarTareas,400); return; }
     const li=e.target.closest('.vbn-guide li'); if(!li) return; li.classList.toggle('ok');
-    const n=[...li.parentNode.children].indexOf(li)+1; li.querySelector('.ck').textContent=li.classList.contains('ok')?'✓':n;
+    const n=[...li.parentNode.children].indexOf(li)+1; li.querySelector('.ck').innerHTML=li.classList.contains('ok')?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':n;
     const g=li.closest('.vbn-guide'); const all=[...g.querySelectorAll('li')].every(x=>x.classList.contains('ok'));
     g.classList.toggle('all',all); if(all && !g.dataset.c){ g.dataset.c=1; reaccion('bien'); } });
   // mejorar con IA al marcar texto
@@ -372,6 +411,65 @@ function montar(root){
   try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
 }
 V.montar=montar; V.empezar=id=>{ const t=tareas().find(x=>x.id===id); if(t) empezar(t,null); };
+
+/* ───────── pestaña Hoy ───────── */
+const H = { modo: ls.get('vibrin-hoy-modo','a'), cur:'', open:'' };
+function tareasHoy(){
+  let lista=[]; try{ lista=_pDe(yoId()).filter(p=>!p.done && !p.esPlantilla); }catch(e){ return []; }
+  const h=hoy(), lim=(()=>{ try{ return _pAdd(h,7); }catch(e){ return h; } })();
+  return lista.map(p=>{ const f=_pFecha(p)||''; const proy=p.tipo==='proyecto'; const s=proy?_pSiguientePaso(p):null;
+    const titulo = proy ? ((s&&(s.texto||s.titulo))||p.titulo) : p.titulo;
+    const grupo = !f ? 'later' : f<h ? 'late' : f===h ? 'today' : f<=lim ? 'week' : 'later';
+    return { id:p.id, titulo, proyecto: proy?p.titulo:'', fecha:f, grupo, diasTarde: f&&f<h?dias(f,h):0, enDias: f&&f>h?dias(h,f):null,
+      pasos: proy ? (p.pasos||[]).map(x=>({id:x.id,texto:x.texto||x.titulo||'',done:!!x.done})) : [] };
+  }).filter(t=>t.titulo).sort((a,b)=>({late:0,today:1,week:2,later:3}[a.grupo]-{late:0,today:1,week:2,later:3}[b.grupo]) || (a.fecha||'9999').localeCompare(b.fecha||'9999'));
+}
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function pillH(t){
+  if(t.grupo==='late') return `<span class="vh-pill late">${t.diasTarde} ${t.diasTarde===1?'día':'días'} tarde</span>`;
+  if(t.grupo==='today') return '<span class="vh-pill today">Hoy</span>';
+  if(!t.fecha) return '<span class="vh-pill later">Sin fecha</span>';
+  if(t.enDias===1) return '<span class="vh-pill week">Mañana</span>';
+  if(t.grupo==='week'){ const d=new Date(t.fecha+'T12:00:00'); return `<span class="vh-pill week">${DIAS[d.getDay()][0].toUpperCase()+DIAS[d.getDay()].slice(1)}</span>`; }
+  return `<span class="vh-pill later">En ${t.enDias} días</span>`;
+}
+function artH(t){ const ic=iconoDe(t); return `<span class="vh-art">${ic?svgSeguro(ic.svg):ICO.task}</span>`; }
+function pasosH(t){
+  if(!t.pasos.length) return '';
+  const nx=t.pasos.findIndex(x=>!x.done);
+  return `<ul class="vh-steps">${t.pasos.map((x,i)=>`<li class="${x.done?'ok':''}${i===nx?' nx':''}" onclick="Vibrin.hoyPaso('${esc(t.id)}','${esc(x.id)}')"><span class="vh-ck">${x.done?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</span><span>${esc(x.texto)}</span></li>`).join('')}</ul>`;
+}
+function accionesH(t){ return `<div class="vh-acts"><button class="vh-vib" onclick="Vibrin.hoyConVibrin('${esc(t.id)}')">Hazla con Vibrin</button><button class="vh-ok" onclick="Vibrin.hoyHecha('${esc(t.id)}')">${t.pasos.length?'Hice este paso':'Ya la hice'}</button></div>`; }
+function anillo(t){ const n=t.pasos.length; if(!n) return ''; const d=t.pasos.filter(x=>x.done).length, c=2*Math.PI*12;
+  return `<svg class="vh-ring" viewBox="0 0 30 30" aria-label="${d} de ${n} pasos"><circle cx="15" cy="15" r="12" stroke="#E7E8F2"/><circle cx="15" cy="15" r="12" stroke="#22A06B" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-d/n)}" transform="rotate(-90 15 15)"/></svg>`; }
+V.hoyHTML=function(){
+  css();
+  const ts=tareasHoy(); pedirIconos(ts);
+  let hechas=0; try{ const h=hoy(); hechas=_pDe(yoId()).filter(p=>p.done&&p.doneAt&&fmtLocalDate(new Date(p.doneAt))===h).length; }catch(e){}
+  const urg=ts.filter(t=>t.grupo==='late'||t.grupo==='today').length;
+  let h=`<div class="vh" id="vbn-hoy"><div class="vh-top"><h3>${H.modo==='a'?'Ahora te toca esto':'Tu día'}</h3><span class="sum">${urg?`${urg} para hoy`:'Nada urgente'}${hechas?` · ${hechas} ${hechas===1?'lista':'listas'} hoy`:''}</span>
+    <div class="vh-seg" role="group" aria-label="Forma de ver"><button class="${H.modo==='a'?'on':''}" aria-pressed="${H.modo==='a'}" onclick="Vibrin.hoyModo('a')">Una a la vez</button><button class="${H.modo==='b'?'on':''}" aria-pressed="${H.modo==='b'}" onclick="Vibrin.hoyModo('b')">Lista</button></div></div>`;
+  if(!ts.length) h+='<div class="vh-empty">No tienes nada pendiente. Si te piden algo, anótalo aquí abajo.</div>';
+  else if(H.modo==='a'){
+    const t=ts.find(x=>x.id===H.cur)||ts[0]; const rest=ts.filter(x=>x!==t).slice(0,14);
+    h+=`<article class="vh-hero">${artH(t)}<div><span class="vh-proj">${esc(t.proyecto||'Tarea suelta')}</span><h4>${esc(t.titulo)}</h4>${pillH(t)}<div style="margin-top:10px">${pasosH(t)}</div>${accionesH(t)}</div></article>`;
+    if(rest.length) h+=`<div class="vh-after"><h5>Después</h5><div class="vh-row">${rest.map((x,i)=>`<button class="vh-mini" style="animation-delay:${i*35}ms" onclick="Vibrin.hoyVer('${esc(x.id)}')">${artH(x)}<b>${esc(x.titulo)}</b>${pillH(x)}</button>`).join('')}</div></div>`;
+  } else {
+    const G=[['late','Atrasadas','#C8323C'],['today','Hoy','#C2600C'],['week','Esta semana','#6B7280'],['later','Más adelante','#A0ABBE']];
+    h+=G.map(([k,n,c])=>{ const l=ts.filter(t=>t.grupo===k); if(!l.length) return '';
+      return `<div class="vh-g"><h5><i style="background:${c}"></i>${n}<span>· ${l.length}</span></h5>${l.map((t,i)=>{ const op=H.open===t.id;
+        return `<div class="vh-card${op?' open':''}" style="animation-delay:${i*30}ms"><button aria-expanded="${op}" onclick="Vibrin.hoyVer('${esc(t.id)}')">${artH(t)}<span class="tt"><b>${esc(t.titulo)}</b>${t.proyecto?`<span class="vh-proj">${esc(t.proyecto)}</span>`:''}</span>${anillo(t)}${pillH(t)}<svg class="vh-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${op?`<div class="in">${pasosH(t)}${accionesH(t)}</div>`:''}</div>`; }).join('')}</div>`; }).join('');
+  }
+  h+=`<div class="vh-add"><input id="p-captura" placeholder="Escribe algo que tengas que hacer…" aria-label="Nueva tarea" onkeydown="if(event.key==='Enter'){event.preventDefault();_pCapturar();}"><button onclick="_pCapturar()">Agregar</button></div>
+    <div style="font-size:12px;color:#6B7280;margin:6px 0 0 4px">Si terminas con «hoy», «mañana» o «viernes», ya queda con fecha.</div></div>`;
+  return h;
+};
+const rerender=()=>{ try{ renderMiTrabajo(); }catch(e){} };
+V.hoyModo=m=>{ H.modo=m==='b'?'b':'a'; ls.set('vibrin-hoy-modo',H.modo); rerender(); };
+V.hoyVer=id=>{ if(H.modo==='a'){ H.cur=id; } else { H.open = H.open===id ? '' : id; } rerender(); };
+V.hoyPaso=(pid,sid)=>{ try{ _pPasoToggleInline(pid,sid); }catch(e){ rerender(); } };
+V.hoyHecha=id=>{ try{ _pToggle(id); }catch(e){} };
+V.hoyConVibrin=id=>{ try{ setMiTrabajoVista('p_vibrin'); }catch(e){} setTimeout(()=>V.empezar(id),500); };
 
 /* ───────── aviso grande ───────── */
 function puedeAviso(){
