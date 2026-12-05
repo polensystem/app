@@ -1,7 +1,7 @@
 /*!
- * Vibrin · panel de Interno (Polen System) — v1.0.0
+ * Vibrin · panel de Interno (Polen System) — v1.1.0
  * Página «Interno › Vibrin». La ven los socios (admin) y la PM; reemplaza la píldora flotante.
- *  - Pestaña «Asignar»: estado de las tareas del asistente general y botón para asignarle una (Vibrin.asignar).
+ *  - Pestaña «Asignar»: barra de vida con registro (vibrin-vida.js), estado de las tareas del asistente general y botón para asignarle una (Vibrin.asignar).
  *  - Pestaña «Laboratorio»: solo Sebas. Es el mismo Vibrin que ve Carlitos, con sus tareas reales,
  *    pero el chat se guarda aparte y nada se marca como hecho (Vibrin.montar(root,{lab:true})).
  * Se descarga la primera vez que se abre la sección (gancho goToVibrin en index.html).
@@ -10,7 +10,7 @@
  */
 (function(){
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const SEBAS = 'suopcw44ozmp';            // el Laboratorio es solo para Sebas
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const P = window.VibrinPanel = { version: VERSION, vista: 'asignar' };
@@ -68,7 +68,7 @@ function vistaAsignar(){
   if(!a) return '<div class="vbp-card"><div class="vbp-vacio">No hay asistente general activo en la Tripulación.</div></div>';
   const ts=abiertas(a.id), tarde=ts.filter(t=>t.tarde).length, hoy=ts.filter(t=>t.hoy).length;
   const nom=esc(a.apodo||a.nombre);
-  return `<div class="vbp-card">
+  return `<div id="vbp-vida" style="margin-bottom:14px"></div><div class="vbp-card">
     <div class="vbp-who">${a.photo?`<img class="vbp-ph" alt="" src="${esc(a.photo)}">`:'<span class="vbp-ph" aria-hidden="true"></span>'}
       <div><b>${nom}</b><span>Asistente general · Vibrin lo guía con cada tarea</span></div>
       <div class="vbp-stats"><div><strong>${ts.length}</strong><em>Abiertas</em></div><div><strong>${hoy}</strong><em>Para hoy</em></div><div class="${tarde?'rojo':''}"><strong>${tarde}</strong><em>Atrasadas</em></div></div>
@@ -92,7 +92,12 @@ function pintar(){
     ${tabs.length>1?`<div class="pl-seg" data-pill="vibrin-panel" role="tablist"><span class="pl-ball" aria-hidden="true"></span>${tabs.map(([k,l])=>`<button role="tab" aria-selected="${P.vista===k}" class="${P.vista===k?'on':''}" onclick="VibrinPanel.ver('${k}')">${l}</button>`).join('')}</div>`:''}</div>
     ${P.vista==='lab'?vistaLab():vistaAsignar()}`;
   try{ _pillAnimar(root); }catch(e){}
-  if(P.vista==='lab') montarLab();
+  if(P.vista==='lab') montarLab(); else montarVida();
+}
+function montarVida(n=0){
+  const host=document.getElementById('vbp-vida'), a=asistente(); if(!host || !a) return;
+  if(!window.Vibrin || !Vibrin.cargarVida){ if(n<60) setTimeout(()=>montarVida(n+1),150); return; }
+  Vibrin.cargarVida().then(()=>VibrinVida.montar(host, a.id, { nombre:a.apodo||a.nombre, registro:true, avisos:false })).catch(e=>console.warn('[Vibrin panel]', e.message));
 }
 function montarLab(n=0){
   const host=document.getElementById('vbp-lab-root'); if(!host) return;

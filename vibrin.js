@@ -7,12 +7,13 @@
  * Se monta solo cuando aparece #vibrin-root. No cambia datos salvo al marcar pasos hechos (usa _pToggle).
  * Modo laboratorio (v1.5): Vibrin.montar(root,{lab:true,dueno:id}) muestra el mismo Vibrin con las tareas de
  * otra persona (Carlitos) para que Sebas lo pruebe: chat guardado aparte y nunca marca nada como hecho.
+ * Barra de vida (v1.6): vibrin-vida.js se descarga al montar y se pinta arriba del chat.
  * Lo usa vibrin-panel.js (Interno › Vibrin). Asignar tareas: Vibrin.asignar() (ya no hay botón flotante).
  * Usa de index.html: _pDe, _pFecha, _pSiguientePaso, _pProgreso, _pToggle, _pHoy, _pDueño, _pYo, sb, SB_URL, SB_KEY, Polito.
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.5.0' };
+const V = window.Vibrin = { version:'1.6.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -478,6 +479,19 @@ function construir(){
     setTimeout(()=>{ try{ S.foto=S.pol.foto(); S.msgs.querySelectorAll('.pav').forEach(p=>p.innerHTML=`<img alt="" src="${S.foto}">`); }catch(e){} },900); });
   pintarTareas();
 }
+/* barra de vida: vive en vibrin-vida.js y se descarga la primera vez */
+let cargaVida=null;
+V.cargarVida=function(){
+  if(window.VibrinVida) return Promise.resolve();
+  if(!cargaVida) cargaVida=new Promise((ok,no)=>{ const s=document.createElement('script'); s.id='vibrin-vida'; s.src='vibrin-vida.js?v=1.0.0';
+    s.onload=ok; s.onerror=()=>{ cargaVida=null; s.remove(); no(new Error('No cargó vibrin-vida.js')); }; document.head.appendChild(s); });
+  return cargaVida;
+};
+function montarVida(root){
+  let host=root.querySelector(':scope > .vbn-vida'); if(!host){ host=document.createElement('div'); host.className='vbn-vida'; host.style.cssText='padding:16px 16px 0'; root.insertBefore(host, root.firstChild); }
+  const dueno=S.lab?S.dueno:yoId(); if(!dueno) return;
+  V.cargarVida().then(()=>VibrinVida.montar(host, dueno, { nombre:'Carlitos', avisos:!S.lab, registro:false })).catch(e=>console.warn('[Vibrin]', e.message));
+}
 function desarmar(){
   try{ S.pol && S.pol.destroy && S.pol.destroy(); }catch(e){}
   if(S.el) S.el.remove(); S.el=null; S.msgs=null; S.pol=null; S.hist=[]; S.pend=[]; S.busy=false;
@@ -488,7 +502,7 @@ function montar(root, opts){
   if(S.el && (S.lab!==lab || S.dueno!==dueno)) desarmar();
   S.lab=lab; S.dueno=dueno;
   if(!S.el) construir();
-  root.appendChild(S.el); pintarTareas(); bajar();
+  root.appendChild(S.el); montarVida(root); pintarTareas(); bajar();
   try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
 }
 V.montar=montar;
