@@ -24,6 +24,14 @@ En producción: https://www.polensystem.com (Vercel, proyecto `app`, conectado a
 - **Roles:** `_tieneRol('admin'|'pm'|'asistente'|'comercial'|'revisor'|'general')`. Admins/socios: Sebas, Pachi, Kath. PM: Titi. Asistente administrativa: Susi. Asistente general: Carlitos.
 - **Borrar = papelera** (`deleted_at`), nunca borrado real. Base de datos compartida y en vivo: **prefiere agregar columnas/tablas; nunca borres ni renombres sin acuerdo.** Usa `apply_migration` para cambios de esquema y revisa los tipos (ej. posiciones de imagen con decimales → `numeric`, no `int`).
 
+## Separar el código poco a poco (regla nueva, dic 2026)
+`index.html` ya es demasiado grande (~3,4 MB): todos descargan todo, cualquier cambio obliga a bajarlo entero y es fácil que dos sesiones choquen. Vamos a separarlo **de a poco, sin romper nada**:
+- **Toda sección o función nueva nace en su propio archivo** `.js` (con su CSS dentro o en su propio `.css`), como ya hacen `vibrin.js`, `polito-engine.js` y `polito-closet.js`. En `index.html` solo queda el gancho mínimo (el `<script>`, el botón del menú y el contenedor donde se monta).
+- Si el módulo solo se usa en una sección, **cárgalo cuando se abre esa sección** (`import()` o `<script>` insertado al vuelo), no al entrar al sistema.
+- Cada archivo lleva versión en el `?v=` del `<script>` y un comentario arriba que diga qué hace y qué funciones globales de `index.html` usa.
+- **Mudanzas de secciones existentes:** solo cuando Sebas lo pida, **una sección por vez**, empezando por las más independientes (Educación, Reportes, Match de domos, Ausencias). Mover sin cambiar lo que hace: misma pantalla, mismos datos, misma lógica. Probar esa sección y las que dependan de ella antes de publicar.
+- Nunca mezcles una mudanza con un cambio de función en el mismo commit.
+
 ## Antes de cada push
 1. Extrae cada `<script>` inline y pásalo por `node --check` (y `node --check` a cada `.js` cambiado). Cero errores.
 2. Prueba en un navegador headless (Puppeteer) con datos simulados la pantalla que cambiaste, en escritorio (1440) y celular (390). Mira las capturas.
