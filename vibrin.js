@@ -13,7 +13,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.9.0' };
+const V = window.Vibrin = { version:'1.9.1' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -109,7 +109,7 @@ function css(){
 .vbn-tasks{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#F4F5F9,#ECEEF3);border:1px solid rgba(28,31,35,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(28,31,35,.06),0 24px 48px -26px rgba(28,31,35,.42)}
 .vbn-th{padding:14px 16px 8px}.vbn-th b{display:block;font-weight:650;font-size:18px;letter-spacing:-.01em}.vbn-th span{font-size:13px;color:#C8323C;font-weight:650}.vbn-th span.ok{color:#22A06B}
 .vbn-nag{margin:0 14px 8px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#FFF4E5;color:#8A4B00;font-size:12.5px}
-.vbn-bento{flex:1;overflow:auto;padding:4px 14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+.vbn-bento{flex:1;overflow:auto;padding:4px 14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:max-content;gap:16px 12px;align-content:start}
 .vbn-t{position:relative;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:14px;background:#fff;border:1px solid rgba(28,31,35,.06);box-shadow:0 1px 2px rgba(28,31,35,.05),0 12px 26px -20px rgba(48,56,78,.5);display:flex;flex-direction:column;gap:10px;height:auto;min-height:0;overflow:hidden;transition:transform .18s var(--in);animation:vbnPop .5s var(--sp) both}
 .vbn-t:hover{transform:translateY(-2px)}.vbn-t:focus-visible{outline:2px solid #1C1F23;outline-offset:2px}
 .vbn-t.big{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
@@ -119,6 +119,13 @@ function css(){
 .vbn-t .d{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:auto;height:42px;padding:0 14px 0 12px;border-radius:14px;background:#FDECEC;color:#B3262F;white-space:nowrap}
 .vbn-t .d b{font-weight:650;font-size:26px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.vbn-t .d span{font-size:11.5px;line-height:1.15;text-align:left}
 .vbn-t .d.hoy{background:#FFF1E2;color:#A84F08}.vbn-t .d.hoy b{font-size:18px;letter-spacing:0}.vbn-t .d.fut{background:#F1F2F6;color:var(--ink2)}
+.vbn-t .tag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:24px;padding:0 10px;border-radius:99px;font-size:11.5px;font-weight:650;letter-spacing:.01em;white-space:nowrap;max-width:100%;overflow:hidden;background:#F1F2F6;color:var(--ink2)}
+.vbn-t .tag svg{width:13px;height:13px;flex:none}
+.vbn-t .tag.pr{background:#1C1F23;color:#fff}.vbn-t .tag.pr em{font-style:normal;font-weight:400;opacity:.75}
+.vbn-t .ah{font-size:12.5px;line-height:1.35;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vbn-t .ah b{font-weight:650;color:var(--ink)}
+/* los proyectos se ven como una pila de hojas: tienen varias tareas adentro */
+.vbn-t.proy{box-shadow:0 1px 2px rgba(28,31,35,.05),0 7px 0 -3px #fff,0 7px 0 -2px rgba(28,31,35,.10),0 13px 0 -6px #F7F8FB,0 13px 0 -5px rgba(28,31,35,.08),0 22px 30px -20px rgba(48,56,78,.5);margin-bottom:12px}
+.vbn-t.proy .mot{inset:auto 8px 8px 8px}
 .vbn-t .bars{display:flex;gap:3px}.vbn-t .bars i{flex:1;height:5px;border-radius:3px;background:#E7E8F2}.vbn-t .bars i.on{background:#22A06B}
 .vbn-t .mot{position:absolute;inset:auto 8px 8px 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.97),rgba(255,255,255,.88));border:1px solid #fff;box-shadow:0 12px 26px -12px rgba(48,56,78,.45),inset 1px 0 0 rgba(255,92,170,.3),inset -1px 0 0 rgba(84,170,255,.35);font-size:13px;line-height:1.4;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .15s var(--out),transform .15s var(--out);pointer-events:none}
 .vbn-t .mot em{display:block;font-style:normal;font-size:11px;font-weight:650;color:var(--ai-text)}
@@ -141,7 +148,7 @@ function css(){
 .vbn-split:focus-visible i{box-shadow:0 0 0 4px rgba(28,31,35,.18)}
 .vbn.arrastrando{user-select:none;cursor:col-resize}
 @media (prefers-reduced-motion:reduce){.vbn-split i{transition:none}}
-@media (max-width:900px){.vbn{grid-template-columns:minmax(0,1fr);gap:16px;height:auto}.vbn-split{display:none}.vbn-chat{height:620px}.vbn-tasks{order:-1}.vbn-bento{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.vbn-t,.vbn-t.big{flex:0 0 220px;scroll-snap-align:start;min-height:0;flex-direction:row;align-items:center}.vbn-t .art,.vbn-t.big .art{width:44px;height:44px}.vbn-t .p,.vbn-t .bars{display:none}.vbn-t .d b{font-size:20px}.vbn-t .d{height:36px}.vbn-t .t{-webkit-line-clamp:2}}
+@media (max-width:900px){.vbn{grid-template-columns:minmax(0,1fr);gap:16px;height:auto}.vbn-split{display:none}.vbn-chat{height:620px}.vbn-tasks{order:-1}.vbn-bento{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.vbn-t,.vbn-t.big{flex:0 0 220px;scroll-snap-align:start;min-height:0;flex-direction:row;align-items:center}.vbn-t .art,.vbn-t.big .art{width:44px;height:44px}.vbn-t .p,.vbn-t .bars,.vbn-t .ah,.vbn-t .tag em{display:none}.vbn-t.proy{margin-bottom:12px}.vbn-t .d b{font-size:20px}.vbn-t .d{height:36px}.vbn-t .t{-webkit-line-clamp:2}}
 /* pestaña Hoy (A: una a la vez · B: lista limpia) */
 .vh{--ink:#1C1F23;--ink2:#4B5058;--ink3:#6B7280;--red:#C8323C;--org:#C2600C;--grn:#22A06B;--ai-soft:#FCE8F7;--ai-text:#A3237F;--sp:cubic-bezier(.34,1.56,.64,1);--in:cubic-bezier(.16,1,.3,1);padding:18px 20px 22px;font-family:var(--font,Aspekta,system-ui,sans-serif);color:var(--ink)}
 .vh *{box-sizing:border-box;min-width:0}
@@ -388,6 +395,8 @@ V.alCambiarIconos=f=>{ if(!avisarIc.includes(f)) avisarIc.push(f); };
 V.iconoSvg=p=>{ const ic=p&&iconoDe({id:p.id,titulo:p.titulo}); return ic?svgSeguro(ic.svg):ICO.task; };
 function svgSeguro(s){ return s && /^<svg[\s\S]*<\/svg>$/i.test(s.trim()) && !/<(script|foreignObject|image|use|style|a)\b|\son\w+=|href=/i.test(s) ? s : ICO.task; }
 function fraseDe(t){ const i=iconoDe(t); return (i&&i.frase) || (t.diasTarde ? `Llevas ${t.diasTarde} días con esta. Empieza por el primer pasito y ya mismo avanzas.` : 'Empieza por algo pequeñito. El primer paso es el que más cuesta.'); }
+const ICO_PILA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>';
+const ICO_UNA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
 function pintarTareas(){
   const box=S.el&&S.el.querySelector('.vbn-bento'); if(!box) return;
   const ts=tareas(); const atr=ts.filter(t=>t.diasTarde>0).length;
@@ -396,7 +405,10 @@ function pintarTareas(){
   box.innerHTML=ts.map((t,i)=>{ const ic=iconoDe(t);
     const d = t.diasTarde ? `<span class="d"><b>${t.diasTarde}</b><span>${t.diasTarde===1?'día':'días'}<br>tarde</span></span>` : t.deHoy ? '<span class="d hoy"><b>Hoy</b></span>' : t.enDias!=null ? `<span class="d fut"><b>${t.enDias}</b><span>${t.enDias===1?'día':'días'}<br>para hacerla</span></span>` : '<span class="d fut"><span>Sin fecha</span></span>';
     const bars = t.prog.t ? `<span class="bars">${Array.from({length:Math.min(t.prog.t,8)},(_,k)=>`<i class="${k<t.prog.d?'on':''}"></i>`).join('')}</span>` : '';
-    return `<div class="vbn-t${i===0?' big':''}" role="button" tabindex="0" data-id="${esc(t.id)}" style="animation-delay:${i*40}ms"><span class="art">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="col"><span class="t">${esc(t.titulo)}</span>${t.proyecto?`<span class="p">${esc(t.proyecto)}</span>`:''}${d}${bars}</span><span class="mot"><em>Vibrin dice</em>${esc(fraseDe(t))}</span></div>`; }).join('');
+    const proy=!!t.proyecto, n=t.prog.t||0;
+    const tag = proy ? `<span class="tag pr">${ICO_PILA}Proyecto <em>· ${t.prog.d} de ${n} ${n===1?'tarea':'tareas'}</em></span>` : `<span class="tag">${ICO_UNA}Tarea</span>`;
+    const cuerpo = proy ? `<span class="t">${esc(t.proyecto)}</span><span class="ah"><b>Ahora:</b> ${esc(t.titulo)}</span>` : `<span class="t">${esc(t.titulo)}</span>`;
+    return `<div class="vbn-t${i===0?' big':''}${proy?' proy':''}" role="button" tabindex="0" data-id="${esc(t.id)}" aria-label="${proy?'Proyecto '+esc(t.proyecto)+', ahora: '+esc(t.titulo):'Tarea '+esc(t.titulo)}" style="animation-delay:${i*40}ms"><span class="art">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="col">${tag}${cuerpo}${d}${bars}</span><span class="mot"><em>Vibrin dice</em>${esc(fraseDe(t))}</span></div>`; }).join('');
   pedirIconos(ts);
 }
 async function empezar(t, card){
