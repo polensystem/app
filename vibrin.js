@@ -8,10 +8,10 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.3.0' };
+const V = window.Vibrin = { version:'1.4.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
 const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} } };
 const reduce = ()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICO = {
@@ -54,6 +54,10 @@ function css(){
 @keyframes vbnPop{from{opacity:0;transform:translateY(12px) scale(.94)}}
 .vbn-b{padding:11px 16px 8px;border-radius:24px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
 .vbn-b b{font-weight:650}
+.vbn-copy{margin:10px 0 4px;border-radius:18px;background:#fff;border:1px solid #E3E4EC;overflow:hidden}
+.vbn-copy .tx{padding:12px 14px;font-size:15px;line-height:1.55;white-space:normal;user-select:text;-webkit-user-select:text}
+.vbn-copy .vbn-cp{display:block;width:100%;height:44px;border:0;border-top:1px solid #E3E4EC;background:#1C1F23;color:#fff;font:inherit;font-weight:650;font-size:15px;cursor:pointer}
+.vbn-copy .vbn-cp.ok{background:#22A06B}
 .me .vbn-b{background:#CBE5F8;color:#1F3446;border-bottom-right-radius:8px}
 .vb .vbn-b{background:#DEE1F6;color:#2A2E48;border-bottom-left-radius:8px}
 .vbn-meta{font-size:11px;opacity:.55;text-align:right;margin-top:2px}
@@ -303,7 +307,7 @@ async function enviar(texto){
   const w=rapido?null:esperar('Pensando en lo que mandaste');
   const t2=rapido?null:setTimeout(()=>{ estado('search','buscando…'); if(w) w.firstElementChild.textContent='Buscando lo mejor que existe'; },2200);
   try{
-    const r=await api('chat',{ mensajes:S.hist.map(x=>({rol:x.rol==='vibrin'?'vibrin':'yo',texto:x.texto})), adjuntos:adj.map(a=>({tipo:a.tipo,b64:a.b64})), tareas:tareas().map(t=>({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde,deHoy:t.deHoy})), rapido });
+    const r=await api('chat',{ mensajes:S.hist.map(x=>({rol:x.rol==='vibrin'?'vibrin':'yo',texto:x.texto})), adjuntos:adj.map(a=>({tipo:a.tipo,b64:a.b64})), tareas:tareas().map(t=>({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde,deHoy:t.deHoy})), rapido, reglas:2 });
     clearTimeout(t2); if(w) w.remove(); estado('talk','escribiendo…'); decir(r.texto,{fondo:r.modelo==='fondo'}); reaccion(r.tono);
   }catch(e){ clearTimeout(t2); if(w) w.remove(); errorChat(e.message||'No pude responder.'); }
   S.busy=false;
@@ -441,6 +445,9 @@ function construir(){
   el.querySelector('.vbn-bento').addEventListener('keydown',e=>{ const c=e.target.closest('.vbn-t'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); abrirT(c); } });
   // guía: marcar pasos
   S.msgs.addEventListener('click',e=>{
+    const cp=e.target.closest('.vbn-cp');
+    if(cp){ const tx=cp.parentNode.querySelector('.tx').innerText; (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).catch(()=>{ const a=document.createElement('textarea'); a.value=tx; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); });
+      cp.textContent='Copiado. Revísalo antes de enviarlo'; cp.classList.add('ok'); setTimeout(()=>{ cp.textContent='Copiar'; cp.classList.remove('ok'); },2600); return; }
     const done=e.target.closest('.vbn-guide .done');
     if(done){ const id=done.closest('.vbn-guide').dataset.id; try{ _pToggle(id); }catch(err){} done.disabled=true; done.textContent='Hecho'; decir('¡Eso, Carlitos! Tarea lista. Ahora avísale a quien te la pidió, con una foto o un mensaje corto.'); reaccion('bien'); setTimeout(pintarTareas,400); return; }
     const li=e.target.closest('.vbn-guide li'); if(!li) return; li.classList.toggle('ok');
@@ -451,7 +458,7 @@ function construir(){
   const tool=document.createElement('div'); tool.className='vbn-tool'; tool.setAttribute('role','toolbar'); tool.innerHTML='<button class="ai" data-a="m">Mejorar con IA</button><button data-a="f">Explícamelo fácil</button><button data-a="c">Copiar</button>'; document.body.appendChild(tool);
   let selT=''; const place=()=>{ const s=getSelection(); const t=s&&s.toString().trim(); if(!t||t.length<3||!s.rangeCount||!S.msgs.contains(s.anchorNode)){ tool.classList.remove('on'); return; }
     selT=t; const r=s.getRangeAt(0).getBoundingClientRect(); const w=tool.offsetWidth||320; tool.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'; tool.style.top=Math.max(8,r.top-50)+'px'; tool.classList.add('on'); };
-  document.addEventListener('mouseup',()=>setTimeout(place,10)); document.addEventListener('selectionchange',()=>{ if(!getSelection().toString()) tool.classList.remove('on'); });
+  document.addEventListener('mouseup',()=>setTimeout(place,10)); document.addEventListener('touchend',()=>setTimeout(place,350)); document.addEventListener('selectionchange',()=>{ if(!getSelection().toString()) tool.classList.remove('on'); });
   tool.addEventListener('mousedown',e=>e.preventDefault());
   tool.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; tool.classList.remove('on');
     if(b.dataset.a==='c'){ try{ await navigator.clipboard.writeText(selT); }catch(err){} return; }
