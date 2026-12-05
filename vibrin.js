@@ -9,11 +9,11 @@
  * otra persona (Carlitos) para que Sebas lo pruebe: chat guardado aparte y nunca marca nada como hecho.
  * Barra de vida (v1.6): vibrin-vida.js se descarga al montar y se pinta arriba del chat.
  * Lo usa vibrin-panel.js (Interno › Vibrin). Asignar tareas: Vibrin.asignar() (ya no hay botón flotante).
- * Usa de index.html: _pDe, _pFecha, _pSiguientePaso, _pProgreso, _pToggle, _pHoy, _pDueño, _pYo, sb, SB_URL, SB_KEY, Polito.
+ * Usa de index.html: _pDe, _pFecha, _pSiguientePaso, _pProgreso, _pToggle, _pHoy, _pDueño, _pYo, sbAuth, SB_URL, SB_KEY, Polito.
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.8.0' };
+const V = window.Vibrin = { version:'1.8.1' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -253,9 +253,11 @@ function tareas(){
 }
 const urgentes = ()=>tareas().filter(t=>t.diasTarde>0||t.deHoy);
 
-/* ───────── función de Supabase ───────── */
+/* ───────── función de Supabase ─────────
+   Siempre con sbAuth (el cliente con la sesión). «sb» no tiene sesión: con él Vibrin nunca llegaba a su función. */
+const SBA=()=>window.sbAuth||sb;
 async function api(action, body){
-  const { data:{ session } } = await sb.auth.getSession();
+  const { data:{ session } } = await SBA().auth.getSession();
   if(!session) throw new Error('Entra a Polen System con tu correo para hablar con Vibrin.');
   const r = await fetch(SB_URL+'/functions/v1/vibrin',{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token, apikey:SB_KEY }, body:JSON.stringify(Object.assign({action},body||{})) });
   const j = await r.json().catch(()=>({error:'Respuesta inválida'}));
@@ -629,11 +631,11 @@ function generales(){ try{ return (appData.members||[]).filter(m=>m && m.active!
 const SIL={ datos:{}, at:0 };
 async function cargarSilencio(forzar){
   if(!forzar && Date.now()-SIL.at<10*60*1000) return SIL.datos;
-  try{ const { data } = await sb.from('polen_vibrin').select('member_id,silenciado'); SIL.datos={}; (data||[]).forEach(x=>SIL.datos[x.member_id]=!!x.silenciado); SIL.at=Date.now(); }catch(e){}
+  try{ const { data } = await SBA().from('polen_vibrin').select('member_id,silenciado'); SIL.datos={}; (data||[]).forEach(x=>SIL.datos[x.member_id]=!!x.silenciado); SIL.at=Date.now(); }catch(e){}
   return SIL.datos;
 }
 async function guardarSilencio(id,sil){
-  const yo=_pYo(); const { error } = await sb.from('polen_vibrin').upsert({ member_id:id, silenciado:sil, updated_at:new Date().toISOString(), updated_by:yo.id });
+  const yo=_pYo(); const { error } = await SBA().from('polen_vibrin').upsert({ member_id:id, silenciado:sil, updated_at:new Date().toISOString(), updated_by:yo.id });
   if(error) throw new Error(error.message); SIL.datos[id]=sil; }
 function fechas(){ const out=[]; const h=hoy(); const DS=['dom','lun','mar','mié','jue','vie','sáb'], MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   for(let i=0;i<45;i++){ const f=_pAdd(h,i); const d=new Date(f+'T12:00:00'); out.push({ v:f, t: i===0?'Hoy':i===1?'Mañana':`${DS[d.getDay()]} ${d.getDate()} ${MS[d.getMonth()]}` }); }
