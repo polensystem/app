@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.0.0' };
+const V = window.Vibrin = { version:'1.0.1' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -96,14 +96,14 @@ function css(){
 .vbn-tasks{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));border:1px solid #fff}
 .vbn-th{padding:14px 16px 8px}.vbn-th b{display:block;font-weight:650;font-size:18px;letter-spacing:-.01em}.vbn-th span{font-size:13px;color:#C8323C;font-weight:650}.vbn-th span.ok{color:#22A06B}
 .vbn-nag{margin:0 14px 8px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#FFF4E5;color:#8A4B00;font-size:12.5px}
-.vbn-bento{flex:1;overflow:auto;padding:4px 14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
-.vbn-t{position:relative;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:14px;background:#fff;box-shadow:0 1px 2px rgba(28,31,35,.04),0 12px 26px -20px rgba(48,56,78,.5);display:flex;flex-direction:column;gap:6px;min-height:190px;overflow:hidden;transition:transform .18s var(--in);animation:vbnPop .5s var(--sp) both}
-.vbn-t:hover{transform:translateY(-2px)}
-.vbn-t.big{grid-column:span 2;min-height:150px;flex-direction:row;align-items:center;gap:14px}
+.vbn-bento{flex:1;overflow:auto;padding:4px 14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+.vbn-t{position:relative;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:14px 14px 16px;background:#fff;box-shadow:0 1px 2px rgba(28,31,35,.04),0 12px 26px -20px rgba(48,56,78,.5);display:flex;flex-direction:column;gap:6px;height:auto;min-height:0;overflow:hidden;transition:transform .18s var(--in);animation:vbnPop .5s var(--sp) both}
+.vbn-t:hover{transform:translateY(-2px)}.vbn-t:focus-visible{outline:2px solid #1C1F23;outline-offset:2px}
+.vbn-t.big{grid-column:span 2;flex-direction:row;align-items:center;gap:14px}
 .vbn-t .art{width:52px;height:52px;flex:none}.vbn-t.big .art{width:92px;height:92px}.vbn-t .art svg{width:100%;height:100%;display:block}
 .vbn-t .col{display:flex;flex-direction:column;gap:5px;flex:1;width:100%}
 .vbn-t .t{font-weight:650;font-size:14.5px;line-height:1.3}.vbn-t .p{font-size:11.5px;color:#7A4FE0;line-height:1.3}
-.vbn-t .d{display:flex;align-items:baseline;gap:5px;margin-top:auto}.vbn-t .d b{font-weight:650;font-size:36px;letter-spacing:-.04em;line-height:1;color:#C8323C}.vbn-t .d span{font-size:11.5px;color:#C8323C;line-height:1.15}
+.vbn-t .d{display:flex;align-items:baseline;gap:5px;margin-top:auto;padding-top:4px}.vbn-t .d b{font-weight:650;font-size:36px;letter-spacing:-.04em;line-height:1;color:#C8323C}.vbn-t .d span{font-size:11.5px;color:#C8323C;line-height:1.15}
 .vbn-t .d.hoy b,.vbn-t .d.hoy span{color:#C2600C}.vbn-t .d.fut b,.vbn-t .d.fut span{color:var(--ink2)}
 .vbn-t .bars{display:flex;gap:3px}.vbn-t .bars i{flex:1;height:5px;border-radius:3px;background:#E7E8F2}.vbn-t .bars i.on{background:#22A06B}
 .vbn-t .mot{position:absolute;inset:auto 8px 8px 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.97),rgba(255,255,255,.88));border:1px solid #fff;box-shadow:0 12px 26px -12px rgba(48,56,78,.45),inset 1px 0 0 rgba(255,92,170,.3),inset -1px 0 0 rgba(84,170,255,.35);font-size:13px;line-height:1.4;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .15s var(--out),transform .15s var(--out);pointer-events:none}
@@ -266,7 +266,7 @@ function pintarTareas(){
   box.innerHTML=ts.map((t,i)=>{ const ic=iconoDe(t);
     const d = t.diasTarde ? `<span class="d"><b>${t.diasTarde}</b><span>${t.diasTarde===1?'día':'días'}<br>tarde</span></span>` : t.deHoy ? '<span class="d hoy"><b>Hoy</b></span>' : t.enDias!=null ? `<span class="d fut"><b>${t.enDias}</b><span>${t.enDias===1?'día':'días'}<br>para hacerla</span></span>` : '<span class="d fut"><span>Sin fecha</span></span>';
     const bars = t.prog.t ? `<span class="bars">${Array.from({length:Math.min(t.prog.t,8)},(_,k)=>`<i class="${k<t.prog.d?'on':''}"></i>`).join('')}</span>` : '';
-    return `<button class="vbn-t${i===0?' big':''}" data-id="${esc(t.id)}" style="animation-delay:${i*40}ms"><span class="art">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="col"><span class="t">${esc(t.titulo)}</span>${t.proyecto?`<span class="p">${esc(t.proyecto)}</span>`:''}${d}${bars}</span><span class="mot"><em>Vibrin dice</em>${esc(fraseDe(t))}</span></button>`; }).join('');
+    return `<div class="vbn-t${i===0?' big':''}" role="button" tabindex="0" data-id="${esc(t.id)}" style="animation-delay:${i*40}ms"><span class="art">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="col"><span class="t">${esc(t.titulo)}</span>${t.proyecto?`<span class="p">${esc(t.proyecto)}</span>`:''}${d}${bars}</span><span class="mot"><em>Vibrin dice</em>${esc(fraseDe(t))}</span></div>`; }).join('');
   pedirIconos(ts);
 }
 async function empezar(t, card){
@@ -337,7 +337,9 @@ function construir(){
     rec.onerror=ev=>{ if(ev.error==='not-allowed') errorChat('Permite el micrófono para dictar.'); };
     rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed','true'); estado('listen','te está escuchando…'); });
   // tareas
-  el.querySelector('.vbn-bento').addEventListener('click',e=>{ const c=e.target.closest('.vbn-t'); if(!c) return; const t=tareas().find(x=>x.id===c.dataset.id); if(t) empezar(t,c); });
+  const abrirT=c=>{ const t=tareas().find(x=>x.id===c.dataset.id); if(t) empezar(t,c); };
+  el.querySelector('.vbn-bento').addEventListener('click',e=>{ const c=e.target.closest('.vbn-t'); if(c) abrirT(c); });
+  el.querySelector('.vbn-bento').addEventListener('keydown',e=>{ const c=e.target.closest('.vbn-t'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); abrirT(c); } });
   // guía: marcar pasos
   S.msgs.addEventListener('click',e=>{
     const done=e.target.closest('.vbn-guide .done');
