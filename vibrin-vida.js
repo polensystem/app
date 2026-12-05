@@ -1,5 +1,5 @@
 /*!
- * Vibrin · barra de vida (Polen System) — v1.0.0
+ * Vibrin · barra de vida (Polen System) — v1.1.0
  * Barra tipo videojuego del asistente general: Carlitos en 3D girando + vida del mes + 3 calaveras.
  * La ven el asistente (en su Vibrin), los socios y la PM (Interno › Vibrin). Se descarga cuando se abre Vibrin.
  *
@@ -16,7 +16,7 @@
  */
 (function(){
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const INICIO = '2026-12-07';          // el juego empieza este día; antes no resta ni suma
 const VIDA = 100, MENOS = 4, A_TIEMPO = 3, ANTES = 5, MITAD = 50, MAX_CALAVERAS = 3;
 const SPR = { src:'carlitos-360.webp?v=1', w:193, h:240, cols:8, n:61, fps:12 };
@@ -122,34 +122,41 @@ async function sincronizar(id, r, evs){
 function css(){
   if(document.getElementById('vv-css')) return;
   const s=document.createElement('style'); s.id='vv-css'; s.textContent=`
-.vv{--c:#3FBF5F;--c2:#2E9A47;position:relative;display:flex;align-items:center;gap:18px;padding:14px 22px 14px 14px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 18px 40px -28px rgba(48,56,78,.45);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23;box-sizing:border-box;overflow:hidden}
+.vv{--c:#3FBF5F;--g1:#0E8A3A;--g2:#4CB944;--g3:#C4EA5E;--tint:#EEF7E8;--txt:#1E7A33;position:relative;display:flex;align-items:center;gap:18px;padding:16px 22px 16px 14px;border-radius:28px;background:linear-gradient(180deg,#fff 0%,#fff 55%,var(--tint) 100%);border:1px solid rgba(28,31,35,.07);box-shadow:0 1px 2px rgba(28,31,35,.05),0 22px 44px -30px rgba(28,31,35,.4);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23;box-sizing:border-box;overflow:hidden;transition:background .6s}
 .vv *{box-sizing:border-box}
-.vv[data-c=amarillo]{--c:#F2C200;--c2:#C99A00}.vv[data-c=naranja]{--c:#F2641A;--c2:#C24A0D}.vv[data-c=rojo]{--c:#E0352B;--c2:#A8231B}.vv[data-c=negro]{--c:#1C1F23;--c2:#000}
+.vv[data-c=amarillo]{--c:#E5B400;--g1:#B07F00;--g2:#EBB800;--g3:#FFE27A;--tint:#FFF8E1;--txt:#8A6400}
+.vv[data-c=naranja]{--c:#F2641A;--g1:#B93C08;--g2:#F2641A;--g3:#FFB27E;--tint:#FFF0E6;--txt:#A6430C}
+.vv[data-c=rojo]{--c:#E0352B;--g1:#951A13;--g2:#E0352B;--g3:#FF968A;--tint:#FDECEA;--txt:#A8231B}
+.vv[data-c=negro]{--c:#1C1F23;--g1:#000;--g2:#1C1F23;--g3:#5A6069;--tint:#EEEFF1;--txt:#1C1F23}
 .vv-av{position:relative;width:104px;height:118px;flex:none}
-.vv-plat{position:absolute;left:6px;right:6px;bottom:2px;height:22px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,transparent),transparent);filter:blur(1px);transition:background .6s}
+.vv-plat{position:absolute;left:6px;right:6px;bottom:2px;height:22px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent);filter:blur(1px);transition:background .6s}
 .vv-spr{position:absolute;left:50%;bottom:6px;width:${(SPR.w*112/SPR.h).toFixed(1)}px;height:112px;transform:translateX(-50%);background-repeat:no-repeat;background-size:${(SPR.cols*SPR.w*112/SPR.h).toFixed(1)}px auto;filter:drop-shadow(0 8px 10px rgba(28,31,35,.25));transition:filter .6s}
 .vv[data-c=negro] .vv-spr{filter:grayscale(1) brightness(.75) drop-shadow(0 8px 10px rgba(0,0,0,.4))}
-.vv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.vv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .vv-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .vv-top b{font-size:17px;font-weight:650}.vv-top .m{font-size:12.5px;color:#5F6570}
-.vv-top .n{margin-left:auto;font-size:26px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}.vv-top .n small{font-size:13px;font-weight:400;color:#6B7280}
-.vv-bar{position:relative;height:26px;border-radius:999px;background:#1C1F23;padding:4px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5),0 1px 0 #fff}
-.vv-in{position:relative;height:100%;border-radius:999px;background:#2B2F36;overflow:hidden}
-.vv-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 45%,var(--c2) 100%);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent);transition:width 1.1s cubic-bezier(.16,1,.3,1),background .6s}
-.vv-fill::after{content:"";position:absolute;left:8px;right:8px;top:2px;height:5px;border-radius:999px;background:rgba(255,255,255,.45)}
-.vv-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),rgba(28,31,35,.55) calc(5% - 2px) 5%);pointer-events:none}
-.vv-mid{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;opacity:.85;border-radius:2px}
-.vv-mid i{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:650;color:#4B5058;white-space:nowrap;letter-spacing:.02em}
+.vv-top .n{margin-left:auto;font-size:28px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.vv-top .n small{font-size:13px;font-weight:400;color:#6B7280}
+.vv-bar{position:relative;height:34px;margin-top:14px;border-radius:14px;padding:4px;background:linear-gradient(180deg,rgba(255,255,255,.9),var(--tint));border:1px solid rgba(28,31,35,.06);box-shadow:inset 0 1px 2px rgba(28,31,35,.06)}
+.vv-in{position:relative;height:100%;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,#fff) 0 calc(5% - 3px),transparent calc(5% - 3px) 5%)}
+.vv-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;background:linear-gradient(90deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);box-shadow:0 0 18px 2px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.12);transition:width 1.1s cubic-bezier(.16,1,.3,1),background .6s}
+.vv-fill::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 0 .8px,transparent 1.3px);background-size:38px 26px,23px 17px;background-position:4px 6px,15px 13px;opacity:.75;animation:vvChispa 9s linear infinite}
+.vv-fill::after{content:"";position:absolute;left:6px;right:6px;top:3px;height:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
+@keyframes vvChispa{to{background-position:42px 6px,38px 13px}}
+.vv-ticks{display:none}
+.vv-mid{position:absolute;left:50%;top:-16px;bottom:-6px;width:0;border-left:1.5px dashed color-mix(in srgb,var(--txt) 70%,transparent);pointer-events:none}
+.vv-mid::after{content:"";position:absolute;left:-8px;top:33px;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid color-mix(in srgb,var(--c) 55%,#fff);box-shadow:0 2px 6px rgba(28,31,35,.25)}
+.vv-mid i{position:absolute;top:-2px;right:7px;font-style:normal;font-size:11px;font-weight:400;color:var(--txt);white-space:nowrap}
 .vv.bajo .vv-fill{animation:vvPulse 1.4s ease-in-out infinite}
-@keyframes vvPulse{50%{filter:brightness(1.35)}}
+@keyframes vvPulse{50%{filter:brightness(1.25) saturate(1.2)}}
 .vv-bot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .vv-sk{display:flex;gap:6px}
 .vv-sk span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#F1F2F4;color:#C3C7CE;transition:all .4s cubic-bezier(.34,1.56,.64,1)}
 .vv-sk span.on{background:#1C1F23;color:#fff;transform:scale(1.06)}
 .vv-sk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vv-est{font-size:13px;color:#4B5058;line-height:1.35}.vv-est b{font-weight:650;color:#1C1F23}
-.vv-est .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:650;margin-right:6px}
-.vv-est .tag.l{background:#FDE7D6;color:#8A3A0B}.vv-est .tag.x{background:#1C1F23;color:#fff}.vv-est .tag.d{background:#FBE3E0;color:#9E2A20}
+.vv-est .tag{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:400;margin-right:6px;background:#fff;color:#1C1F23;box-shadow:0 1px 2px rgba(28,31,35,.06),0 6px 14px -10px rgba(28,31,35,.35);border:1px solid rgba(28,31,35,.06)}
+.vv-est .tag i{font-style:normal;width:1px;height:12px;background:rgba(28,31,35,.18)}.vv-est .tag em{font-style:normal;font-weight:650}
+.vv-est .tag.l em{color:#B93C08}.vv-est .tag.x{background:#1C1F23;color:#fff;border-color:#1C1F23}.vv-est .tag.x i{background:rgba(255,255,255,.3)}.vv-est .tag.x em{color:#fff}
 .vv-rg{margin-left:auto;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(28,31,35,.14);background:#fff;font:650 13px var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .vv-rg:hover{transform:translateY(-1px)}
 .vv-reg{margin-top:12px;border-radius:22px;background:rgba(255,255,255,.7);border:1px solid #fff;padding:14px 18px}
@@ -176,7 +183,8 @@ function css(){
 .vv-ov .big svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vv-ov .pol{margin-top:14px;padding:12px 14px;border-radius:16px;background:#F3F4F6;font-size:13.5px;color:#4B5058;line-height:1.5}
 @media (max-width:640px){.vv{flex-wrap:wrap;padding:12px 16px}.vv-av{width:84px;height:100px}.vv-spr{height:94px;width:${(SPR.w*94/SPR.h).toFixed(1)}px;background-size:${(SPR.cols*SPR.w*94/SPR.h).toFixed(1)}px auto}.vv-main{min-width:200px}.vv-rg{margin-left:0}}
-@media (prefers-reduced-motion:reduce){.vv-fill,.vv-sk span,.vv-ov,.vv-ov .box{transition:none}.vv.bajo .vv-fill{animation:none}}`;
+.vv-mid i{top:-2px}
+@media (prefers-reduced-motion:reduce){.vv-fill::before{animation:none}.vv-fill,.vv-sk span,.vv-ov,.vv-ov .box{transition:none}.vv.bajo .vv-fill{animation:none}}`;
   document.head.appendChild(s);
 }
 const CALAVERA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.3 4.6 3 5.8V19a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.7c1.7-1.2 3-3.2 3-5.8A7.5 7.5 0 0 0 12 3z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M11.2 15h1.6M10 20v-2M14 20v-2"/></svg>';
@@ -204,9 +212,9 @@ function estadoHTML(r, cal){
   const nombre=(MESES[+r.mes.slice(5,7)-1]||'');
   if(!r.empezo) return `El juego empieza el <b>lunes 7 de diciembre</b>. Desde ese día, cada tarea atrasada resta vida.`;
   const p=[];
-  if(cal>=MAX_CALAVERAS) p.push('<span class="tag x">3 calaveras · reunión densa con los socios</span>');
-  if(r.muerto) p.push(`<span class="tag x">Murió en ${nombre} · multa</span>`);
-  else if(r.diaLlamado) p.push('<span class="tag l">Llamado de atención formal</span>');
+  if(cal>=MAX_CALAVERAS) p.push('<span class="tag x">3 calaveras <i></i><em>Reunión densa</em></span>');
+  if(r.muerto) p.push(`<span class="tag x">Murió en ${nombre} <i></i><em>Multa</em></span>`);
+  else if(r.diaLlamado) p.push('<span class="tag l">Llamado de atención <i></i><em>Formal</em></span>');
   if(r.atrasadas) p.push(`<b>${r.atrasadas}</b> ${r.atrasadas===1?'tarea atrasada resta':'tareas atrasadas restan'} ${r.atrasadas*MENOS} por día hábil.`);
   else if(!r.muerto) p.push('Todo al día. Así se recupera vida.');
   return p.join(' ');
