@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.2.0' };
+const V = window.Vibrin = { version:'1.3.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -29,7 +29,7 @@ function css(){
   if(document.getElementById('vbn-css')) return;
   const s=document.createElement('style'); s.id='vbn-css'; s.textContent=`
 .vbn{--ink:#1C1F23;--ink2:#4B5058;--ink3:#6B7280;--ai:#E04FC0;--ai-soft:#FCE8F7;--ai-text:#A3237F;--sp:cubic-bezier(.34,1.56,.64,1);--in:cubic-bezier(.16,1,.3,1);--out:cubic-bezier(.4,0,1,1);
-  display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;height:680px;font-family:var(--font,Aspekta,system-ui,sans-serif);color:var(--ink);box-sizing:border-box}
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;height:700px;font-family:var(--font,Aspekta,system-ui,sans-serif);color:var(--ink);box-sizing:border-box}
 .vbn *{box-sizing:border-box;min-width:0}
 .vbn .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .vbn-chat{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#F3F4FB,#EEF0F8);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 18px 40px -26px rgba(48,56,78,.4)}
@@ -92,7 +92,11 @@ function css(){
 .vbn-pend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#fff;border-radius:999px;padding:4px 6px 4px 12px}
 .vbn-pend button{width:22px;height:22px;border:0;border-radius:50%;background:#F0F1F5;cursor:pointer;display:grid;place-items:center}.vbn-pend .ic{width:12px;height:12px}
 .vbn-drop{position:absolute;inset:10px;border-radius:20px;border:2px dashed var(--ink2);background:rgba(238,239,241,.9);display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s var(--in);z-index:3}
-.vbn-drop.on{opacity:1}.vbn-drop b{display:block;font-weight:250;font-size:30px;letter-spacing:-.035em}
+.vbn-drop.on{opacity:1}
+.vbn-drop.tarea{border-color:var(--ai);background:rgba(252,232,247,.92)}.vbn-drop.tarea b{color:var(--ai-text)}
+.vbn-drag{font-family:var(--font,Aspekta,system-ui,sans-serif)!important;color:#1C1F23;position:fixed!important;z-index:100000;pointer-events:none;margin:0;transform-origin:30% 20%;transition:transform .2s var(--sp,cubic-bezier(.34,1.56,.64,1)),opacity .2s;box-shadow:0 30px 60px -20px rgba(30,20,70,.55)!important;animation:none!important}
+.vbn-t.cogida{opacity:.35}
+.vbn-t{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}.vbn-drop b{display:block;font-weight:250;font-size:30px;letter-spacing:-.035em}
 .vbn-tasks{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));border:1px solid #fff}
 .vbn-th{padding:14px 16px 8px}.vbn-th b{display:block;font-weight:650;font-size:18px;letter-spacing:-.01em}.vbn-th span{font-size:13px;color:#C8323C;font-weight:650}.vbn-th span.ok{color:#22A06B}
 .vbn-nag{margin:0 14px 8px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#FFF4E5;color:#8A4B00;font-size:12.5px}
@@ -382,7 +386,7 @@ function construir(){
     <div class="vbn-drop"><div><b>Suéltalo aquí</b>Fotos, capturas o PDF</div></div>
   </section>
   <aside class="vbn-tasks" aria-label="Tus tareas"><div class="vbn-th"><b>Tus tareas</b><span></span></div>
-    <div class="vbn-nag">Toca una caja y Vibrin te arma el paso a paso.</div><div class="vbn-bento"></div></aside>`;
+    <div class="vbn-nag">Toca una caja o arrástrala al chat y Vibrin te arma el paso a paso.</div><div class="vbn-bento"></div></aside>`;
   S.el=el; S.msgs=el.querySelector('.vbn-msgs');
   const ta=el.querySelector('textarea'), file=el.querySelector('input[type=file]'), chat=el.querySelector('.vbn-chat'), drop=el.querySelector('.vbn-drop');
   const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,150)+'px'; };
@@ -409,7 +413,31 @@ function construir(){
     rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed','true'); estado('listen','te está escuchando…'); });
   // tareas
   const abrirT=c=>{ const t=tareas().find(x=>x.id===c.dataset.id); if(t) empezar(t,c); };
-  el.querySelector('.vbn-bento').addEventListener('click',e=>{ const c=e.target.closest('.vbn-t'); if(c) abrirT(c); });
+  let arrastro=false;
+  el.querySelector('.vbn-bento').addEventListener('click',e=>{ if(arrastro){ arrastro=false; return; } const c=e.target.closest('.vbn-t'); if(c) abrirT(c); });
+  // arrastrar una tarea al chat (mouse: al moverla; dedo: mantener presionado un momento)
+  const dropB=drop.querySelector('b'), dropT=drop.querySelector('b').nextSibling;
+  el.querySelector('.vbn-bento').addEventListener('pointerdown',e=>{
+    const c=e.target.closest('.vbn-t'); if(!c || e.button>0 || S.busy) return;
+    const x0=e.clientX, y0=e.clientY, toque=e.pointerType!=='mouse'; let g=null, listo=!toque, dx=0, dy=0, sobre=false;
+    const hold=toque?setTimeout(()=>{ listo=true; try{ navigator.vibrate&&navigator.vibrate(15); }catch(_){} empezarG(x0,y0); },320):0;
+    function empezarG(x,y){ if(g) return; const r=c.getBoundingClientRect(); dx=x-r.left; dy=y-r.top;
+      g=c.cloneNode(true); g.classList.add('vbn-drag'); g.style.width=r.width+'px'; g.style.left=r.left+'px'; g.style.top=r.top+'px'; document.body.appendChild(g);
+      requestAnimationFrame(()=>g.style.transform='rotate(-3deg) scale(1.04)'); c.classList.add('cogida');
+      dropB.textContent='Suéltala aquí'; dropT.textContent='Vibrin te guía paso a paso'; drop.classList.add('tarea'); }
+    function mover(ev){
+      if(!g){ if(!listo){ if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10) fin(); return; } if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8) return; empezarG(x0,y0); }
+      ev.preventDefault(); g.style.left=(ev.clientX-dx)+'px'; g.style.top=(ev.clientY-dy)+'px';
+      const b=chat.getBoundingClientRect(); sobre=ev.clientX>b.left&&ev.clientX<b.right&&ev.clientY>b.top&&ev.clientY<b.bottom; drop.classList.toggle('on',sobre);
+      g.style.transform=sobre?'rotate(0deg) scale(.9)':'rotate(-3deg) scale(1.04)'; }
+    function fin(){ clearTimeout(hold); removeEventListener('pointermove',mover); removeEventListener('pointerup',soltar); removeEventListener('pointercancel',fin);
+      drop.classList.remove('on','tarea'); setTimeout(()=>{ dropB.textContent='Suéltalo aquí'; dropT.textContent='Fotos, capturas o PDF'; },200); }
+    function soltar(){ fin(); if(!g) return; arrastro=true; setTimeout(()=>arrastro=false,50); c.classList.remove('cogida');
+      if(sobre){ g.style.transform='scale(.4)'; g.style.opacity='0'; setTimeout(()=>g.remove(),220); const t=tareas().find(x=>x.id===c.dataset.id); if(t) empezar(t,null); }
+      else { const r=c.getBoundingClientRect(); g.style.transition='left .3s var(--in),top .3s var(--in),transform .3s'; g.style.left=r.left+'px'; g.style.top=r.top+'px'; g.style.transform='none'; setTimeout(()=>g.remove(),320); } }
+    addEventListener('pointermove',mover,{passive:false}); addEventListener('pointerup',soltar); addEventListener('pointercancel',fin);
+  });
+  el.querySelector('.vbn-bento').addEventListener('contextmenu',e=>{ if(e.target.closest('.vbn-t')) e.preventDefault(); });
   el.querySelector('.vbn-bento').addEventListener('keydown',e=>{ const c=e.target.closest('.vbn-t'); if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); abrirT(c); } });
   // guía: marcar pasos
   S.msgs.addEventListener('click',e=>{
