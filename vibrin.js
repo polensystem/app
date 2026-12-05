@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.1.0' };
+const V = window.Vibrin = { version:'1.2.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
@@ -160,6 +160,38 @@ function css(){
 .vh-add button{height:46px;padding:0 18px;border:0;border-radius:16px;background:var(--ink);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .vh-empty{padding:22px;border-radius:22px;background:#EEF8F1;color:#1c6b3c;font-weight:650}
 @media (max-width:700px){.vh-hero{grid-template-columns:minmax(0,1fr);padding:18px}.vh-hero .vh-art{width:84px;height:84px;padding:10px;border-radius:22px}.vh-card .in{padding:0 14px 14px}.vh-seg{margin-left:0}}
+/* botón Vibrin para asignar (jefes) */
+.vba-btn{position:fixed;left:22px;bottom:22px;z-index:9000;height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;background:#1C1F23;color:#fff;font:650 16px var(--font,Aspekta,system-ui,sans-serif);display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 1.5px 0 0 rgba(255,92,170,.4),inset -1.5px 0 0 rgba(84,170,255,.45),0 16px 34px -14px rgba(28,31,35,.6);transition:transform .15s cubic-bezier(.16,1,.3,1);animation:vbnPop .6s cubic-bezier(.34,1.56,.64,1) both}
+.vba-btn:hover{transform:translateY(-2px)}.vba-btn:active{transform:scale(.97)}
+.vba-btn i{width:10px;height:10px;border-radius:50%;background:#E04FC0;box-shadow:0 0 0 4px rgba(224,79,192,.25)}
+.vba{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:16px;background:rgba(28,31,35,.32);opacity:0;transition:opacity .26s cubic-bezier(.4,0,1,1);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23}
+.vba.on{opacity:1;transition:opacity .3s cubic-bezier(.16,1,.3,1)}
+.vba .box{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:30px;background:#fff;padding:24px;box-shadow:0 40px 90px -30px rgba(30,20,70,.55);transform:translateY(20px) scale(.96);transition:transform .26s cubic-bezier(.4,0,1,1)}
+.vba.on .box{transform:none;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.vba h3{margin:0;font-weight:250;font-size:32px;letter-spacing:-.035em;line-height:1.05}
+.vba .sub{margin:4px 0 16px;color:#6B7280;font-size:14px}
+.vba label.t{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}
+.vba textarea,.vba input[type=text]{width:100%;border:1px solid #E3E4EC;border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;resize:vertical;background:#FAFAFC;box-sizing:border-box}
+.vba textarea:focus,.vba input:focus{outline:2px solid #1C1F23;outline-offset:1px}
+.vba .who{display:flex;gap:8px;flex-wrap:wrap}.vba .who button{height:40px;padding:0 16px;border-radius:999px;border:1px solid #E3E4EC;background:#fff;font:inherit;cursor:pointer}.vba .who button.on{background:#1C1F23;color:#fff;border-color:#1C1F23;font-weight:650}
+.vba .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vba .chips span{display:inline-flex;align-items:center;gap:6px;background:#F4F1FF;border-radius:999px;padding:5px 6px 5px 12px;font-size:14px}
+.vba .chips button{width:24px;height:24px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:14px;line-height:1}
+.vba .wheels{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;padding:8px;border-radius:22px;background:#F4F5F9}
+.vba .wheels::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:44px;margin-top:-22px;border-radius:14px;background:#fff;box-shadow:0 6px 16px -10px rgba(28,31,35,.35);pointer-events:none}
+.vba .wh{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.vba .wh::-webkit-scrollbar{display:none}
+.vba .wh div{height:44px;display:grid;place-items:center;scroll-snap-align:center;font-size:17px;color:#6B7280;cursor:pointer;transition:color .15s,transform .15s}
+.vba .wh div.sel{color:#1C1F23;font-weight:650;transform:scale(1.06)}
+.vba .wh .pad{height:88px;scroll-snap-align:none;cursor:default}
+.vba .sw{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:18px;background:#FFF4E5}
+.vba .sw .tx{flex:1;font-size:14px;color:#8A4B00}.vba .sw .tx b{display:block;color:#5c3200}
+.vba .tog{position:relative;width:52px;height:32px;border-radius:999px;border:0;background:#22A06B;cursor:pointer;flex:none;transition:background .18s}
+.vba .tog::after{content:"";position:absolute;top:3px;left:23px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .18s cubic-bezier(.34,1.56,.64,1)}
+.vba .tog[aria-checked=false]{background:#C9CBD6}.vba .tog[aria-checked=false]::after{left:3px}
+.vba .go{display:flex;gap:10px;margin-top:18px}.vba .go button{flex:1;height:52px;border-radius:999px;border:0;font:inherit;font-weight:650;font-size:16px;cursor:pointer}
+.vba .pri{background:#1C1F23;color:#fff}.vba .sec{background:#F0F1F5}
+.vba .err{color:#9b1c2c;font-size:13.5px;margin-top:10px;min-height:1em}
+.vba .okv{text-align:center;padding:24px 0}.vba .okv b{display:block;font-weight:650;font-size:44px;letter-spacing:-.04em}
 /* aviso grande */
 .vbn-take{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(40,30,80,.3);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);opacity:0;transition:opacity .3s cubic-bezier(.16,1,.3,1);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23}
 .vbn-take.on{opacity:1}
@@ -474,8 +506,7 @@ V.hoyConVibrin=id=>{ try{ setMiTrabajoVista('p_vibrin'); }catch(e){} setTimeout(
 /* ───────── aviso grande ───────── */
 function puedeAviso(){
   try{ if(!_esGeneral() || _tieneRol('admin')) return false; }catch(e){ return false; }
-  try{ const sil=(appData&&appData.vibrinSilencio)||{}; if(sil[yoId()]) return false; }catch(e){}
-  return true;
+  return !SIL.datos[yoId()];
 }
 let tp=null;
 function aviso(){
@@ -498,14 +529,85 @@ function aviso(){
   ov.querySelector('.pri').focus();
   try{ if(document.hidden && 'Notification' in window && Notification.permission==='granted') new Notification('Vibrin · tienes tareas pendientes',{ body: lista.map((t,i)=>'ABCD'[i]+'. '+t.titulo).join('\n') }); }catch(e){}
 }
-function revisarAviso(){ if(!puedeAviso()) return; const last=ls.get('vibrin-aviso-'+yoId(),0); if(Date.now()-last>=CADA_MS) aviso(); }
+async function revisarAviso(){ try{ if(_esGeneral()) await cargarSilencio(); }catch(e){} if(!puedeAviso()) return; const last=ls.get('vibrin-aviso-'+yoId(),0); if(Date.now()-last>=CADA_MS) aviso(); }
 V.aviso=aviso;
+
+/* ───────── botón «Vibrin» para asignar tareas (admins y PM) ───────── */
+function esJefe(){ try{ return _pEsJefe(); }catch(e){ return false; } }
+function generales(){ try{ return (appData.members||[]).filter(m=>m && m.active!==false && _rolesDe(m).includes('general')); }catch(e){ return []; } }
+const SIL={ datos:{}, at:0 };
+async function cargarSilencio(forzar){
+  if(!forzar && Date.now()-SIL.at<10*60*1000) return SIL.datos;
+  try{ const { data } = await sb.from('polen_vibrin').select('member_id,silenciado'); SIL.datos={}; (data||[]).forEach(x=>SIL.datos[x.member_id]=!!x.silenciado); SIL.at=Date.now(); }catch(e){}
+  return SIL.datos;
+}
+async function guardarSilencio(id,sil){
+  const yo=_pYo(); const { error } = await sb.from('polen_vibrin').upsert({ member_id:id, silenciado:sil, updated_at:new Date().toISOString(), updated_by:yo.id });
+  if(error) throw new Error(error.message); SIL.datos[id]=sil; }
+function fechas(){ const out=[]; const h=hoy(); const DS=['dom','lun','mar','mié','jue','vie','sáb'], MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  for(let i=0;i<45;i++){ const f=_pAdd(h,i); const d=new Date(f+'T12:00:00'); out.push({ v:f, t: i===0?'Hoy':i===1?'Mañana':`${DS[d.getDay()]} ${d.getDate()} ${MS[d.getMonth()]}` }); }
+  out.push({ v:'', t:'Sin fecha' }); return out; }
+function horas(){ const out=[{v:'',t:'Sin hora'}]; for(let h=8;h<=19;h++) for(const m of ['00','30']) out.push({ v:String(h).padStart(2,'0')+':'+m, t:(h>12?h-12:h)+':'+m+(h<12?' am':' pm') }); return out; }
+function rueda(el, items, ini, onSel){
+  el.innerHTML='<div class="pad"></div>'+items.map((x,i)=>`<div data-i="${i}" role="option">${esc(x.t)}</div>`).join('')+'<div class="pad"></div>';
+  let sel=Math.max(0,items.findIndex(x=>x.v===ini)); const pintar=()=>{ el.querySelectorAll('[data-i]').forEach(d=>d.classList.toggle('sel',+d.dataset.i===sel)); onSel(items[sel]); };
+  const ir=(i,suave)=>{ sel=Math.max(0,Math.min(items.length-1,i)); el.scrollTo({top:sel*44,behavior:suave&&!reduce()?'smooth':'auto'}); pintar(); };
+  let t; el.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ const i=Math.round(el.scrollTop/44); if(i!==sel){ sel=Math.max(0,Math.min(items.length-1,i)); pintar(); } },80); });
+  el.addEventListener('click',e=>{ const d=e.target.closest('[data-i]'); if(d) ir(+d.dataset.i,true); });
+  el.tabIndex=0; el.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'){ e.preventDefault(); ir(sel+1,true); } if(e.key==='ArrowUp'){ e.preventDefault(); ir(sel-1,true); } });
+  requestAnimationFrame(()=>ir(sel,false));
+}
+async function asignar(){
+  css(); const gs=generales(); if(!gs.length){ try{ showStatus('No hay asistente general en el equipo'); }catch(e){} return; }
+  let para=gs[0].id, pasos=[], fecha=hoy(), hora='';
+  const ov=document.createElement('div'); ov.className='vba'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','vbaT');
+  const nom=id=>{ const m=gs.find(x=>x.id===id); return m?(m.apodo||m.nombre):''; };
+  ov.innerHTML=`<div class="box"><h3 id="vbaT">Vibrin</h3><p class="sub">Asígnale una tarea. Vibrin se la recuerda y lo guía hasta que la termine.</p>
+    ${gs.length>1?`<label class="t">¿Para quién?</label><div class="who">${gs.map(m=>`<button data-p="${esc(m.id)}" class="${m.id===para?'on':''}">${esc(m.apodo||m.nombre)}</button>`).join('')}</div>`:''}
+    <label class="t" for="vbaQ">¿Qué tiene que hacer?</label><textarea id="vbaQ" rows="2" placeholder="Ej: Cotizar 3 opciones de sillas ergonómicas para la oficina"></textarea>
+    <label class="t" for="vbaP">Pasos <span style="font-weight:400;color:#6B7280">(opcional)</span></label><input id="vbaP" type="text" placeholder="Escribe un paso y presiona Enter"><div class="chips" id="vbaC"></div>
+    <label class="t">¿Para cuándo?</label><div class="wheels"><div class="wh" id="vbaF" role="listbox" aria-label="Día"></div><div class="wh" id="vbaH" role="listbox" aria-label="Hora"></div></div>
+    <div class="sw"><div class="tx"><b>Avisos grandes para <span id="vbaN">${esc(nom(para))}</span></b>Cada 1 h 30 min mientras tenga tareas pendientes.</div><button class="tog" id="vbaS" role="switch" aria-checked="true" aria-label="Avisos grandes"></button></div>
+    <div class="err" id="vbaE"></div>
+    <div class="go"><button class="sec" id="vbaX">Cancelar</button><button class="pri" id="vbaOk">Asignar</button></div></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+  const $o=s=>ov.querySelector(s);
+  const cerrar=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),300); };
+  $o('#vbaX').onclick=cerrar; ov.addEventListener('click',e=>{ if(e.target===ov) cerrar(); }); ov.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
+  rueda($o('#vbaF'),fechas(),fecha,x=>fecha=x.v); rueda($o('#vbaH'),horas(),hora,x=>hora=x.v);
+  const chips=()=>{ $o('#vbaC').innerHTML=pasos.map((p,i)=>`<span>${esc(p)}<button data-x="${i}" aria-label="Quitar paso">×</button></span>`).join(''); };
+  $o('#vbaP').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ pasos.push(v); e.target.value=''; chips(); } } });
+  $o('#vbaC').addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(b){ pasos.splice(+b.dataset.x,1); chips(); } });
+  const sw=$o('#vbaS'); const pintarSw=()=>{ cargarSilencio(true).then(d=>sw.setAttribute('aria-checked',String(!d[para]))); };
+  pintarSw();
+  sw.onclick=async()=>{ const on=sw.getAttribute('aria-checked')==='true'; sw.setAttribute('aria-checked',String(!on));
+    try{ await guardarSilencio(para,on); $o('#vbaE').textContent=''; }catch(err){ sw.setAttribute('aria-checked',String(on)); $o('#vbaE').textContent='No pude cambiar los avisos: '+err.message; } };
+  ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ para=b.dataset.p; ov.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b)); $o('#vbaN').textContent=nom(para); pintarSw(); });
+  $o('#vbaOk').onclick=()=>{
+    const titulo=$o('#vbaQ').value.trim(); if(!titulo){ $o('#vbaE').textContent='Escribe qué tiene que hacer.'; $o('#vbaQ').focus(); return; }
+    const pv=$o('#vbaP').value.trim(); if(pv) pasos.push(pv);
+    const yo=_pYo();
+    const p={ id:_pUid(), titulo, tipo:pasos.length?'proyecto':'simple', ownerId:para, creadoPor:yo.id, creadoPorNombre:yo.nombre, createdAt:new Date().toISOString(), deadline:fecha, pasos:pasos.map(t=>({id:_pUid(),texto:t,done:false,deadline:''})), falta:[], links:[], nota:'', done:false, origen:'vibrin' };
+    if(hora) p.hora=hora;
+    try{ _pLista().unshift(p); _pGuardar(p); }catch(err){ $o('#vbaE').textContent='No pude guardar la tarea: '+err.message; return; }
+    ov.querySelector('.box').innerHTML=`<div class="okv"><b>Listo</b>${esc(nom(para))} ya la tiene. Vibrin se la recuerda.</div><div class="go"><button class="sec" id="vbaOtra">Asignar otra</button><button class="pri" id="vbaFin">Cerrar</button></div>`;
+    $o('#vbaFin').onclick=cerrar; $o('#vbaOtra').onclick=()=>{ cerrar(); setTimeout(asignar,320); };
+    try{ renderMiTrabajo(); }catch(e){}
+  };
+  setTimeout(()=>$o('#vbaQ').focus(),60);
+}
+V.asignar=asignar;
+function botonJefe(){
+  if(document.querySelector('.vba-btn') || !esJefe() || !generales().length) return;
+  css(); const b=document.createElement('button'); b.className='vba-btn'; b.innerHTML='<i aria-hidden="true"></i>Vibrin'; b.setAttribute('aria-label','Vibrin: asignar una tarea al asistente'); b.onclick=asignar; document.body.appendChild(b);
+}
 
 /* arranque: montar al aparecer #vibrin-root y revisar el aviso cada minuto */
 function arrancar(){
   new MutationObserver(()=>{ const r=document.getElementById('vibrin-root'); if(r && !r.dataset.vbn) montar(r); }).observe(document.body,{childList:true,subtree:true});
   const r=document.getElementById('vibrin-root'); if(r) montar(r);
   setTimeout(revisarAviso,20000); setInterval(revisarAviso,60000);
+  setTimeout(botonJefe,3000); setInterval(botonJefe,15000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
 })();
