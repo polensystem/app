@@ -1,0 +1,411 @@
+/*!
+ * Vibrin · el asistente del asistente (Polen System)
+ * Vive en el dashboard del asistente general (pestaña «Vibrin»). Su cara es Polito.
+ * - Chat con la función de Supabase «vibrin» (rápido para saludos, a fondo con búsqueda para lo demás).
+ * - Cajas con las tareas abiertas: ícono y frase hechos con IA, días de atraso, guía paso a paso.
+ * - Aviso grande cada 1 h 30 min mientras haya tareas vencidas o de hoy.
+ * Se monta solo cuando aparece #vibrin-root. No cambia datos salvo al marcar pasos hechos (usa _pToggle).
+ */
+(function(){
+'use strict';
+const V = window.Vibrin = { version:'1.0.0' };
+const CADA_MS = 90*60*1000;
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} } };
+const reduce = ()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ICO = {
+  clip:'<svg viewBox="0 0 24 24"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  send:'<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  spark:'<svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+  task:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="36" height="48" rx="8" fill="#8B5CF6"/><rect x="24" y="4" width="16" height="9" rx="4" fill="#C9B6FF"/><path d="M22 28l5 5 9-10M22 44h20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ───────── estilos ───────── */
+function css(){
+  if(document.getElementById('vbn-css')) return;
+  const s=document.createElement('style'); s.id='vbn-css'; s.textContent=`
+.vbn{--ink:#1C1F23;--ink2:#4B5058;--ink3:#6B7280;--ai:#E04FC0;--ai-soft:#FCE8F7;--ai-text:#A3237F;--sp:cubic-bezier(.34,1.56,.64,1);--in:cubic-bezier(.16,1,.3,1);--out:cubic-bezier(.4,0,1,1);
+  display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px;height:680px;font-family:var(--font,Aspekta,system-ui,sans-serif);color:var(--ink);box-sizing:border-box}
+.vbn *{box-sizing:border-box;min-width:0}
+.vbn .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vbn-chat{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#F3F4FB,#EEF0F8);border:1px solid #fff;box-shadow:inset 0 1px 0 #fff,0 18px 40px -26px rgba(48,56,78,.4)}
+.vbn-h{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.7));border-bottom:1px solid rgba(160,171,190,.25)}
+.vbn-av{position:relative;width:64px;height:64px;flex:none;margin-top:-8px}
+.vbn-av .ring{position:absolute;left:4px;right:4px;bottom:0;height:56px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#F7FCF2,#E3F1D8 65%,#CFE5BE);border:2px solid #fff}
+.vbn-av .pol{position:absolute;left:-4px;right:-4px;bottom:2px}
+.vbn-av .dots,.vbn-av .lens{position:absolute;opacity:0;pointer-events:none;transition:opacity .2s var(--in)}
+.vbn-av .dots{right:-14px;top:-6px;display:flex;gap:3px;align-items:flex-end}
+.vbn-av .dots i{display:block;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);animation:vbnDot 1.2s var(--sp) infinite}
+.vbn-av .dots i:nth-child(1){width:5px;height:5px}.vbn-av .dots i:nth-child(2){width:7px;height:7px;animation-delay:.18s}.vbn-av .dots i:nth-child(3){width:10px;height:10px;animation-delay:.36s}
+.vbn-av .lens{left:18px;top:14px;width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.3);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.vbn-av .lens::after{content:"";position:absolute;right:-9px;bottom:-7px;width:11px;height:4px;border-radius:3px;background:#fff;transform:rotate(45deg)}
+.vbn.s-think .vbn-av .dots{opacity:1}.vbn.s-search .vbn-av .lens{opacity:1;animation:vbnLens 1.6s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes vbnDot{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+@keyframes vbnLens{0%,100%{transform:translateX(-12px) rotate(-8deg)}50%{transform:translateX(12px) rotate(8deg)}}
+.vbn-who b{display:block;font-weight:650;font-size:16px}.vbn-who span{font-size:12.5px;color:var(--ink3)}.vbn-who span.ai{color:var(--ai-text)}
+.vbn-msgs{flex:1;overflow:auto;padding:16px clamp(10px,3vw,28px) 20px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(rgba(28,31,35,.06) 1px,transparent 1.2px);background-size:22px 22px}
+.vbn-m{max-width:min(600px,88%);display:flex;flex-direction:column;animation:vbnPop .5s var(--sp) both}
+.vbn-m.me{align-self:flex-end;align-items:flex-end;transform-origin:100% 100%}.vbn-m.vb{align-self:flex-start;position:relative;padding-left:46px;transform-origin:0 100%}
+.vbn-m.me+.vbn-m.vb,.vbn-m.vb+.vbn-m.me{margin-top:10px}
+@keyframes vbnPop{from{opacity:0;transform:translateY(12px) scale(.94)}}
+.vbn-b{padding:11px 16px 8px;border-radius:24px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.vbn-b b{font-weight:650}
+.me .vbn-b{background:#CBE5F8;color:#1F3446;border-bottom-right-radius:8px}
+.vb .vbn-b{background:#DEE1F6;color:#2A2E48;border-bottom-left-radius:8px}
+.vbn-meta{font-size:11px;opacity:.55;text-align:right;margin-top:2px}
+.vbn-m .pav{position:absolute;left:0;bottom:0;width:38px;height:38px;border-radius:50%;background:#E8F4DD;border:2px solid #fff;overflow:hidden;box-shadow:0 4px 10px -6px rgba(48,56,78,.5)}
+.vbn-m .pav img{width:130%;margin:-4px 0 0 -15%}
+.vbn-nm{font-size:12px;color:var(--ink3);margin:0 0 3px 12px}
+.vbn-deep{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;color:var(--ai-text);background:var(--ai-soft);border-radius:999px;padding:2px 9px;margin-bottom:5px;align-self:flex-start}.vbn-deep .ic{width:13px;height:13px}
+.vbn-img{max-width:240px;border-radius:14px;display:block;margin-bottom:6px}
+.vbn-file{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.6);margin-bottom:6px;font-size:13px}
+.vbn-file b{font-size:10px;width:32px;height:38px;border-radius:7px;background:#fff;display:grid;place-items:center;flex:none}
+.vbn-wait{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:8px 16px;margin:8px 0 0 46px;border-radius:999px;background:#fff;color:var(--ai-text);font-size:14px;animation:vbnPop .5s var(--sp) both}
+.vbn-wait .bar{width:46px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ai-soft),var(--ai),var(--ai-soft));background-size:200% 100%;animation:vbnShine 1.4s linear infinite}
+@keyframes vbnShine{to{background-position:-200% 0}}
+.vbn-err{align-self:center;font-size:13.5px;color:#9b1c2c;background:#FDECEE;border-radius:14px;padding:8px 14px;animation:vbnShake .4s cubic-bezier(.65,0,.35,1)}
+@keyframes vbnShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.vbn-guide{background:#fff;border-radius:22px;padding:16px 18px;width:min(540px,100%);box-shadow:0 1px 2px rgba(28,31,35,.05)}
+.vbn-guide h4{margin:0 0 2px;font-weight:650;font-size:15.5px}.vbn-guide .s{margin:0 0 6px;font-size:13px;color:var(--ink3)}
+.vbn-guide ol{list-style:none;margin:0;padding:0}
+.vbn-guide li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid #F0F1F3;cursor:pointer}
+.vbn-guide li .ck{width:28px;height:28px;border-radius:50%;border:2px solid #D9DBEA;display:grid;place-items:center;flex:none;font-weight:650;font-size:13px;color:var(--ink3);transition:all .18s var(--in)}
+.vbn-guide li.ok .ck{background:#22A06B;border-color:#22A06B;color:#fff;animation:vbnPop .4s var(--sp)}.vbn-guide li.ok span{text-decoration:line-through;color:var(--ink3)}
+.vbn-guide .find{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F4F1FF;font-size:13.5px}.vbn-guide .find b{font-weight:650;display:block;color:#5B27CC;margin-bottom:3px}.vbn-guide .find ul{margin:0;padding-left:18px}
+.vbn-guide .sec{margin-top:8px;font-size:13px;border:1px dashed rgba(28,31,35,.22);border-radius:12px;padding:8px 10px}.vbn-guide .sec b{display:block;font-size:11.5px}
+.vbn-guide .done{margin-top:10px;height:40px;padding:0 16px;border-radius:999px;border:0;background:#22A06B;color:#fff;font-weight:650;cursor:pointer;display:none}
+.vbn-guide.all .done{display:inline-block;animation:vbnPop .5s var(--sp)}
+.vbn-look{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;color:var(--ai-text);margin:8px 0 0;animation:vbnNudge 1.3s cubic-bezier(.65,0,.35,1) infinite}.vbn-look .ic{width:15px;height:15px}
+@keyframes vbnNudge{50%{transform:translateY(4px)}}
+.vbn-comp{display:flex;align-items:flex-end;gap:8px;padding:10px 14px 14px}
+.vbn-box{flex:1;display:flex;align-items:flex-end;gap:4px;background:linear-gradient(140deg,#fff,rgba(255,255,255,.8));border:1px solid #fff;border-radius:26px;padding:5px;box-shadow:inset 1.5px 0 0 rgba(255,92,170,.22),inset -1.5px 0 0 rgba(84,170,255,.28),0 12px 26px -16px rgba(48,56,78,.45)}
+.vbn-box button{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.vbn-box button.on{color:var(--ai);background:var(--ai-soft)}
+.vbn-box textarea{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.45;padding:9px 4px;max-height:150px;background:none;color:var(--ink)}
+.vbn-send{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;transition:transform .12s var(--in)}
+.vbn-send:active{transform:scale(.97)}
+.vbn-pend{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px}
+.vbn-pend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#fff;border-radius:999px;padding:4px 6px 4px 12px}
+.vbn-pend button{width:22px;height:22px;border:0;border-radius:50%;background:#F0F1F5;cursor:pointer;display:grid;place-items:center}.vbn-pend .ic{width:12px;height:12px}
+.vbn-drop{position:absolute;inset:10px;border-radius:20px;border:2px dashed var(--ink2);background:rgba(238,239,241,.9);display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s var(--in);z-index:3}
+.vbn-drop.on{opacity:1}.vbn-drop b{display:block;font-weight:250;font-size:30px;letter-spacing:-.035em}
+.vbn-tasks{display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.65));border:1px solid #fff}
+.vbn-th{padding:14px 16px 8px}.vbn-th b{display:block;font-weight:650;font-size:18px;letter-spacing:-.01em}.vbn-th span{font-size:13px;color:#C8323C;font-weight:650}.vbn-th span.ok{color:#22A06B}
+.vbn-nag{margin:0 14px 8px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#FFF4E5;color:#8A4B00;font-size:12.5px}
+.vbn-bento{flex:1;overflow:auto;padding:4px 14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.vbn-t{position:relative;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:14px;background:#fff;box-shadow:0 1px 2px rgba(28,31,35,.04),0 12px 26px -20px rgba(48,56,78,.5);display:flex;flex-direction:column;gap:6px;min-height:190px;overflow:hidden;transition:transform .18s var(--in);animation:vbnPop .5s var(--sp) both}
+.vbn-t:hover{transform:translateY(-2px)}
+.vbn-t.big{grid-column:span 2;min-height:150px;flex-direction:row;align-items:center;gap:14px}
+.vbn-t .art{width:52px;height:52px;flex:none}.vbn-t.big .art{width:92px;height:92px}.vbn-t .art svg{width:100%;height:100%;display:block}
+.vbn-t .col{display:flex;flex-direction:column;gap:5px;flex:1;width:100%}
+.vbn-t .t{font-weight:650;font-size:14.5px;line-height:1.3}.vbn-t .p{font-size:11.5px;color:#7A4FE0;line-height:1.3}
+.vbn-t .d{display:flex;align-items:baseline;gap:5px;margin-top:auto}.vbn-t .d b{font-weight:650;font-size:36px;letter-spacing:-.04em;line-height:1;color:#C8323C}.vbn-t .d span{font-size:11.5px;color:#C8323C;line-height:1.15}
+.vbn-t .d.hoy b,.vbn-t .d.hoy span{color:#C2600C}.vbn-t .d.fut b,.vbn-t .d.fut span{color:var(--ink2)}
+.vbn-t .bars{display:flex;gap:3px}.vbn-t .bars i{flex:1;height:5px;border-radius:3px;background:#E7E8F2}.vbn-t .bars i.on{background:#22A06B}
+.vbn-t .mot{position:absolute;inset:auto 8px 8px 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(140deg,rgba(255,255,255,.97),rgba(255,255,255,.88));border:1px solid #fff;box-shadow:0 12px 26px -12px rgba(48,56,78,.45),inset 1px 0 0 rgba(255,92,170,.3),inset -1px 0 0 rgba(84,170,255,.35);font-size:13px;line-height:1.4;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .15s var(--out),transform .15s var(--out);pointer-events:none}
+.vbn-t .mot em{display:block;font-style:normal;font-size:11px;font-weight:650;color:var(--ai-text)}
+.vbn-t:hover .mot,.vbn-t:focus-visible .mot{opacity:1;transform:none;transition:opacity .18s var(--in),transform .35s var(--sp)}
+.vbn-t.hit{animation:vbnHit .45s var(--sp)}@keyframes vbnHit{30%{transform:scale(.92) rotate(-1.5deg)}60%{transform:scale(1.03)}}
+.vbn-empty{grid-column:span 2;padding:18px;border-radius:18px;background:#EEF8F1;color:#1c6b3c;font-weight:650}
+.vbn-fly{position:fixed;z-index:9999;max-width:300px;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 22px 46px -14px rgba(48,56,78,.55);font-size:13.5px;line-height:1.4;pointer-events:none;transition:transform .75s cubic-bezier(.65,0,.35,1),opacity .75s cubic-bezier(.4,0,1,1)}
+.vbn-stamp{position:absolute;left:50%;bottom:96px;z-index:5;display:flex;align-items:center;gap:12px;padding:16px 28px;border-radius:999px;background:linear-gradient(140deg,rgba(255,255,255,.96),rgba(255,255,255,.8));border:1px solid #fff;box-shadow:inset 1.5px 0 0 rgba(255,92,170,.35),inset -1.5px 0 0 rgba(84,170,255,.4),0 28px 56px -20px rgba(48,56,78,.5);pointer-events:none;white-space:nowrap;animation:vbnStamp 2.3s var(--sp) both}
+.vbn-stamp b{font-weight:650;font-size:clamp(34px,5vw,56px);letter-spacing:-.04em;line-height:1}.vbn-stamp.soft b{font-size:clamp(22px,3vw,32px)}
+@keyframes vbnStamp{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.5)}16%{opacity:1;transform:translateX(-50%) scale(1.08)}26%,82%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.96)}}
+.vbn-conf{position:absolute;top:-16px;z-index:4;pointer-events:none;border-radius:2px;animation:vbnFall var(--d) cubic-bezier(.3,.6,.5,1) var(--dl) both}
+@keyframes vbnFall{0%{opacity:0}10%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.vbn-tool{position:fixed;z-index:9999;display:flex;gap:4px;padding:5px;border-radius:999px;background:#1C1F23;color:#fff;box-shadow:0 14px 30px -10px rgba(28,31,35,.5);opacity:0;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,1,1)}
+.vbn-tool.on{opacity:1;pointer-events:auto}
+.vbn-tool button{height:34px;padding:0 13px;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-size:13px;cursor:pointer}.vbn-tool button.ai{background:#E04FC0;font-weight:650}
+@media (max-width:900px){.vbn{grid-template-columns:minmax(0,1fr);height:auto}.vbn-chat{height:620px}.vbn-tasks{order:-1}.vbn-bento{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.vbn-t,.vbn-t.big{flex:0 0 220px;scroll-snap-align:start;min-height:0;flex-direction:row;align-items:center}.vbn-t .art,.vbn-t.big .art{width:44px;height:44px}.vbn-t .p,.vbn-t .bars{display:none}.vbn-t .d b{font-size:24px}}
+/* aviso grande */
+.vbn-take{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(40,30,80,.3);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);opacity:0;transition:opacity .3s cubic-bezier(.16,1,.3,1);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23}
+.vbn-take.on{opacity:1}
+.vbn-take .box{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:32px;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.84));border:1px solid #fff;box-shadow:inset 1.5px 0 0 rgba(255,92,170,.3),inset -1.5px 0 0 rgba(84,170,255,.35),0 40px 90px -30px rgba(30,20,70,.55);padding:26px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;transform:translateY(24px) scale(.94);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.vbn-take.on .box{transform:none}
+.vbn-take .tav{position:relative;width:190px;height:210px}.vbn-take .tav .ring{position:absolute;left:50%;bottom:0;width:176px;height:176px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 35%,#F7FCF2,#E3F1D8 65%,#CFE5BE);border:3px solid #fff}
+.vbn-take .tav .pol{position:absolute;left:50%;bottom:4px;width:200px;transform:translateX(-50%)}
+.vbn-take h3{margin:0;font-weight:650;font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;line-height:1.1}
+.vbn-take .lead{margin:6px 0 12px;color:#4B5058;font-size:15px}
+.vbn-take .ti{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:#fff;box-shadow:0 10px 24px -18px rgba(48,56,78,.5);margin-bottom:8px;animation:vbnPop .55s cubic-bezier(.34,1.56,.64,1) both}
+.vbn-take .ti .l{width:32px;height:32px;border-radius:11px;background:#1C1F23;color:#fff;display:grid;place-items:center;font-weight:650;flex:none}
+.vbn-take .ti .a{width:40px;height:40px;flex:none}.vbn-take .ti .a svg{width:100%;height:100%}.vbn-take .ti .tt{flex:1;font-weight:650;line-height:1.3;font-size:15px}
+.vbn-take .ti .dd{text-align:right;color:#C8323C;font-weight:650;line-height:1}.vbn-take .ti .dd b{display:block;font-size:24px}.vbn-take .ti .dd span{font-size:11px;font-weight:400}
+.vbn-take .go{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.vbn-take .go button{flex:1 1 200px;height:52px;border-radius:999px;font:inherit;font-weight:650;font-size:16px;cursor:pointer;border:0}
+.vbn-take .pri{background:#1C1F23;color:#fff}.vbn-take .sec{background:#fff;border:1px solid rgba(28,31,35,.14)!important}
+.vbn-take .note{margin-top:8px;font-size:12.5px;color:#4B5058}
+@media (max-width:640px){.vbn-take .box{grid-template-columns:minmax(0,1fr);padding:20px}.vbn-take .tav{margin:0 auto;width:150px;height:170px}.vbn-take .tav .ring{width:140px;height:140px}.vbn-take .tav .pol{width:160px}}
+@media (prefers-reduced-motion:reduce){.vbn *,.vbn-take *,.vbn-take{animation:none!important;transition:none!important}}
+`; document.head.appendChild(s);
+}
+
+/* ───────── datos de Polen System ───────── */
+function yoId(){ try{ return _pDueño(); }catch(e){ return ''; } }
+function hoy(){ try{ return _pHoy(); }catch(e){ return new Date().toISOString().slice(0,10); } }
+function dias(a,b){ return Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5); }
+function tareas(){
+  let lista=[]; try{ lista=_pDe(yoId()).filter(p=>!p.done && !p.esPlantilla); }catch(e){ return []; }
+  const h=hoy();
+  return lista.map(p=>{
+    const f=_pFecha(p)||''; const proy=p.tipo==='proyecto'; const s=proy?_pSiguientePaso(p):null;
+    const prog=proy?_pProgreso(p):{t:0,d:0};
+    return { id:p.id, titulo: proy ? ((s&&(s.texto||s.titulo))||p.titulo) : p.titulo, proyecto: proy?p.titulo:'', fecha:f,
+      diasTarde: f&&f<h ? dias(f,h) : 0, enDias: f&&f>h ? dias(h,f) : null, deHoy: f===h, prog };
+  }).filter(t=>t.titulo).sort((a,b)=>(a.fecha||'9999').localeCompare(b.fecha||'9999')).slice(0,10);
+}
+const urgentes = ()=>tareas().filter(t=>t.diasTarde>0||t.deHoy);
+
+/* ───────── función de Supabase ───────── */
+async function api(action, body){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) throw new Error('Entra a Polen System con tu correo para hablar con Vibrin.');
+  const r = await fetch(SB_URL+'/functions/v1/vibrin',{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:'Bearer '+session.access_token, apikey:SB_KEY }, body:JSON.stringify(Object.assign({action},body||{})) });
+  const j = await r.json().catch(()=>({error:'Respuesta inválida'}));
+  if(!r.ok || j.error) throw new Error(j.error||('Error '+r.status));
+  return j;
+}
+
+/* ───────── Polito ───────── */
+const PMAP={idle:'contento',listen:'alegre',think:'neutral',search:'ansioso',talk:'alegre',ok:'euforico',err:'bajon'};
+function conPolito(cb,n=0){ if(window.Polito && Polito.mount) return cb(); if(n<80) setTimeout(()=>conPolito(cb,n+1),150); }
+
+/* ───────── estado del chat ───────── */
+const S = V._s = { el:null, msgs:null, pol:null, foto:'', hist:[], pend:[], busy:false, est:'idle', estT:null, iconos: ls.get('vibrin-iconos',{}), pedidos:false };
+function claveHist(){ return 'vibrin-chat-'+yoId(); }
+
+function estado(s,label,ms){
+  if(!S.el) return; S.est=s; S.el.classList.remove('s-think','s-search'); if(s==='think'||s==='search') S.el.classList.add('s-'+s);
+  try{ S.pol && S.pol.mostrar(PMAP[s]||'contento'); }catch(e){}
+  const st=S.el.querySelector('.vbn-who span'); if(st){ st.textContent=label||'en línea'; st.classList.toggle('ai',!!label && s!=='idle'); }
+  clearTimeout(S.estT); if(ms) S.estT=setTimeout(()=>estado('idle'),ms);
+}
+function bajar(){ const m=S.msgs; if(m) m.scrollTo({top:m.scrollHeight,behavior:reduce()?'auto':'smooth'}); }
+function hora(t){ const d=t?new Date(t):new Date(); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+function pav(){ return S.foto?`<span class="pav" aria-hidden="true"><img alt="" src="${S.foto}"></span>`:'<span class="pav" aria-hidden="true"></span>'; }
+function pintar(m){
+  const el=document.createElement('div'); el.className='vbn-m '+(m.rol==='vibrin'?'vb':'me');
+  const prev=S.msgs.lastElementChild; const cont=prev&&prev.classList.contains('vb')&&m.rol==='vibrin';
+  if(cont){ const p=prev.querySelector(':scope > .pav'); if(p) p.remove(); }
+  let h='';
+  if(m.rol==='vibrin' && !cont) h+='<div class="vbn-nm">Vibrin</div>';
+  if(m.fondo) h+=`<span class="vbn-deep">${ICO.spark.replace('<svg','<svg class="ic"')}Pensé a fondo</span>`;
+  h+='<div class="vbn-b">'+(m.adj||[]).map(a=>a.url?`<img class="vbn-img" alt="${esc(a.nombre)}" src="${a.url}">`:`<div class="vbn-file"><b>${esc((a.nombre.split('.').pop()||'').slice(0,4).toUpperCase())}</b>${esc(a.nombre)}</div>`).join('')+md(m.texto)+`<div class="vbn-meta">${hora(m.t)}</div></div>`;
+  if(m.rol==='vibrin') h+=pav();
+  el.innerHTML=h; S.msgs.appendChild(el); bajar(); return el;
+}
+function guardarHist(){ ls.set(claveHist(), S.hist.slice(-60).map(m=>({rol:m.rol,texto:m.texto,t:m.t,fondo:m.fondo}))); }
+function decir(texto,extra){ const m=Object.assign({rol:'vibrin',texto,t:Date.now()},extra||{}); S.hist.push(m); guardarHist(); return pintar(m); }
+function errorChat(msg){ const e=document.createElement('div'); e.className='vbn-err'; e.textContent=msg+' Inténtalo otra vez en un ratito.'; S.msgs.appendChild(e); bajar(); estado('err','en línea',800); }
+
+function esperar(txt){ const w=document.createElement('div'); w.className='vbn-wait'; w.innerHTML=`<span>${esc(txt)}</span><span class="bar"></span>`; S.msgs.appendChild(w); bajar(); return w; }
+
+function stamp(w,suave){
+  const box=S.el&&S.el.querySelector('.vbn-chat'); if(!box) return;
+  const el=document.createElement('div'); el.className='vbn-stamp'+(suave?' soft':''); el.setAttribute('aria-hidden','true'); el.innerHTML=`<b>${esc(w)}</b>`; box.appendChild(el); setTimeout(()=>el.remove(),2400);
+  if(suave||reduce()) return;
+  const cols=['#E04FC0','#77e239','#FFC83D','#A0ABBE','#EFBBAE','#8B5CF6','#1C1F23'];
+  for(let i=0;i<40;i++){ const p=document.createElement('i'); p.className='vbn-conf'; const s=5+Math.random()*7;
+    p.style.cssText=`left:${8+Math.random()*84}%;width:${s}px;height:${s*1.6}px;background:${cols[i%cols.length]};--x:${(Math.random()-.5)*160}px;--y:${300+Math.random()*380}px;--r:${(Math.random()-.5)*900}deg;--d:${1.6+Math.random()*1.2}s;--dl:${Math.random()*.3}s`;
+    box.appendChild(p); setTimeout(()=>p.remove(),3300); }
+}
+function reaccion(tono){
+  if(tono==='bien'){ estado('ok','en línea',1600); stamp(['¡Bacán!','¡Chévere!','¡Eso!'][Math.floor(Math.random()*3)]); }
+  else if(tono==='mal'){ estado('err','en línea',1600); stamp('Piénsalo un poquito más',true); }
+  else estado('idle');
+}
+
+const RAPIDO=/^(hola|holi|buenas|buenos|qué fue|que fue|gracias|ok|okey|ya|dale|listo|no s[eé]|no lo s[eé]|jaja|sí|si|bueno|chao)\b/i;
+async function enviar(texto){
+  texto=String(texto||'').trim(); const adj=S.pend.splice(0); pintarPend();
+  if(!texto && !adj.length) return; if(S.busy) return;
+  const m={rol:'yo',texto:texto||'Te mando esto.',t:Date.now(),adj:adj.map(a=>({nombre:a.nombre,url:a.url}))};
+  S.hist.push(m); guardarHist(); pintar(m);
+  const rapido = !adj.length && texto.length<40 && RAPIDO.test(texto);
+  S.busy=true; estado(rapido?'talk':'think',rapido?'escribiendo…':'pensando…');
+  const w=rapido?null:esperar('Pensando en lo que mandaste');
+  const t2=rapido?null:setTimeout(()=>{ estado('search','buscando…'); if(w) w.firstElementChild.textContent='Buscando lo mejor que existe'; },2200);
+  try{
+    const r=await api('chat',{ mensajes:S.hist.map(x=>({rol:x.rol==='vibrin'?'vibrin':'yo',texto:x.texto})), adjuntos:adj.map(a=>({tipo:a.tipo,b64:a.b64})), tareas:tareas().map(t=>({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde,deHoy:t.deHoy})), rapido });
+    clearTimeout(t2); if(w) w.remove(); estado('talk','escribiendo…'); decir(r.texto,{fondo:r.modelo==='fondo'}); reaccion(r.tono);
+  }catch(e){ clearTimeout(t2); if(w) w.remove(); errorChat(e.message||'No pude responder.'); }
+  S.busy=false;
+}
+
+/* adjuntos: arrastrar, pegar o elegir */
+function leer(f){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]||''); r.onerror=()=>res(''); r.readAsDataURL(f); }); }
+async function agregar(files){
+  for(const f of [...files].slice(0,4)){
+    if(f.size>5*1024*1024){ errorChat(`«${f.name}» pesa más de 5 MB.`); continue; }
+    const ok=/^image\/(jpeg|png|gif|webp)$/.test(f.type)||f.type==='application/pdf';
+    if(!ok){ errorChat(`Todavía no leo archivos «${(f.name.split('.').pop()||'').toUpperCase()}». Mándame una foto, una captura o un PDF.`); continue; }
+    S.pend.push({ nombre:f.name, tipo:f.type, b64:await leer(f), url:f.type.startsWith('image/')?URL.createObjectURL(f):'' });
+  }
+  pintarPend();
+}
+function pintarPend(){ const box=S.el&&S.el.querySelector('.vbn-pend'); if(!box) return; box.innerHTML=S.pend.map((a,i)=>`<span>${esc(a.nombre)}<button data-q="${i}" aria-label="Quitar ${esc(a.nombre)}"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>`).join(''); }
+
+/* ───────── tareas: cajas ───────── */
+function iconoDe(t){ const k=t.id+'|'+t.titulo; return S.iconos[k]||null; }
+async function pedirIconos(lista){
+  const faltan=lista.filter(t=>!iconoDe(t)); if(!faltan.length||S.pedidos) return; S.pedidos=true;
+  try{ const r=await api('iconos',{tareas:faltan.map(t=>({id:t.id,titulo:t.titulo,diasTarde:t.diasTarde}))});
+    (r.items||[]).forEach(x=>{ const t=faltan.find(y=>y.id===x.id); if(t) S.iconos[t.id+'|'+t.titulo]={svg:x.svg,frase:x.frase}; });
+    ls.set('vibrin-iconos',S.iconos); pintarTareas();
+  }catch(e){ console.warn('[Vibrin] íconos:',e.message); }
+}
+function svgSeguro(s){ return s && /^<svg[\s\S]*<\/svg>$/i.test(s.trim()) && !/<(script|foreignObject|image|use|style|a)\b|\son\w+=|href=/i.test(s) ? s : ICO.task; }
+function fraseDe(t){ const i=iconoDe(t); return (i&&i.frase) || (t.diasTarde ? `Llevas ${t.diasTarde} días con esta. Empieza por el primer pasito y ya mismo avanzas.` : 'Empieza por algo pequeñito. El primer paso es el que más cuesta.'); }
+function pintarTareas(){
+  const box=S.el&&S.el.querySelector('.vbn-bento'); if(!box) return;
+  const ts=tareas(); const atr=ts.filter(t=>t.diasTarde>0).length;
+  const th=S.el.querySelector('.vbn-th span'); if(th){ th.textContent=atr?`${atr} ${atr===1?'tarea atrasada':'tareas atrasadas'}`:'Todo al día'; th.classList.toggle('ok',!atr); }
+  if(!ts.length){ box.innerHTML='<div class="vbn-empty">No tienes tareas abiertas. Si te piden algo, anótalo en «Hoy».</div>'; return; }
+  box.innerHTML=ts.map((t,i)=>{ const ic=iconoDe(t);
+    const d = t.diasTarde ? `<span class="d"><b>${t.diasTarde}</b><span>${t.diasTarde===1?'día':'días'}<br>tarde</span></span>` : t.deHoy ? '<span class="d hoy"><b>Hoy</b></span>' : t.enDias!=null ? `<span class="d fut"><b>${t.enDias}</b><span>${t.enDias===1?'día':'días'}<br>para hacerla</span></span>` : '<span class="d fut"><span>Sin fecha</span></span>';
+    const bars = t.prog.t ? `<span class="bars">${Array.from({length:Math.min(t.prog.t,8)},(_,k)=>`<i class="${k<t.prog.d?'on':''}"></i>`).join('')}</span>` : '';
+    return `<button class="vbn-t${i===0?' big':''}" data-id="${esc(t.id)}" style="animation-delay:${i*40}ms"><span class="art">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="col"><span class="t">${esc(t.titulo)}</span>${t.proyecto?`<span class="p">${esc(t.proyecto)}</span>`:''}${d}${bars}</span><span class="mot"><em>Vibrin dice</em>${esc(fraseDe(t))}</span></button>`; }).join('');
+  pedirIconos(ts);
+}
+async function empezar(t, card){
+  if(S.busy) return;
+  if(card){ card.classList.remove('hit'); void card.offsetWidth; card.classList.add('hit');
+    const comp=S.el.querySelector('.vbn-box'); if(comp && !reduce()){ const a=card.getBoundingClientRect(), b=comp.getBoundingClientRect();
+      const f=document.createElement('div'); f.className='vbn-fly'; f.textContent=fraseDe(t); document.body.appendChild(f);
+      const w=Math.min(300,a.width); f.style.width=w+'px'; f.style.left=(a.left+a.width/2-w/2)+'px'; f.style.top=(a.bottom-80)+'px';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top-a.bottom+60}px) scale(.6) rotate(-4deg)`; f.style.opacity='0'; }));
+      await new Promise(r=>setTimeout(r,760)); f.remove(); } }
+  const m={rol:'yo',texto:`Vamos con esta: **${t.titulo}**`,t:Date.now()}; S.hist.push(m); guardarHist(); pintar(m);
+  decir(fraseDe(t));
+  S.busy=true; estado('think','pensando…'); const w=esperar('Armando tu plan paso a paso');
+  const t2=setTimeout(()=>{ estado('search','buscando…'); w.firstElementChild.textContent='Investigando cómo se hace bien'; },2000);
+  try{
+    const g=await api('guia',{tarea:{titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde}});
+    clearTimeout(t2); w.remove(); estado('talk','escribiendo…');
+    if(g.mensaje) decir(g.mensaje,{fondo:true});
+    const el=document.createElement('div'); el.className='vbn-m vb';
+    el.innerHTML=`<div class="vbn-guide" data-id="${esc(t.id)}"><h4>${esc(t.titulo)}, paso a paso</h4><p class="s">Toca cada paso cuando lo termines. Uno a la vez.</p><ol>${(g.pasos||[]).map((p,i)=>`<li><span class="ck">${i+1}</span><span>${esc(p)}</span></li>`).join('')}</ol>${(g.encontre||[]).length?`<div class="find"><b>Lo que encontré</b><ul>${g.encontre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${g.secreto?`<div class="sec"><b>El secreto Polen</b>${esc(g.secreto)}</div>`:''}<button class="done">Marcar la tarea como hecha</button></div>`+pav();
+    const prev=S.msgs.lastElementChild; if(prev&&prev.classList.contains('vb')){ const p=prev.querySelector(':scope > .pav'); if(p) p.remove(); }
+    S.msgs.appendChild(el); bajar(); estado('ok','en línea',900);
+    S.hist.push({rol:'vibrin',texto:'Guía para «'+t.titulo+'»: '+(g.pasos||[]).map((p,i)=>(i+1)+'. '+p).join(' '),t:Date.now()}); guardarHist();
+  }catch(e){ clearTimeout(t2); w.remove(); errorChat(e.message||'No pude armar la guía.'); }
+  S.busy=false;
+}
+
+/* ───────── armado ───────── */
+function construir(){
+  css();
+  const el=document.createElement('div'); el.className='vbn';
+  el.innerHTML=`
+  <section class="vbn-chat" aria-label="Chat con Vibrin">
+    <header class="vbn-h"><div class="vbn-av"><div class="ring"></div><div class="pol"></div><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="lens" aria-hidden="true"></div></div><div class="vbn-who"><b>Vibrin</b><span>en línea</span></div></header>
+    <div class="vbn-msgs" aria-live="polite"></div>
+    <div class="vbn-pend"></div>
+    <div class="vbn-comp"><div class="vbn-box">
+      <button class="b-clip" aria-label="Adjuntar foto o PDF">${ICO.clip.replace('<svg','<svg class="ic"')}</button>
+      <textarea rows="1" placeholder="Escríbele a Vibrin, pega o suelta un archivo" aria-label="Mensaje para Vibrin"></textarea>
+      <button class="b-mic" aria-label="Dictar con la voz" aria-pressed="false">${ICO.mic.replace('<svg','<svg class="ic"')}</button>
+    </div><button class="vbn-send" aria-label="Enviar">${ICO.send.replace('<svg','<svg class="ic"')}</button><input type="file" multiple accept="image/*,application/pdf" hidden></div>
+    <div class="vbn-drop"><div><b>Suéltalo aquí</b>Fotos, capturas o PDF</div></div>
+  </section>
+  <aside class="vbn-tasks" aria-label="Tus tareas"><div class="vbn-th"><b>Tus tareas</b><span></span></div>
+    <div class="vbn-nag">Toca una caja y Vibrin te arma el paso a paso.</div><div class="vbn-bento"></div></aside>`;
+  S.el=el; S.msgs=el.querySelector('.vbn-msgs');
+  const ta=el.querySelector('textarea'), file=el.querySelector('input[type=file]'), chat=el.querySelector('.vbn-chat'), drop=el.querySelector('.vbn-drop');
+  const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,150)+'px'; };
+  ta.addEventListener('input',()=>{ grow(); if(!S.busy) estado(ta.value?'listen':'idle',ta.value?'te está leyendo…':''); });
+  ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); const v=ta.value; ta.value=''; grow(); enviar(v); } });
+  el.querySelector('.vbn-send').addEventListener('click',()=>{ const v=ta.value; ta.value=''; grow(); enviar(v); ta.focus(); });
+  ta.addEventListener('paste',e=>{ const f=[...(e.clipboardData&&e.clipboardData.files||[])]; if(f.length){ e.preventDefault(); agregar(f); } });
+  el.querySelector('.b-clip').addEventListener('click',()=>file.click());
+  file.addEventListener('change',()=>{ agregar(file.files); file.value=''; });
+  let dc=0; chat.addEventListener('dragenter',e=>{ if([...e.dataTransfer.types].includes('Files')){ dc++; drop.classList.add('on'); } });
+  chat.addEventListener('dragleave',()=>{ if(--dc<=0){ dc=0; drop.classList.remove('on'); } });
+  chat.addEventListener('dragover',e=>e.preventDefault());
+  chat.addEventListener('drop',e=>{ e.preventDefault(); dc=0; drop.classList.remove('on'); if(e.dataTransfer.files.length) agregar(e.dataTransfer.files); });
+  el.querySelector('.vbn-pend').addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(b){ S.pend.splice(+b.dataset.q,1); pintarPend(); } });
+  // dictado
+  const mic=el.querySelector('.b-mic'); let rec=null;
+  mic.addEventListener('click',()=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ errorChat('Este navegador no deja dictar. Usa Chrome o Safari.'); return; }
+    if(rec){ rec.stop(); return; }
+    rec=new SR(); rec.lang='es-EC'; rec.interimResults=true; rec.continuous=true; const base=ta.value?ta.value.replace(/\s*$/,' '):'';
+    rec.onresult=ev=>{ let t=''; for(let i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript; ta.value=base+t; grow(); };
+    rec.onend=()=>{ rec=null; mic.classList.remove('on'); mic.setAttribute('aria-pressed','false'); estado('idle'); };
+    rec.onerror=ev=>{ if(ev.error==='not-allowed') errorChat('Permite el micrófono para dictar.'); };
+    rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed','true'); estado('listen','te está escuchando…'); });
+  // tareas
+  el.querySelector('.vbn-bento').addEventListener('click',e=>{ const c=e.target.closest('.vbn-t'); if(!c) return; const t=tareas().find(x=>x.id===c.dataset.id); if(t) empezar(t,c); });
+  // guía: marcar pasos
+  S.msgs.addEventListener('click',e=>{
+    const done=e.target.closest('.vbn-guide .done');
+    if(done){ const id=done.closest('.vbn-guide').dataset.id; try{ _pToggle(id); }catch(err){} done.disabled=true; done.textContent='Hecho'; decir('¡Eso, Carlitos! Tarea lista. Ahora avísale a quien te la pidió, con una foto o un mensaje corto.'); reaccion('bien'); setTimeout(pintarTareas,400); return; }
+    const li=e.target.closest('.vbn-guide li'); if(!li) return; li.classList.toggle('ok');
+    const n=[...li.parentNode.children].indexOf(li)+1; li.querySelector('.ck').textContent=li.classList.contains('ok')?'✓':n;
+    const g=li.closest('.vbn-guide'); const all=[...g.querySelectorAll('li')].every(x=>x.classList.contains('ok'));
+    g.classList.toggle('all',all); if(all && !g.dataset.c){ g.dataset.c=1; reaccion('bien'); } });
+  // mejorar con IA al marcar texto
+  const tool=document.createElement('div'); tool.className='vbn-tool'; tool.setAttribute('role','toolbar'); tool.innerHTML='<button class="ai" data-a="m">Mejorar con IA</button><button data-a="f">Explícamelo fácil</button><button data-a="c">Copiar</button>'; document.body.appendChild(tool);
+  let selT=''; const place=()=>{ const s=getSelection(); const t=s&&s.toString().trim(); if(!t||t.length<3||!s.rangeCount||!S.msgs.contains(s.anchorNode)){ tool.classList.remove('on'); return; }
+    selT=t; const r=s.getRangeAt(0).getBoundingClientRect(); const w=tool.offsetWidth||320; tool.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'; tool.style.top=Math.max(8,r.top-50)+'px'; tool.classList.add('on'); };
+  document.addEventListener('mouseup',()=>setTimeout(place,10)); document.addEventListener('selectionchange',()=>{ if(!getSelection().toString()) tool.classList.remove('on'); });
+  tool.addEventListener('mousedown',e=>e.preventDefault());
+  tool.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; tool.classList.remove('on');
+    if(b.dataset.a==='c'){ try{ await navigator.clipboard.writeText(selT); }catch(err){} return; }
+    enviar((b.dataset.a==='m'?'Mejora este texto y dime qué cambiaste y por qué: ':'Explícame fácil, con un ejemplo, esto: ')+'«'+selT.slice(0,1500)+'»'); });
+  // historial y Polito
+  S.hist=ls.get(claveHist(),[]);
+  if(S.hist.length) S.hist.forEach(pintar);
+  else decir('Qué fue, Carlitos. Soy Vibrin. Antes de mostrarle algo a Sebas, pásalo por aquí: lo revisamos juntos y llegas seguro. Escríbeme, pega un link o suelta un archivo. O toca una de tus tareas y arrancamos.');
+  conPolito(()=>{ const host=el.querySelector('.vbn-av .pol'); S.pol=Polito.mount(host,{modo:'liviano'}); S.pol.mostrar('contento');
+    setTimeout(()=>{ try{ S.foto=S.pol.foto(); S.msgs.querySelectorAll('.pav').forEach(p=>p.innerHTML=`<img alt="" src="${S.foto}">`); }catch(e){} },900); });
+  pintarTareas();
+}
+function montar(root){
+  if(!root || root.dataset.vbn) return; root.dataset.vbn='1';
+  if(!S.el) construir();
+  root.appendChild(S.el); pintarTareas(); bajar();
+  try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
+}
+V.montar=montar; V.empezar=id=>{ const t=tareas().find(x=>x.id===id); if(t) empezar(t,null); };
+
+/* ───────── aviso grande ───────── */
+function puedeAviso(){
+  try{ if(!_esGeneral() || _tieneRol('admin')) return false; }catch(e){ return false; }
+  try{ const sil=(appData&&appData.vibrinSilencio)||{}; if(sil[yoId()]) return false; }catch(e){}
+  return true;
+}
+let tp=null;
+function aviso(){
+  const us=urgentes(); if(!us.length || document.querySelector('.vbn-take')) return;
+  ls.set('vibrin-aviso-'+yoId(), Date.now());
+  css();
+  const lista=us.slice(0,4);
+  const ov=document.createElement('div'); ov.className='vbn-take'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','vbnTT');
+  ov.innerHTML=`<div class="box"><div class="tav"><div class="ring"></div><div class="pol"></div></div><div>
+    <h3 id="vbnTT">Carlitos, hoy te toca esto</h3><p class="lead">${us.length===1?'Tienes 1 tarea pendiente.':'Tienes '+us.length+' tareas pendientes.'} Empieza por la primera.</p>
+    ${lista.map((t,i)=>{ const ic=iconoDe(t); return `<div class="ti" style="animation-delay:${i*70}ms"><span class="l">${'ABCD'[i]}</span><span class="a">${ic?svgSeguro(ic.svg):ICO.task}</span><span class="tt">${esc(t.titulo)}</span><span class="dd">${t.diasTarde?`<b>${t.diasTarde}</b><span>días tarde</span>`:'<b>Hoy</b>'}</span></div>`; }).join('')}
+    <div class="go"><button class="pri">Empiezo con la A</button><button class="sec">Ya las vi</button></div>
+    <p class="note">Este aviso vuelve cada 1 h 30 min mientras tengas tareas pendientes.</p></div></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+  conPolito(()=>{ tp=Polito.mount(ov.querySelector('.tav .pol'),{modo:'liviano'}); tp.mostrar(us.some(t=>t.diasTarde>3)?'ansioso':'alegre'); });
+  const cerrar=()=>{ ov.classList.remove('on'); setTimeout(()=>{ try{ tp&&tp.destroy(); }catch(e){} tp=null; ov.remove(); },300); };
+  ov.querySelector('.pri').addEventListener('click',()=>{ cerrar(); try{ goTo('dashboard'); }catch(e){} try{ setMiTrabajoVista('p_vibrin'); }catch(e){} setTimeout(()=>V.empezar(lista[0].id),600); });
+  ov.querySelector('.sec').addEventListener('click',cerrar);
+  ov.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
+  ov.querySelector('.pri').focus();
+  try{ if(document.hidden && 'Notification' in window && Notification.permission==='granted') new Notification('Vibrin · tienes tareas pendientes',{ body: lista.map((t,i)=>'ABCD'[i]+'. '+t.titulo).join('\n') }); }catch(e){}
+}
+function revisarAviso(){ if(!puedeAviso()) return; const last=ls.get('vibrin-aviso-'+yoId(),0); if(Date.now()-last>=CADA_MS) aviso(); }
+V.aviso=aviso;
+
+/* arranque: montar al aparecer #vibrin-root y revisar el aviso cada minuto */
+function arrancar(){
+  new MutationObserver(()=>{ const r=document.getElementById('vibrin-root'); if(r && !r.dataset.vbn) montar(r); }).observe(document.body,{childList:true,subtree:true});
+  const r=document.getElementById('vibrin-root'); if(r) montar(r);
+  setTimeout(revisarAviso,20000); setInterval(revisarAviso,60000);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
+})();

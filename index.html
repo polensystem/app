@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <script id="polito-engine" src="polito-engine.js?v=1.3.0" async></script>
 <script id="polito-closet" src="polito-closet.js?v=1.0.3" async></script>
+<script id="vibrin" src="vibrin.js?v=1.0.0" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -21462,9 +21463,9 @@ function _renderMiTrabajoInterno(){
   const _tieneSuperv = _superv.length > 0;
   if(_modoGeneral){
     // Asistente general: su panel ES su gestor de pendientes
-    tabs = [['p_hoy','🎯 Hoy'],['p_proy','🗂 Proyectos'],['p_cal','📅 Calendario']];
+    tabs = [['p_vibrin','Vibrin'],['p_hoy','🎯 Hoy'],['p_proy','🗂 Proyectos'],['p_cal','📅 Calendario']];
     if(_pEsJefe()) tabs.push(['p_todo','📋 Todo']);
-    if(!tabs.map(t=>t[0]).includes(_miTrabajoVista)) _miTrabajoVista='p_hoy';
+    if(!tabs.map(t=>t[0]).includes(_miTrabajoVista)) _miTrabajoVista='p_vibrin'; // v654: Vibrin es la puerta de entrada del asistente general
   } else if(_esAsistente()){
     // El asistente no ejecuta marcas: sus pestañas son Resumen (cobros) y Nuevos proyectos
     tabs = [['resumen','Resumen'],['avance','📈 Avance y cobros'],['semana','Semana'],['mes','Mes']];
@@ -21497,7 +21498,8 @@ function _renderMiTrabajoInterno(){
   const expandido = _miTrabajoVista==='domos' && _veDomosEquipo() && window._domosExpandido!==false; // v648: Domos abre expandido por defecto
   try{ h1 += _pBloqueAprobacionesAdmin(); }catch(e){}
   h1 += `<div id="mi-trabajo-contenido" style="padding:0;${expandido?'':((_modoGeneral||_miTrabajoVista==='avance')?'max-height:720px;overflow-y:auto;':'max-height:400px;overflow-y:auto;')}scrollbar-width:thin">`;
-  if(_miTrabajoVista==='p_hoy') h1 += _pVistaHoy();
+  if(_miTrabajoVista==='p_vibrin') h1 += '<div id="vibrin-root"></div>';
+  else if(_miTrabajoVista==='p_hoy') h1 += _pVistaHoy();
   else if(_miTrabajoVista==='p_todo') h1 += _pVistaTodo();
   else if(_miTrabajoVista==='p_proy') h1 += _pVistaProyectos();
   else if(_miTrabajoVista==='p_cal'){ const m=window._pCalModo||'semana'; const b=(k,t)=>`<button onclick="window._pCalModo='${k}';renderMiTrabajo()" style="padding:0.4rem 1rem;border-radius:9px;border:none;font-weight:700;font-size:0.8rem;cursor:pointer;font-family:var(--font);background:${m===k?'var(--bg-card)':'transparent'};color:${m===k?'var(--text)':'var(--text3)'};${m===k?'box-shadow:0 1px 4px rgba(0,0,0,0.08)':''}">${t}</button>`; h1 += `<div style="padding:0.9rem 1.2rem 0"><div style="display:inline-flex;gap:3px;background:var(--bg-card2);padding:3px;border-radius:11px">${b('semana','Semana')}${b('mes','Mes')}</div></div>` + (m==='mes'?_pVistaMes():_pVistaSemana()); }
