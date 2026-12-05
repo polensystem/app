@@ -1,5 +1,5 @@
 /*!
- * Vibrin · barra de vida (Polen System) — v1.2.0
+ * Vibrin · barra de vida (Polen System) — v1.3.0
  * Barra de vida del asistente general (mide su trabajo y le ayuda a mejorar): Carlitos en 3D girando + vida del mes + 3 calaveras.
  * La ven el asistente (en su Vibrin), los socios y la PM (Interno › Vibrin). Se descarga cuando se abre Vibrin.
  *
@@ -16,8 +16,9 @@
  */
 (function(){
 'use strict';
-const VERSION = '1.2.0';
-const INICIO = '2026-12-07';          // la barra empieza a contar este día; antes no resta ni suma
+const VERSION = '1.3.0';
+const INICIO = '2026-12-01';          // la vida cuenta desde este día (Sebas: que refleje los atrasos de diciembre)
+const INICIO_CAL = '2026-12-07';      // las calaveras cuentan el mes desde este día para lo que ya venía atrasado
 const VIDA = 100, MENOS = 4, A_TIEMPO = 3, ANTES = 5, MITAD = 50, MAX_CALAVERAS = 3;
 const SPR = { src:'carlitos-360.webp?v=1', w:193, h:240, cols:8, n:61, fps:12 };
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -75,7 +76,7 @@ function calcular(dueno, libres){
   const h=hoy(), us=unidades(dueno), mes=h.slice(0,7);
   const r={ mes, vida:VIDA, muerto:false, diaMuerte:'', diaLlamado:'', atrasadas:0, empezo: h>=INICIO, calaveras:[] };
   // calaveras: tarea abierta un mes completo después de su fecha (contando desde que empezó la barra)
-  us.forEach(u=>{ const f=fechaEn(u,h); if(!f) return; const base=f<INICIO?INICIO:f, marca=masMes(base);
+  us.forEach(u=>{ const f=fechaEn(u,h); if(!f) return; const base=f<INICIO_CAL?INICIO_CAL:f, marca=masMes(base);
     if(marca<=h && marca.slice(0,4)===h.slice(0,4)) r.calaveras.push({ tarea_id:u.id, titulo:u.titulo, marca }); });
   r.atrasadas = us.filter(u=>{ const f=fechaEn(u,h); return f && f<h; }).length;
   if(!r.empezo) return r;

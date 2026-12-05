@@ -510,7 +510,7 @@ function construir(){
 let cargaVida=null;
 V.cargarVida=function(){
   if(window.VibrinVida) return Promise.resolve();
-  if(!cargaVida) cargaVida=new Promise((ok,no)=>{ const s=document.createElement('script'); s.id='vibrin-vida'; s.src='vibrin-vida.js?v=1.2.0';
+  if(!cargaVida) cargaVida=new Promise((ok,no)=>{ const s=document.createElement('script'); s.id='vibrin-vida'; s.src='vibrin-vida.js?v=1.3.0';
     s.onload=ok; s.onerror=()=>{ cargaVida=null; s.remove(); no(new Error('No cargó vibrin-vida.js')); }; document.head.appendChild(s); });
   return cargaVida;
 };
