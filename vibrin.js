@@ -5,10 +5,14 @@
  * - Cajas con las tareas abiertas: ícono y frase hechos con IA, días de atraso, guía paso a paso.
  * - Aviso grande cada 1 h 30 min mientras haya tareas vencidas o de hoy.
  * Se monta solo cuando aparece #vibrin-root. No cambia datos salvo al marcar pasos hechos (usa _pToggle).
+ * Modo laboratorio (v1.5): Vibrin.montar(root,{lab:true,dueno:id}) muestra el mismo Vibrin con las tareas de
+ * otra persona (Carlitos) para que Sebas lo pruebe: chat guardado aparte y nunca marca nada como hecho.
+ * Lo usa vibrin-panel.js (Interno › Vibrin). Asignar tareas: Vibrin.asignar() (ya no hay botón flotante).
+ * Usa de index.html: _pDe, _pFecha, _pSiguientePaso, _pProgreso, _pToggle, _pHoy, _pDueño, _pYo, sb, SB_URL, SB_KEY, Polito.
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.4.0' };
+const V = window.Vibrin = { version:'1.5.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -226,7 +230,7 @@ function yoId(){ try{ return _pDueño(); }catch(e){ return ''; } }
 function hoy(){ try{ return _pHoy(); }catch(e){ return new Date().toISOString().slice(0,10); } }
 function dias(a,b){ return Math.round((Date.parse(b+'T12:00:00')-Date.parse(a+'T12:00:00'))/864e5); }
 function tareas(){
-  let lista=[]; try{ lista=_pDe(yoId()).filter(p=>!p.done && !p.esPlantilla); }catch(e){ return []; }
+  let lista=[]; try{ lista=_pDe(S.lab?S.dueno:yoId()).filter(p=>!p.done && !p.esPlantilla); }catch(e){ return []; }
   const h=hoy();
   return lista.map(p=>{
     const f=_pFecha(p)||''; const proy=p.tipo==='proyecto'; const s=proy?_pSiguientePaso(p):null;
@@ -252,8 +256,9 @@ const PMAP={idle:'contento',listen:'alegre',think:'neutral',search:'ansioso',tal
 function conPolito(cb,n=0){ if(window.Polito && Polito.mount) return cb(); if(n<80) setTimeout(()=>conPolito(cb,n+1),150); }
 
 /* ───────── estado del chat ───────── */
-const S = V._s = { el:null, msgs:null, pol:null, foto:'', hist:[], pend:[], busy:false, est:'idle', estT:null, iconos: ls.get('vibrin-iconos',{}), pedidos:false };
-function claveHist(){ return 'vibrin-chat-'+yoId(); }
+const S = V._s = { el:null, msgs:null, pol:null, foto:'', hist:[], pend:[], busy:false, est:'idle', estT:null, iconos: ls.get('vibrin-iconos',{}), pedidos:false, lab:false, dueno:'', tool:null };
+function realId(){ try{ return _pYo().id||''; }catch(e){ return ''; } }
+function claveHist(){ return S.lab ? 'vibrin-lab-chat-'+realId() : 'vibrin-chat-'+yoId(); }
 
 function estado(s,label,ms){
   if(!S.el) return; S.est=s; S.el.classList.remove('s-think','s-search'); if(s==='think'||s==='search') S.el.classList.add('s-'+s);
@@ -389,7 +394,7 @@ function construir(){
     </div><button class="vbn-send" aria-label="Enviar">${ICO.send.replace('<svg','<svg class="ic"')}</button><input type="file" multiple accept="image/*,application/pdf" hidden></div>
     <div class="vbn-drop"><div><b>Suéltalo aquí</b>Fotos, capturas o PDF</div></div>
   </section>
-  <aside class="vbn-tasks" aria-label="Tus tareas"><div class="vbn-th"><b>Tus tareas</b><span></span></div>
+  <aside class="vbn-tasks" aria-label="${S.lab?'Tareas de Carlitos':'Tus tareas'}"><div class="vbn-th"><b>${S.lab?'Tareas de Carlitos':'Tus tareas'}</b><span></span></div>
     <div class="vbn-nag">Toca una caja o arrástrala al chat y Vibrin te arma el paso a paso.</div><div class="vbn-bento"></div></aside>`;
   S.el=el; S.msgs=el.querySelector('.vbn-msgs');
   const ta=el.querySelector('textarea'), file=el.querySelector('input[type=file]'), chat=el.querySelector('.vbn-chat'), drop=el.querySelector('.vbn-drop');
@@ -449,20 +454,22 @@ function construir(){
     if(cp){ const tx=cp.parentNode.querySelector('.tx').innerText; (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).catch(()=>{ const a=document.createElement('textarea'); a.value=tx; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); });
       cp.textContent='Copiado. Revísalo antes de enviarlo'; cp.classList.add('ok'); setTimeout(()=>{ cp.textContent='Copiar'; cp.classList.remove('ok'); },2600); return; }
     const done=e.target.closest('.vbn-guide .done');
-    if(done){ const id=done.closest('.vbn-guide').dataset.id; try{ _pToggle(id); }catch(err){} done.disabled=true; done.textContent='Hecho'; decir('¡Eso, Carlitos! Tarea lista. Ahora avísale a quien te la pidió, con una foto o un mensaje corto.'); reaccion('bien'); setTimeout(pintarTareas,400); return; }
+    if(done){ const id=done.closest('.vbn-guide').dataset.id; if(!S.lab){ try{ _pToggle(id); }catch(err){} } done.disabled=true; done.textContent=S.lab?'Hecho (prueba: no se marcó)':'Hecho'; decir('¡Eso, Carlitos! Tarea lista. Ahora avísale a quien te la pidió, con una foto o un mensaje corto.'); reaccion('bien'); if(!S.lab) setTimeout(pintarTareas,400); return; }
     const li=e.target.closest('.vbn-guide li'); if(!li) return; li.classList.toggle('ok');
     const n=[...li.parentNode.children].indexOf(li)+1; li.querySelector('.ck').innerHTML=li.classList.contains('ok')?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':n;
     const g=li.closest('.vbn-guide'); const all=[...g.querySelectorAll('li')].every(x=>x.classList.contains('ok'));
     g.classList.toggle('all',all); if(all && !g.dataset.c){ g.dataset.c=1; reaccion('bien'); } });
   // mejorar con IA al marcar texto
-  const tool=document.createElement('div'); tool.className='vbn-tool'; tool.setAttribute('role','toolbar'); tool.innerHTML='<button class="ai" data-a="m">Mejorar con IA</button><button data-a="f">Explícamelo fácil</button><button data-a="c">Copiar</button>'; document.body.appendChild(tool);
-  let selT=''; const place=()=>{ const s=getSelection(); const t=s&&s.toString().trim(); if(!t||t.length<3||!s.rangeCount||!S.msgs.contains(s.anchorNode)){ tool.classList.remove('on'); return; }
+  if(!S.tool){
+  const tool=S.tool=document.createElement('div'); tool.className='vbn-tool'; tool.setAttribute('role','toolbar'); tool.innerHTML='<button class="ai" data-a="m">Mejorar con IA</button><button data-a="f">Explícamelo fácil</button><button data-a="c">Copiar</button>'; document.body.appendChild(tool);
+  let selT=''; const place=()=>{ const s=getSelection(); const t=s&&s.toString().trim(); if(!t||t.length<3||!s.rangeCount||!S.msgs||!S.msgs.contains(s.anchorNode)){ tool.classList.remove('on'); return; }
     selT=t; const r=s.getRangeAt(0).getBoundingClientRect(); const w=tool.offsetWidth||320; tool.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'; tool.style.top=Math.max(8,r.top-50)+'px'; tool.classList.add('on'); };
   document.addEventListener('mouseup',()=>setTimeout(place,10)); document.addEventListener('touchend',()=>setTimeout(place,350)); document.addEventListener('selectionchange',()=>{ if(!getSelection().toString()) tool.classList.remove('on'); });
   tool.addEventListener('mousedown',e=>e.preventDefault());
   tool.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; tool.classList.remove('on');
     if(b.dataset.a==='c'){ try{ await navigator.clipboard.writeText(selT); }catch(err){} return; }
     enviar((b.dataset.a==='m'?'Mejora este texto y dime qué cambiaste y por qué: ':'Explícame fácil, con un ejemplo, esto: ')+'«'+selT.slice(0,1500)+'»'); });
+  }
   // historial y Polito
   S.hist=ls.get(claveHist(),[]);
   if(S.hist.length) S.hist.forEach(pintar);
@@ -471,13 +478,21 @@ function construir(){
     setTimeout(()=>{ try{ S.foto=S.pol.foto(); S.msgs.querySelectorAll('.pav').forEach(p=>p.innerHTML=`<img alt="" src="${S.foto}">`); }catch(e){} },900); });
   pintarTareas();
 }
-function montar(root){
+function desarmar(){
+  try{ S.pol && S.pol.destroy && S.pol.destroy(); }catch(e){}
+  if(S.el) S.el.remove(); S.el=null; S.msgs=null; S.pol=null; S.hist=[]; S.pend=[]; S.busy=false;
+}
+function montar(root, opts){
   if(!root || root.dataset.vbn) return; root.dataset.vbn='1';
+  const lab=!!(opts&&opts.lab), dueno=(opts&&opts.dueno)||'';
+  if(S.el && (S.lab!==lab || S.dueno!==dueno)) desarmar();
+  S.lab=lab; S.dueno=dueno;
   if(!S.el) construir();
   root.appendChild(S.el); pintarTareas(); bajar();
   try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
 }
-V.montar=montar; V.empezar=id=>{ const t=tareas().find(x=>x.id===id); if(t) empezar(t,null); };
+V.montar=montar;
+V.labReiniciar=()=>{ if(!S.lab||!S.el) return; ls.set(claveHist(),[]); const root=S.el.parentNode; desarmar(); if(root){ delete root.dataset.vbn; montar(root,{lab:true,dueno:S.dueno}); } }; V.empezar=id=>{ const t=tareas().find(x=>x.id===id); if(t) empezar(t,null); };
 
 /* ───────── pestaña Hoy ───────── */
 const H = { modo: ls.get('vibrin-hoy-modo','a'), cur:'', open:'' };
@@ -567,7 +582,7 @@ function aviso(){
 async function revisarAviso(){ try{ if(_esGeneral()) await cargarSilencio(); }catch(e){} if(!puedeAviso()) return; const last=ls.get('vibrin-aviso-'+yoId(),0); if(Date.now()-last>=CADA_MS) aviso(); }
 V.aviso=aviso;
 
-/* ───────── botón «Vibrin» para asignar tareas (admins y PM) ───────── */
+/* ───────── asignar tareas (admins y PM, desde Interno › Vibrin) ───────── */
 function esJefe(){ try{ return _pEsJefe(); }catch(e){ return false; } }
 function generales(){ try{ return (appData.members||[]).filter(m=>m && m.active!==false && _rolesDe(m).includes('general')); }catch(e){ return []; } }
 const SIL={ datos:{}, at:0 };
@@ -631,18 +646,14 @@ async function asignar(){
   };
   setTimeout(()=>$o('#vbaQ').focus(),60);
 }
-V.asignar=asignar;
-function botonJefe(){
-  if(document.querySelector('.vba-btn') || !esJefe() || !generales().length) return;
-  css(); const b=document.createElement('button'); b.className='vba-btn'; b.innerHTML='<i aria-hidden="true"></i>Vibrin'; b.setAttribute('aria-label','Vibrin: asignar una tarea al asistente'); b.onclick=asignar; document.body.appendChild(b);
-}
+V.asignar=asignar; V.generales=generales;
+/* v1.5: ya no hay píldora flotante. Socios y PM asignan desde Interno › Vibrin (vibrin-panel.js). */
 
 /* arranque: montar al aparecer #vibrin-root y revisar el aviso cada minuto */
 function arrancar(){
   new MutationObserver(()=>{ const r=document.getElementById('vibrin-root'); if(r && !r.dataset.vbn) montar(r); }).observe(document.body,{childList:true,subtree:true});
   const r=document.getElementById('vibrin-root'); if(r) montar(r);
   setTimeout(revisarAviso,20000); setInterval(revisarAviso,60000);
-  setTimeout(botonJefe,3000); setInterval(botonJefe,15000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
 })();

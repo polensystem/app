@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script id="polito-engine" src="polito-engine.js?v=1.3.0" async></script>
 <script id="polito-closet" src="polito-closet.js?v=1.0.3" async></script>
-<script id="vibrin" src="vibrin.js?v=1.4.0" defer></script>
+<script id="vibrin" src="vibrin.js?v=1.5.0" defer></script>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -3368,6 +3368,9 @@ select:not([multiple]):not([size]):not([data-nativo]){-webkit-appearance:none;ap
     <button class="nav-item" id="nav-cantera" onclick="goTo('cantera')">
       <span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.3-5.5 6.5-5.5 1.6 0 3 .4 4.2 1.2M19 14v6M16 17h6"/></svg></span><span class="nav-text">Reclutamiento</span>
     </button>
+    <button class="nav-item" id="nav-vibrin" onclick="goToVibrin()" style="display:none">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.3-4.6A7.5 7.5 0 1 1 20 12.5z"/><path d="M9 12h.01M12.5 12h.01M16 12h.01"/></svg></span><span class="nav-text">Vibrin</span>
+    </button>
   </div>
   <!-- Configuración -->
   <button class="nav-item" onclick="toggleConfigNav()" id="nav-config-toggle" style="justify-content:space-between">
@@ -4788,6 +4791,7 @@ document.querySelectorAll('.pz-acc').forEach(el=>{
   <!-- PAGE: FINANZAS -->
   <div class="page" id="page-ausencias"><div id="au-root"></div></div>
   <div class="page" id="page-educacion"><div id="ed-root"></div></div>
+  <div class="page" id="page-vibrin"><div id="vbp-root"></div></div>
   <div class="page" id="page-reportes2"><div id="rp-host"></div><div id="racha-admin" style="display:none;width:100%;box-sizing:border-box;max-width:1440px;margin:0 auto;padding:0 34px 80px 38px"></div><div id="match-host" style="display:none"></div></div>
   <div class="page" id="page-finanzas">
     <!-- PIN Lock screen -->
@@ -5789,7 +5793,7 @@ window.appData = appData; // Para diagnóstico
 // Sube APP_VERSION en CADA despliegue. En cuanto UNA persona abre la versión nueva,
 // su número se propaga por el servidor y los demás dispositivos viejos lo detectan.
 // ════════════════════════════════════════════════════════════════════════
-const APP_VERSION = 655;
+const APP_VERSION = 656;
 function _showUpdateBanner(){
   if(document.getElementById('polen-update-banner')) return;
   const bar = document.createElement('div');
@@ -27537,6 +27541,7 @@ function _aplicarMenuPorRol(){
   set('nav-reportes', A || PM || CO);
   set('nav-roles', A);
   set('nav-cantera', A);                      // Reclutamiento: solo socios (admin)
+  set('nav-vibrin', A || PM);                 // v656: Vibrin (asignar a Carlitos; Laboratorio solo Sebas) — reemplaza la píldora flotante
   set('nav-crm',       A || AS);
   set('nav-cobranzas', A || AS);
   set('nav-contactos', A || PM || AS);
@@ -27551,7 +27556,7 @@ function _aplicarMenuPorRol(){
   set('nav-educacion', true);
   _ocultarGrupoSiVacio('nav-comercial-toggle', ['nav-crm','nav-cobranzas','nav-contactos','nav-metas']);
   _ocultarGrupoSiVacio('nav-config-toggle', ['nav-template','nav-feriados','nav-archivo','nav-backup','nav-roles']);
-  _ocultarGrupoSiVacio('nav-interno-toggle', ['nav-ausencias','nav-trayectoria','nav-finanzas','nav-reportes','nav-cantera']);
+  _ocultarGrupoSiVacio('nav-interno-toggle', ['nav-ausencias','nav-trayectoria','nav-finanzas','nav-reportes','nav-cantera','nav-vibrin']);
 }
 function _ocultarGrupoSiVacio(toggleId, hijosIds){
   const algunaVisible = hijosIds.some(id=>{ const el=document.getElementById(id); return el && el.style.display!=='none'; });
@@ -46723,6 +46728,30 @@ ${(A.regalos||[]).length ? `<div style="margin-top:0.8rem;font-size:0.62rem;font
 })();
 
 </script>
+<script>
+/* ══════════ VIBRIN · PANEL DE INTERNO ══════════ vive en vibrin-panel.js. Este gancho lo descarga la primera
+   vez que se abre Interno › Vibrin; el archivo reemplaza goToVibrin por el de verdad. */
+(function(){
+  const SRC = 'vibrin-panel.js?v=1.0.0';
+  let carga = null;
+  function traer(){
+    if(!carga) carga = new Promise((ok, no) => {
+      const s = document.createElement('script'); s.id = 'vibrin-panel'; s.src = SRC;
+      s.onload = ok;
+      s.onerror = () => { carga = null; s.remove(); no(new Error('No cargó ' + SRC)); };
+      document.head.appendChild(s);
+    });
+    return carga;
+  }
+  const gancho = async function(){
+    try{ await traer(); }
+    catch(e){ console.error('[Polen] vibrin-panel', e); try{ showStatus('No pude abrir Vibrin. Revisa tu conexión y vuelve a intentar.', true); }catch(_){} return; }
+    if(window.goToVibrin !== gancho) return window.goToVibrin.apply(this, arguments);
+  };
+  window.goToVibrin = gancho;
+})();
+</script>
+
 <style id="ed-css">/* Los estilos de Educación viven en educacion.js y se ponen aquí al abrir la sección */</style>
 <script>
 /* ══════════ EDUCACIÓN ══════════ vive en educacion.js. Este gancho lo descarga la primera
