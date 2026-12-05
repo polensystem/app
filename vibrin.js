@@ -8,7 +8,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.4.0' };
+const V = window.Vibrin = { version:'1.4.1' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -252,7 +252,7 @@ const PMAP={idle:'contento',listen:'alegre',think:'neutral',search:'ansioso',tal
 function conPolito(cb,n=0){ if(window.Polito && Polito.mount) return cb(); if(n<80) setTimeout(()=>conPolito(cb,n+1),150); }
 
 /* ───────── estado del chat ───────── */
-const S = V._s = { el:null, msgs:null, pol:null, foto:'', hist:[], pend:[], busy:false, est:'idle', estT:null, iconos: ls.get('vibrin-iconos',{}), pedidos:false };
+const S = V._s = { el:null, msgs:null, pol:null, foto:'', hist:[], pend:[], busy:false, est:'idle', estT:null, iconos: ls.get('vibrin-iconos2',{}), pedidos:false };
 function claveHist(){ return 'vibrin-chat-'+yoId(); }
 
 function estado(s,label,ms){
@@ -329,11 +329,12 @@ function pintarPend(){ const box=S.el&&S.el.querySelector('.vbn-pend'); if(!box)
 /* ───────── tareas: cajas ───────── */
 function iconoDe(t){ const k=t.id+'|'+t.titulo; return S.iconos[k]||null; }
 async function pedirIconos(lista){
-  const faltan=lista.filter(t=>!iconoDe(t)); if(!faltan.length||S.pedidos) return; S.pedidos=true;
+  S.tried=S.tried||{}; const faltan=lista.filter(t=>!iconoDe(t)&&!S.tried[t.id+'|'+t.titulo]); if(!faltan.length||S.pedidos) return; S.pedidos=true; faltan.forEach(t=>S.tried[t.id+'|'+t.titulo]=1);
   try{ const r=await api('iconos',{tareas:faltan.map(t=>({id:t.id,titulo:t.titulo,diasTarde:t.diasTarde}))});
-    (r.items||[]).forEach(x=>{ const t=faltan.find(y=>y.id===x.id); if(t) S.iconos[t.id+'|'+t.titulo]={svg:x.svg,frase:x.frase}; });
-    ls.set('vibrin-iconos',S.iconos); pintarTareas(); if(document.getElementById('vbn-hoy')) rerender();
+    (r.items||[]).forEach(x=>{ const t=faltan.find(y=>y.id===x.id); if(t && x.svg) S.iconos[t.id+'|'+t.titulo]={svg:x.svg,frase:x.frase}; });
+    ls.set('vibrin-iconos2',S.iconos); try{ localStorage.removeItem('vibrin-iconos'); }catch(_){} pintarTareas(); if(document.getElementById('vbn-hoy')) rerender();
   }catch(e){ console.warn('[Vibrin] íconos:',e.message); }
+  S.pedidos=false;
 }
 function svgSeguro(s){ return s && /^<svg[\s\S]*<\/svg>$/i.test(s.trim()) && !/<(script|foreignObject|image|use|style|a)\b|\son\w+=|href=/i.test(s) ? s : ICO.task; }
 function fraseDe(t){ const i=iconoDe(t); return (i&&i.frase) || (t.diasTarde ? `Llevas ${t.diasTarde} días con esta. Empieza por el primer pasito y ya mismo avanzas.` : 'Empieza por algo pequeñito. El primer paso es el que más cuesta.'); }
