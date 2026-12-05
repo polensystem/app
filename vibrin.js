@@ -13,7 +13,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.8.1' };
+const V = window.Vibrin = { version:'1.8.2' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -326,7 +326,7 @@ async function enviar(texto){
   const w=rapido?null:esperar('Pensando en lo que mandaste');
   const t2=rapido?null:setTimeout(()=>{ estado('search','buscando…'); if(w) w.firstElementChild.textContent='Buscando lo mejor que existe'; },2200);
   try{
-    const r=await api('chat',{ mensajes:S.hist.map(x=>({rol:x.rol==='vibrin'?'vibrin':'yo',texto:x.texto})), adjuntos:adj.map(a=>({tipo:a.tipo,b64:a.b64})), tareas:tareas().map(t=>({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde,deHoy:t.deHoy})), rapido, reglas:2 });
+    const r=await api('chat',{ mensajes:S.hist.map(x=>({rol:x.rol==='vibrin'?'vibrin':'yo',texto:x.texto})), adjuntos:adj.map(a=>({tipo:a.tipo,b64:a.b64})), tareas:tareas().map(t=>({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde,deHoy:t.deHoy,descripcion:(detalle(t.id).descripcion||'').slice(0,400)||undefined})), rapido, reglas:2 });
     clearTimeout(t2); if(w) w.remove(); estado('talk','escribiendo…'); decir(r.texto,{fondo:r.modelo==='fondo'}); reaccion(r.tono);
   }catch(e){ clearTimeout(t2); if(w) w.remove(); errorChat(e.message||'No pude responder.'); }
   S.busy=false;
@@ -349,6 +349,15 @@ function pintarPend(){ const box=S.el&&S.el.querySelector('.vbn-pend'); if(!box)
 /* Cada tarea o proyecto tiene su propio gráfico: se pide una vez a la función «vibrin» y se guarda en la
    tarea (p.icono = {svg, frase, titulo}), así lo ven igual Carlitos, los socios y la PM. */
 function pend(id){ try{ return _pLista().find(p=>p && p.id===id)||null; }catch(e){ return null; } }
+/* Lo que ya está escrito en la tarea (descripción, tareas del proyecto, links, quién la pidió), para que Vibrin no pregunte lo que ya se sabe */
+function detalle(id){
+  const p=pend(id); if(!p) return {};
+  const txt=v=>String(v==null?'':v).trim();
+  return { descripcion: txt(p.nota||p.descripcion)||null,
+    pasos: p.tipo==='proyecto' ? (p.pasos||[]).map(x=>({texto:txt(x.texto||x.titulo),hecha:!!x.done})).filter(x=>x.texto) : [],
+    links: (p.links||[]).map(l=>typeof l==='string'?l:txt((l&&(l.titulo||l.nombre))?(l.titulo||l.nombre)+': '+(l.url||''):(l&&l.url))).filter(Boolean),
+    pidio: txt(p.creadoPorNombre)||null };
+}
 function iconoDe(t){
   const p=pend(t.id), ic=p&&p.icono&&p.icono.titulo===p.titulo ? p.icono : null;
   const loc=S.iconos[t.id+'|'+t.titulo]||null;
@@ -396,7 +405,7 @@ async function empezar(t, card){
   S.busy=true; estado('think','pensando…'); const w=esperar('Armando tu plan paso a paso');
   const t2=setTimeout(()=>{ estado('search','buscando…'); w.firstElementChild.textContent='Investigando cómo se hace bien'; },2000);
   try{
-    const g=await api('guia',{tarea:{titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde}});
+    const g=await api('guia',{tarea:Object.assign({titulo:t.titulo,proyecto:t.proyecto,diasTarde:t.diasTarde},detalle(t.id))});
     clearTimeout(t2); w.remove(); estado('talk','escribiendo…');
     if(g.mensaje) decir(g.mensaje,{fondo:true});
     const el=document.createElement('div'); el.className='vbn-m vb';
