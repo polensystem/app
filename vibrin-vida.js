@@ -1,6 +1,6 @@
 /*!
- * Vibrin · barra de vida (Polen System) — v1.1.0
- * Barra tipo videojuego del asistente general: Carlitos en 3D girando + vida del mes + 3 calaveras.
+ * Vibrin · barra de vida (Polen System) — v1.2.0
+ * Barra de vida del asistente general (mide su trabajo y le ayuda a mejorar): Carlitos en 3D girando + vida del mes + 3 calaveras.
  * La ven el asistente (en su Vibrin), los socios y la PM (Interno › Vibrin). Se descarga cuando se abre Vibrin.
  *
  * Reglas (acordadas con Sebas, dic 2026):
@@ -16,8 +16,8 @@
  */
 (function(){
 'use strict';
-const VERSION = '1.1.0';
-const INICIO = '2026-12-07';          // el juego empieza este día; antes no resta ni suma
+const VERSION = '1.2.0';
+const INICIO = '2026-12-07';          // la barra empieza a contar este día; antes no resta ni suma
 const VIDA = 100, MENOS = 4, A_TIEMPO = 3, ANTES = 5, MITAD = 50, MAX_CALAVERAS = 3;
 const SPR = { src:'carlitos-360.webp?v=1', w:193, h:240, cols:8, n:61, fps:12 };
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -74,7 +74,7 @@ function terminadosEn(u, d){
 function calcular(dueno, libres){
   const h=hoy(), us=unidades(dueno), mes=h.slice(0,7);
   const r={ mes, vida:VIDA, muerto:false, diaMuerte:'', diaLlamado:'', atrasadas:0, empezo: h>=INICIO, calaveras:[] };
-  // calaveras: tarea abierta un mes completo después de su fecha (contando desde que empezó el juego)
+  // calaveras: tarea abierta un mes completo después de su fecha (contando desde que empezó la barra)
   us.forEach(u=>{ const f=fechaEn(u,h); if(!f) return; const base=f<INICIO?INICIO:f, marca=masMes(base);
     if(marca<=h && marca.slice(0,4)===h.slice(0,4)) r.calaveras.push({ tarea_id:u.id, titulo:u.titulo, marca }); });
   r.atrasadas = us.filter(u=>{ const f=fechaEn(u,h); return f && f<h; }).length;
@@ -210,7 +210,7 @@ const puedeVerReg = ()=>{ try{ return _tieneRol('admin') || _tieneRol('pm'); }ca
 const esSocio = ()=>{ try{ return _tieneRol('admin'); }catch(e){ return false; } };
 function estadoHTML(r, cal){
   const nombre=(MESES[+r.mes.slice(5,7)-1]||'');
-  if(!r.empezo) return `El juego empieza el <b>lunes 7 de diciembre</b>. Desde ese día, cada tarea atrasada resta vida.`;
+  if(!r.empezo) return `La barra empieza a contar el <b>lunes 7 de diciembre</b>. Desde ese día, cada tarea atrasada resta vida y cada tarea a tiempo te ayuda a recuperarla.`;
   const p=[];
   if(cal>=MAX_CALAVERAS) p.push('<span class="tag x">3 calaveras <i></i><em>Reunión densa</em></span>');
   if(r.muerto) p.push(`<span class="tag x">Murió en ${nombre} <i></i><em>Multa</em></span>`);
@@ -237,7 +237,7 @@ function pintar(host, info){
       <div class="vv-top"><b>${esc(nombre)}</b><span class="m">Vida de ${esc(nm)}</span><span class="n" aria-label="Vida ${r.vida} de 100">${r.vida}<small>/100</small></span></div>
       <div class="vv-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.vida}" aria-label="Vida"><div class="vv-in"><div class="vv-fill" style="width:${prev}"></div><div class="vv-ticks"></div></div><div class="vv-mid"><i>Llamado</i></div></div>
       <div class="vv-bot"><div class="vv-sk" aria-label="Calaveras: ${cal} de ${MAX_CALAVERAS}">${Array.from({length:MAX_CALAVERAS},(_,i)=>`<span class="${i<cal?'on':''}">${CALAVERA}</span>`).join('')}</div>
-        <span class="vv-est">${estadoHTML(r,cal)}</span><button class="vv-rg" type="button">Reglas del juego</button></div>
+        <span class="vv-est">${estadoHTML(r,cal)}</span><button class="vv-rg" type="button">Cómo funciona</button></div>
     </div></div>${info.registro?regHTML(evs):''}`;
   const fill=host.querySelector('.vv-fill');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ fill.style.width=r.vida+'%'; }));
@@ -256,7 +256,7 @@ function ventana(html, onOk){
   return { ov, cerrar };
 }
 function reglas(nombre){
-  ventana(`<h3>Reglas del juego</h3><p class="sub">La barra de vida de ${esc(nombre)}. Cada mes empieza llena.</p>
+  ventana(`<h3>Cómo funciona tu barra</h3><p class="sub">La barra de vida de ${esc(nombre)} muestra cómo vas cumpliendo tu trabajo. No es para castigarte: es para que cada mes lo hagas mejor que el anterior. Cada mes empieza llena.</p>
   <ol>
     <li><span>Empiezas cada mes con <b>100 de vida</b>.</span></li>
     <li><span>Cada día hábil que una tarea está atrasada te quita <b>${MENOS}</b>. Si tienes 3 atrasadas, son ${3*MENOS} por día.</span></li>

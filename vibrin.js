@@ -13,7 +13,7 @@
  */
 (function(){
 'use strict';
-const V = window.Vibrin = { version:'1.7.0' };
+const V = window.Vibrin = { version:'1.8.0' };
 const CADA_MS = 90*60*1000;
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>').replace(/\[\[COPIAR\]\](?:<br>)*([\s\S]*?)(?:<br>)*\[\[\/COPIAR\]\]/g,'<div class="vbn-copy"><div class="tx">$1</div><button class="vbn-cp" type="button">Copiar</button></div>');
@@ -205,6 +205,16 @@ function css(){
 .vba .go{display:flex;gap:10px;margin-top:18px}.vba .go button{flex:1;height:52px;border-radius:999px;border:0;font:inherit;font-weight:650;font-size:16px;cursor:pointer}
 .vba .pri{background:#1C1F23;color:#fff}.vba .sec{background:#F0F1F5}
 .vba .err{color:#9b1c2c;font-size:13.5px;margin-top:10px;min-height:1em}
+.vba .tipo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}.vba .hint{margin:0;font-size:13px;color:#6B7280;line-height:1.4}
+.vba #vbaProy .hint{margin:-2px 0 8px}
+.vba .add{display:flex;gap:8px}.vba .add input{flex:1}.vba .add button{flex:none;height:48px;padding:0 18px;border-radius:999px;border:0;background:#F0F1F5;font:inherit;font-weight:650;cursor:pointer}
+.vba .lst{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vba .lst li{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#F4F5F9;font-size:14.5px;animation:vbnPop .4s cubic-bezier(.34,1.56,.64,1) both}
+.vba .lst .n{flex:none;width:24px;height:24px;border-radius:50%;background:#1C1F23;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:650}
+.vba .lst .tx{flex:1;min-width:0;overflow-wrap:anywhere}.vba .lst .f{flex:none;font-size:12.5px;font-weight:650;color:#4B5058;background:#fff;border-radius:999px;padding:4px 10px}
+.vba .lst button{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:15px;line-height:1}
+.vba .wheels.uno{grid-template-columns:minmax(0,1fr)}
+.vba .okv .art{display:block;width:96px;height:96px;margin:0 auto 10px}.vba .okv .art svg{width:100%;height:100%}.vba .okv small{display:block;margin-top:8px;color:#6B7280;font-size:13px}
 .vba .okv{text-align:center;padding:24px 0}.vba .okv b{display:block;font-weight:650;font-size:44px;letter-spacing:-.04em}
 /* aviso grande */
 .vbn-take{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(40,30,80,.3);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);opacity:0;transition:opacity .3s cubic-bezier(.16,1,.3,1);font-family:var(--font,Aspekta,system-ui,sans-serif);color:#1C1F23}
@@ -334,14 +344,30 @@ async function agregar(files){
 function pintarPend(){ const box=S.el&&S.el.querySelector('.vbn-pend'); if(!box) return; box.innerHTML=S.pend.map((a,i)=>`<span>${esc(a.nombre)}<button data-q="${i}" aria-label="Quitar ${esc(a.nombre)}"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>`).join(''); }
 
 /* ───────── tareas: cajas ───────── */
-function iconoDe(t){ const k=t.id+'|'+t.titulo; return S.iconos[k]||null; }
-async function pedirIconos(lista){
-  const faltan=lista.filter(t=>!iconoDe(t)); if(!faltan.length||S.pedidos) return; S.pedidos=true;
-  try{ const r=await api('iconos',{tareas:faltan.map(t=>({id:t.id,titulo:t.titulo,diasTarde:t.diasTarde}))});
-    (r.items||[]).forEach(x=>{ const t=faltan.find(y=>y.id===x.id); if(t) S.iconos[t.id+'|'+t.titulo]={svg:x.svg,frase:x.frase}; });
-    ls.set('vibrin-iconos',S.iconos); pintarTareas(); if(document.getElementById('vbn-hoy')) rerender();
-  }catch(e){ console.warn('[Vibrin] íconos:',e.message); }
+/* Cada tarea o proyecto tiene su propio gráfico: se pide una vez a la función «vibrin» y se guarda en la
+   tarea (p.icono = {svg, frase, titulo}), así lo ven igual Carlitos, los socios y la PM. */
+function pend(id){ try{ return _pLista().find(p=>p && p.id===id)||null; }catch(e){ return null; } }
+function iconoDe(t){
+  const p=pend(t.id), ic=p&&p.icono&&p.icono.titulo===p.titulo ? p.icono : null;
+  const loc=S.iconos[t.id+'|'+t.titulo]||null;
+  const svg=(ic&&ic.svg)||(loc&&loc.svg)||''; if(!svg) return null;
+  return { svg, frase:(ic&&ic.frase)||(loc&&loc.frase)||'' };
 }
+const pidiendo=new Set(); const avisarIc=[];
+async function asegurarIconos(ids){
+  const ps=[...new Set(ids)].map(pend).filter(p=>p && p.titulo && !pidiendo.has(p.id) && !(p.icono && p.icono.svg && p.icono.titulo===p.titulo)).slice(0,10);
+  if(!ps.length) return;
+  ps.forEach(p=>pidiendo.add(p.id));
+  try{ const r=await api('iconos',{tareas:ps.map(p=>({id:p.id,titulo:p.titulo,diasTarde:0}))});
+    (r.items||[]).forEach(x=>{ const p=ps.find(y=>y.id===x.id); if(p && x.svg){ p.icono={ svg:x.svg, frase:x.frase||'', titulo:p.titulo, at:new Date().toISOString() }; try{ _pGuardar(p); }catch(e){} } });
+    pintarTareas(); if(document.getElementById('vbn-hoy')) rerender(); avisarIc.forEach(f=>{ try{ f(); }catch(e){} });
+  }catch(e){ console.warn('[Vibrin] íconos:',e.message); }
+  finally{ setTimeout(()=>ps.forEach(p=>pidiendo.delete(p.id)), 60000); }
+}
+function pedirIconos(lista){ asegurarIconos(lista.map(t=>t.id)); }
+V.asegurarIconos=asegurarIconos;
+V.alCambiarIconos=f=>{ if(!avisarIc.includes(f)) avisarIc.push(f); };
+V.iconoSvg=p=>{ const ic=p&&iconoDe({id:p.id,titulo:p.titulo}); return ic?svgSeguro(ic.svg):ICO.task; };
 function svgSeguro(s){ return s && /^<svg[\s\S]*<\/svg>$/i.test(s.trim()) && !/<(script|foreignObject|image|use|style|a)\b|\son\w+=|href=/i.test(s) ? s : ICO.task; }
 function fraseDe(t){ const i=iconoDe(t); return (i&&i.frase) || (t.diasTarde ? `Llevas ${t.diasTarde} días con esta. Empieza por el primer pasito y ya mismo avanzas.` : 'Empieza por algo pequeñito. El primer paso es el que más cuesta.'); }
 function pintarTareas(){
@@ -484,7 +510,7 @@ function construir(){
 let cargaVida=null;
 V.cargarVida=function(){
   if(window.VibrinVida) return Promise.resolve();
-  if(!cargaVida) cargaVida=new Promise((ok,no)=>{ const s=document.createElement('script'); s.id='vibrin-vida'; s.src='vibrin-vida.js?v=1.1.0';
+  if(!cargaVida) cargaVida=new Promise((ok,no)=>{ const s=document.createElement('script'); s.id='vibrin-vida'; s.src='vibrin-vida.js?v=1.2.0';
     s.onload=ok; s.onerror=()=>{ cargaVida=null; s.remove(); no(new Error('No cargó vibrin-vida.js')); }; document.head.appendChild(s); });
   return cargaVida;
 };
@@ -624,40 +650,63 @@ function rueda(el, items, ini, onSel){
 }
 async function asignar(){
   css(); const gs=generales(); if(!gs.length){ try{ showStatus('No hay asistente general en el equipo'); }catch(e){} return; }
-  let para=gs[0].id, pasos=[], fecha=hoy(), hora='';
+  let para=gs[0].id, tipo='tarea', pasos=[], fecha=hoy(), hora='';
+  const FS=fechas(); const fTxt=v=>{ const x=FS.find(y=>y.v===v); return x?x.t:'Sin fecha'; };
   const ov=document.createElement('div'); ov.className='vba'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','vbaT');
   const nom=id=>{ const m=gs.find(x=>x.id===id); return m?(m.apodo||m.nombre):''; };
-  ov.innerHTML=`<div class="box"><h3 id="vbaT">Vibrin</h3><p class="sub">Asígnale una tarea. Vibrin se la recuerda y lo guía hasta que la termine.</p>
+  ov.innerHTML=`<div class="box"><h3 id="vbaT">Vibrin</h3><p class="sub">Asígnale trabajo. Vibrin se lo recuerda y lo guía hasta que lo termine.</p>
     ${gs.length>1?`<label class="t">¿Para quién?</label><div class="who">${gs.map(m=>`<button data-p="${esc(m.id)}" class="${m.id===para?'on':''}">${esc(m.apodo||m.nombre)}</button>`).join('')}</div>`:''}
-    <label class="t" for="vbaQ">¿Qué tiene que hacer?</label><textarea id="vbaQ" rows="2" placeholder="Ej: Cotizar 3 opciones de sillas ergonómicas para la oficina"></textarea>
-    <label class="t" for="vbaP">Pasos <span style="font-weight:400;color:#6B7280">(opcional)</span></label><input id="vbaP" type="text" placeholder="Escribe un paso y presiona Enter"><div class="chips" id="vbaC"></div>
-    <label class="t">¿Para cuándo?</label><div class="wheels"><div class="wh" id="vbaF" role="listbox" aria-label="Día"></div><div class="wh" id="vbaH" role="listbox" aria-label="Hora"></div></div>
+    <div class="tipo"><div class="pl-seg" data-pill="vba-tipo" role="tablist" aria-label="Tipo"><span class="pl-ball" aria-hidden="true"></span><button role="tab" data-k="tarea" class="on" aria-selected="true">Tarea</button><button role="tab" data-k="proyecto" aria-selected="false">Proyecto</button></div>
+      <p class="hint" id="vbaHint">Una sola cosa por hacer, con su fecha.</p></div>
+    <label class="t" for="vbaQ" id="vbaQL">¿Qué tiene que hacer?</label><textarea id="vbaQ" rows="2" placeholder="Ej: Cotizar 3 opciones de sillas ergonómicas para la oficina"></textarea>
+    <div id="vbaProy" hidden>
+      <label class="t" for="vbaP">Tareas del proyecto</label>
+      <p class="hint">Escribe cada tarea, elige su fecha abajo y toca «Agregar». Se hacen en este orden.</p>
+      <div class="add"><input id="vbaP" type="text" placeholder="Ej: Cotizar canaleta y clips"><button class="sec" id="vbaAdd" type="button">Agregar</button></div>
+      <ol class="lst" id="vbaC"></ol>
+    </div>
+    <label class="t" id="vbaFL">¿Para cuándo?</label><div class="wheels" id="vbaW"><div class="wh" id="vbaF" role="listbox" aria-label="Día"></div><div class="wh" id="vbaH" role="listbox" aria-label="Hora"></div></div>
     <div class="sw"><div class="tx"><b>Avisos grandes para <span id="vbaN">${esc(nom(para))}</span></b>Cada 1 h 30 min mientras tenga tareas pendientes.</div><button class="tog" id="vbaS" role="switch" aria-checked="true" aria-label="Avisos grandes"></button></div>
     <div class="err" id="vbaE"></div>
     <div class="go"><button class="sec" id="vbaX">Cancelar</button><button class="pri" id="vbaOk">Asignar</button></div></div>`;
-  document.body.appendChild(ov); requestAnimationFrame(()=>ov.classList.add('on'));
+  document.body.appendChild(ov); requestAnimationFrame(()=>{ ov.classList.add('on'); try{ _pillAnimar(ov); }catch(e){} });
   const $o=s=>ov.querySelector(s);
   const cerrar=()=>{ ov.classList.remove('on'); setTimeout(()=>ov.remove(),300); };
   $o('#vbaX').onclick=cerrar; ov.addEventListener('click',e=>{ if(e.target===ov) cerrar(); }); ov.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
-  rueda($o('#vbaF'),fechas(),fecha,x=>fecha=x.v); rueda($o('#vbaH'),horas(),hora,x=>hora=x.v);
-  const chips=()=>{ $o('#vbaC').innerHTML=pasos.map((p,i)=>`<span>${esc(p)}<button data-x="${i}" aria-label="Quitar paso">×</button></span>`).join(''); };
-  $o('#vbaP').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ pasos.push(v); e.target.value=''; chips(); } } });
-  $o('#vbaC').addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(b){ pasos.splice(+b.dataset.x,1); chips(); } });
+  rueda($o('#vbaF'),FS,fecha,x=>fecha=x.v); rueda($o('#vbaH'),horas(),hora,x=>hora=x.v);
+  const lista=()=>{ $o('#vbaC').innerHTML=pasos.map((p,i)=>`<li><span class="n">${i+1}</span><span class="tx">${esc(p.texto)}</span><span class="f">${esc(fTxt(p.fecha))}</span><button type="button" data-x="${i}" aria-label="Quitar tarea">×</button></li>`).join(''); };
+  const agregarPaso=()=>{ const i=$o('#vbaP'), v=i.value.trim(); if(!v) return false; pasos.push({texto:v,fecha}); i.value=''; lista(); $o('#vbaE').textContent=''; i.focus(); return true; };
+  $o('#vbaAdd').onclick=agregarPaso;
+  $o('#vbaP').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); agregarPaso(); } });
+  $o('#vbaC').addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(b){ pasos.splice(+b.dataset.x,1); lista(); } });
+  const ponerTipo=k=>{ tipo=k; const pr=k==='proyecto';
+    ov.querySelectorAll('[data-k]').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
+    try{ _pillAnimar(ov); }catch(e){}
+    $o('#vbaProy').hidden=!pr; $o('#vbaH').hidden=pr; $o('#vbaW').classList.toggle('uno',pr);
+    $o('#vbaHint').textContent=pr?'Algo grande con varias tareas adentro. Cada tarea tiene su propia fecha.':'Una sola cosa por hacer, con su fecha.';
+    $o('#vbaQL').textContent=pr?'¿Cómo se llama el proyecto?':'¿Qué tiene que hacer?';
+    $o('#vbaQ').placeholder=pr?'Ej: Arreglar los cables del espacio de trabajo':'Ej: Cotizar 3 opciones de sillas ergonómicas para la oficina';
+    $o('#vbaFL').textContent=pr?'Fecha de la tarea que vas a agregar':'¿Para cuándo?'; $o('#vbaE').textContent=''; };
+  ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>ponerTipo(b.dataset.k));
   const sw=$o('#vbaS'); const pintarSw=()=>{ cargarSilencio(true).then(d=>sw.setAttribute('aria-checked',String(!d[para]))); };
   pintarSw();
   sw.onclick=async()=>{ const on=sw.getAttribute('aria-checked')==='true'; sw.setAttribute('aria-checked',String(!on));
     try{ await guardarSilencio(para,on); $o('#vbaE').textContent=''; }catch(err){ sw.setAttribute('aria-checked',String(on)); $o('#vbaE').textContent='No pude cambiar los avisos: '+err.message; } };
   ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ para=b.dataset.p; ov.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b)); $o('#vbaN').textContent=nom(para); pintarSw(); });
   $o('#vbaOk').onclick=()=>{
-    const titulo=$o('#vbaQ').value.trim(); if(!titulo){ $o('#vbaE').textContent='Escribe qué tiene que hacer.'; $o('#vbaQ').focus(); return; }
-    const pv=$o('#vbaP').value.trim(); if(pv) pasos.push(pv);
+    const titulo=$o('#vbaQ').value.trim(); const pr=tipo==='proyecto';
+    if(!titulo){ $o('#vbaE').textContent=pr?'Ponle nombre al proyecto.':'Escribe qué tiene que hacer.'; $o('#vbaQ').focus(); return; }
+    if(pr){ agregarPaso(); if(!pasos.length){ $o('#vbaE').textContent='Un proyecto necesita al menos una tarea adentro.'; $o('#vbaP').focus(); return; } }
     const yo=_pYo();
-    const p={ id:_pUid(), titulo, tipo:pasos.length?'proyecto':'simple', ownerId:para, creadoPor:yo.id, creadoPorNombre:yo.nombre, createdAt:new Date().toISOString(), deadline:fecha, pasos:pasos.map(t=>({id:_pUid(),texto:t,done:false,deadline:''})), falta:[], links:[], nota:'', done:false, origen:'vibrin' };
-    if(hora) p.hora=hora;
-    try{ _pLista().unshift(p); _pGuardar(p); }catch(err){ $o('#vbaE').textContent='No pude guardar la tarea: '+err.message; return; }
-    ov.querySelector('.box').innerHTML=`<div class="okv"><b>Listo</b>${esc(nom(para))} ya la tiene. Vibrin se la recuerda.</div><div class="go"><button class="sec" id="vbaOtra">Asignar otra</button><button class="pri" id="vbaFin">Cerrar</button></div>`;
+    const fin=pr ? pasos.map(x=>x.fecha).filter(Boolean).sort().pop()||'' : fecha;
+    const p={ id:_pUid(), titulo, tipo:pr?'proyecto':'simple', ownerId:para, creadoPor:yo.id, creadoPorNombre:yo.nombre, createdAt:new Date().toISOString(), deadline:fin,
+      pasos: pr ? pasos.map(x=>({id:_pUid(),texto:x.texto,done:false,deadline:x.fecha||''})) : [], falta:[], links:[], nota:'', done:false, origen:'vibrin' };
+    if(!pr && hora) p.hora=hora;
+    try{ _pLista().unshift(p); _pGuardar(p); }catch(err){ $o('#vbaE').textContent='No pude guardar: '+err.message; return; }
+    ov.querySelector('.box').innerHTML=`<div class="okv"><span class="art" id="vbaArt">${ICO.task}</span><b>Listo</b>${esc(nom(para))} ya tiene ${pr?'el proyecto, con '+p.pasos.length+(p.pasos.length===1?' tarea':' tareas'):'la tarea'}. Vibrin se lo recuerda.<small id="vbaArtT">Vibrin está dibujando su gráfico…</small></div><div class="go"><button class="sec" id="vbaOtra">Asignar otra</button><button class="pri" id="vbaFin">Cerrar</button></div>`;
     $o('#vbaFin').onclick=cerrar; $o('#vbaOtra').onclick=()=>{ cerrar(); setTimeout(asignar,320); };
     try{ renderMiTrabajo(); }catch(e){}
+    asegurarIconos([p.id]).then(()=>{ const a=$o('#vbaArt'), t=$o('#vbaArtT'); if(a && p.icono) a.innerHTML=svgSeguro(p.icono.svg); if(t) t.textContent=p.icono?'Este es su gráfico.':''; });
   };
   setTimeout(()=>$o('#vbaQ').focus(),60);
 }
